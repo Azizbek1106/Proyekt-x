@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Super Trading Robot</string>
+    <string name="title_activity_main">Super Trading Robot</string>
+    <string name="package_name">com.supertradingrobot.app</string>
+    <string name="custom_url_scheme">com.supertradingrobot.app</string>
+</resources>

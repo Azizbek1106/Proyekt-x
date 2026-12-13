@@ -1,0 +1,77 @@
+name: Android APK
+
+# Builds the Android app on GitHub's servers (no computer needed) and publishes it as the
+# "android-latest" release, so it can be downloaded and installed directly from a phone.
+on:
+  push:
+    paths:
+      - "apps/frontend/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write # publish the release with the APK
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # Capacitor 9 CLI needs Node >= 24
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install, test and build the web app
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Copy the web app into the Android project
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: apps/frontend/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 0.1.${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/super-trading-robot.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: super-trading-robot-apk
+          path: super-trading-robot.apk
+
+      - name: Publish the "android-latest" release
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest super-trading-robot.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Android app — build ${{ github.run_number }}" \
+            --notes "Open this page on your phone, tap super-trading-robot.apk, then install it (allow installing from this source once).
+          If Android says the app can't be installed over the old one, uninstall the old version first — your data lives on your server, not on the phone.
+          DEMO first. Trading involves risk of loss; nothing here guarantees profit."
