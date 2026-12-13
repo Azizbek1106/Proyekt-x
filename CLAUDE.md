@@ -98,4 +98,17 @@ docs/
 - If a spec here conflicts with a user instruction, user wins — but warn first.
 
 ## 🧪 Current Phase
-Phase 0 (bootstrap). Follow `.claude/commands/scaffold-all.md` order.
+Phase 1 — **MVP complete, demo only** (backend + frontend + Docker + docs). See `README.md` and `docs/`.
+
+Commands: `make check` (ruff, mypy, pytest, tsc, vitest, build) · `make dev-backend` · `make dev-frontend` · `make up`.
+
+Deviations from "Tech choices" (deliberate, keep unless the user decides otherwise):
+- React **19** (not 18); TypeScript 5.9; Vite 8; Tailwind 4.
+- Auth is a small custom JWT + refresh-rotation module (no fastapi-users); TOTP via pyotp.
+- Indicators are manual pandas/numpy formulas (no pandas-ta); backtester is a custom event loop (no vectorbt).
+- Schema is created with `create_all` on startup — **Alembic migrations not set up yet** (next step).
+- Brokers: paper ✅, Binance/Bybit spot via ccxt (fake-exchange tested, needs testnet verification),
+  MT5 (needs Windows verification). OANDA not implemented.
+
+Next candidates: Alembic, Telegram alerts, exchange-native stop orders for spot, OANDA adapter,
+Playwright tests in CI, WebAuthn.
