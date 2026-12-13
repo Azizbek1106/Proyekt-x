@@ -16,3 +16,10 @@ build/
 htmlcov/
 .claude/settings.local.json
 docs/audit-*.md
+
+# runtime data (SQLite DB, kill-switch latch, dev secret key)
+apps/backend/data/
+*.db
+*.sqlite3
+.secret_key
+KILL_SWITCH
