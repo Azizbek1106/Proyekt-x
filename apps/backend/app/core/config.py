@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_TTL_DAYS: int = 7
     ALLOW_REGISTRATION: bool = True
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Origin of the bundled Android app (Capacitor WebView). Empty → the app cannot connect.
+    MOBILE_APP_ORIGINS: str = "https://localhost,capacitor://localhost"
     DATA_DIR: Path = BACKEND_DIR / "data"
 
     # ── Database / Redis ─────────────────────────────
@@ -125,7 +127,8 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+        raw = f"{self.CORS_ORIGINS},{self.MOBILE_APP_ORIGINS}"
+        return list(dict.fromkeys(o.strip().rstrip("/") for o in raw.split(",") if o.strip()))
 
     def assert_production_safe(self) -> None:
         if self.SECRET_KEY in ("", "change-me") or len(self.SECRET_KEY) < 32:

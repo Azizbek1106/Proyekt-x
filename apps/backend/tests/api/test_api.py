@@ -191,3 +191,12 @@ async def test_backtest_job(app_client) -> None:  # type: ignore[no-untyped-def]
         await asyncio.sleep(0.25)
     assert job["status"] == "done", job
     assert "metrics" in job["result"]
+
+
+async def test_android_app_origin_is_allowed(app_client) -> None:  # type: ignore[no-untyped-def]
+    _, client = app_client
+    pre = {"Origin": "https://localhost", "Access-Control-Request-Method": "POST"}
+    r = await client.options("/api/v1/auth/login", headers=pre)
+    assert r.headers.get("access-control-allow-origin") == "https://localhost"
+    r = await client.options("/api/v1/auth/login", headers={**pre, "Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in r.headers
