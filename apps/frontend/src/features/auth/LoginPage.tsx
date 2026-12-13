@@ -10,8 +10,8 @@ import { isNativeApp, serverUrl } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import type { Lang, Tokens } from '@/lib/types'
 import { Button, Field, Segmented } from '@/ui/controls'
-import { GlassCard } from '@/ui/Glass'
-import { Background, Disclaimer } from '@/ui/Shell'
+import { Card } from '@/ui/Card'
+import { Disclaimer } from '@/ui/Shell'
 
 export default function LoginPage() {
   const { t, i18n } = useTranslation()
@@ -52,17 +52,14 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-full">
-      <Background />
-      <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-4 py-10">
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 flex flex-col items-center text-center">
-          <img src="/favicon.svg" alt="" className="mb-4 size-16 rounded-[22px] shadow-[0_20px_50px_-15px_rgba(139,92,246,0.7)]" />
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Super Trading <span className="text-gradient">Robot</span>
-          </h1>
+      <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="mb-7 flex flex-col items-center text-center">
+          <img src="/favicon.svg" alt="" className="mb-4 size-12 rounded-xl" />
+          <h1 className="text-2xl font-semibold tracking-tight">Super Trading Robot</h1>
           <p className="text-muted mt-2 text-sm">{t('app.tagline')}</p>
         </motion.div>
 
-        <GlassCard className="w-full max-w-sm !p-6" tilt={false}>
+        <Card className="w-full max-w-sm !p-6">
           <div className="mb-5 flex justify-center">
             <Segmented
               value={mode}
@@ -115,7 +112,7 @@ export default function LoginPage() {
               )}
             </AnimatePresence>
             <label className="text-muted flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[var(--color-violet)]" />
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[var(--accent)]" />
               {t('auth.remember')}
             </label>
             {err && (
@@ -135,7 +132,7 @@ export default function LoginPage() {
             </Button>
             {mode === 'register' && <p className="text-muted text-center text-xs">{t('auth.firstUserAdmin')}</p>}
           </form>
-        </GlassCard>
+        </Card>
 
         <div className="mt-5 flex flex-col items-center gap-3">
           <Link to="/chart" className="text-muted text-sm underline-offset-4 hover:text-[var(--fg)] hover:underline">

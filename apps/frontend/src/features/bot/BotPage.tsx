@@ -8,7 +8,7 @@ import { errorText, useIsTrader, useLangText, useSymbols } from '@/lib/hooks'
 import { useLive, useToasts } from '@/lib/store'
 import type { BotConfig, BotMode, BotStatus, RiskInfo, StrategyInfo } from '@/lib/types'
 import { Badge, Button, Segmented, Skeleton, Slider, Stat, Toggle } from '@/ui/controls'
-import { CardHeader, GlassCard, PageTitle } from '@/ui/Glass'
+import { Card, CardHeader, PageTitle } from '@/ui/Card'
 import { HoldButton } from '@/ui/HoldButton'
 import { StatusDot } from '@/ui/Shell'
 
@@ -41,11 +41,11 @@ function ControlCard({ bot }: { bot: BotStatus }) {
   }
 
   return (
-    <GlassCard glow={engaged ? 'bear' : bot.mode === 'auto' ? 'cyan' : 'violet'} tilt={false}>
+    <Card tone={engaged ? 'bear' : null}>
       <CardHeader icon={<Cpu className="size-4" />} title={t('bot.mode')} subtitle={`${bot.broker} · ${bot.demo ? t('app.demo') : t('app.real')}`} />
       <div className="mb-4 flex items-center gap-2.5">
         <StatusDot status={bot.status} />
-        <span className="text-xl font-bold tracking-tight">{t(`status.${bot.status}`, { defaultValue: bot.status })}</span>
+        <span className="text-xl font-semibold">{t(`status.${bot.status}`, { defaultValue: bot.status })}</span>
         {bot.status === 'warming_up' && <Badge tone="accent">{t('bot.warmup', { s: bot.warmup_left })}</Badge>}
       </div>
       <Segmented<BotMode>
@@ -85,7 +85,7 @@ function ControlCard({ bot }: { bot: BotStatus }) {
           </>
         )}
       </div>
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -94,7 +94,7 @@ function HealthCard({ bot }: { bot: BotStatus }) {
   const ws = useLive((s) => s.wsState)
   const hb = useLive((s) => s.heartbeat)
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <CardHeader icon={<Activity className="size-4" />} title={t('bot.health')} />
       <div className="grid grid-cols-2 gap-4">
         <Stat label={t('bot.broker')} value={bot.broker} sub={bot.connected ? t('status.connected') : t('status.disconnected')} tone={bot.connected ? undefined : 'text-bear'} />
@@ -102,7 +102,7 @@ function HealthCard({ bot }: { bot: BotStatus }) {
         <Stat label={t('bot.lastCycle')} value={bot.last_cycle ? timeAgo(bot.last_cycle) : '—'} sub={hb ? `♥ ${timeAgo(hb)}` : undefined} />
         <Stat label={t('bot.errors')} value={String(bot.errors)} tone={bot.errors ? 'text-bear' : undefined} sub={bot.error ?? undefined} />
       </div>
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -111,7 +111,7 @@ function StrategiesCard({ cfg, setCfg }: { cfg: Editable; setCfg: (c: Editable) 
   const lang = useLangText()
   const q = useQuery({ queryKey: ['strategies'], queryFn: () => get<StrategyInfo[]>('/bot/strategies') })
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <CardHeader icon={<Sparkles className="size-4" />} title={t('bot.strategies')} />
       {!q.data ? (
         <Skeleton className="h-40" />
@@ -141,7 +141,7 @@ function StrategiesCard({ cfg, setCfg }: { cfg: Editable; setCfg: (c: Editable) 
           ))}
         </ul>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -150,7 +150,7 @@ function RiskSettings({ cfg, setCfg }: { cfg: Editable; setCfg: (c: Editable) =>
   const { data: symbols } = useSymbols()
   const set = <K extends keyof Editable>(k: K, v: Editable[K]) => setCfg({ ...cfg, [k]: v })
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <CardHeader icon={<SlidersHorizontal className="size-4" />} title={t('bot.risk')} />
       <Slider label={t('bot.riskPerTrade')} value={cfg.risk_per_trade_pct} min={0.1} max={2} step={0.1} onChange={(v) => set('risk_per_trade_pct', v)} format={(v) => `${v.toFixed(1)}%`} />
       <Slider label={t('bot.minConfidence')} value={cfg.min_confidence} min={40} max={100} step={1} onChange={(v) => set('min_confidence', v)} format={(v) => `${v}%`} />
@@ -178,7 +178,7 @@ function RiskSettings({ cfg, setCfg }: { cfg: Editable; setCfg: (c: Editable) =>
               <button
                 key={s.symbol}
                 onClick={() => set('symbols', on ? cfg.symbols.filter((x) => x !== s.symbol) : [...cfg.symbols, s.symbol])}
-                className={cn('rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition', on ? 'bg-violet/15 ring-violet/40' : 'text-muted ring-[var(--hairline)]')}
+                className={cn('rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition', on ? 'bg-accent/12 text-accent ring-accent/30' : 'text-muted ring-[var(--border)]')}
               >
                 {s.symbol}
               </button>
@@ -186,7 +186,7 @@ function RiskSettings({ cfg, setCfg }: { cfg: Editable; setCfg: (c: Editable) =>
           })}
         </div>
       </div>
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -237,14 +237,14 @@ function RiskCard() {
   const q = useQuery({ queryKey: ['risk'], queryFn: () => get<RiskInfo>('/bot/risk'), refetchInterval: 20_000 })
   const d = q.data
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <CardHeader icon={<ShieldCheck className="size-4" />} title={t('bot.limits')} />
       {!d ? (
         <Skeleton className="h-40" />
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Stat label={t('bot.effectiveRisk')} value={fmtPct(d.limits.effective_risk_pct as string, 2, false)} tone="text-gradient" />
+            <Stat label={t('bot.effectiveRisk')} value={fmtPct(d.limits.effective_risk_pct as string, 2, false)} tone="text-accent" />
             <Stat label={t('bot.riskPerTrade')} value={fmtPct(d.limits.risk_per_trade_pct as string, 1, false)} />
             <Stat label={t('bot.maxPositions')} value={String(d.limits.max_open_positions)} />
             <Stat label={t('bot.minRr')} value={`1:${fmtNum(d.limits.min_rr as string, 1)}`} />
@@ -272,7 +272,7 @@ function RiskCard() {
           </div>
         </div>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -318,7 +318,7 @@ export default function BotPage() {
 
   if (!bot || !cfg)
     return (
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Skeleton className="h-80" />
         <Skeleton className="h-80" />
         <Skeleton className="h-80" />
@@ -338,7 +338,7 @@ export default function BotPage() {
           )
         }
       />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4">
           <ControlCard bot={bot} />
           <HealthCard bot={bot} />

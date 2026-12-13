@@ -221,7 +221,6 @@ export interface ChartLayers {
 
 interface PrefsState {
   theme: 'dark' | 'light'
-  effects3d: boolean
   sounds: boolean
   symbol: string | null
   tf: string
@@ -230,14 +229,10 @@ interface PrefsState {
   toggleLayer: (k: keyof ChartLayers) => void
 }
 
-const prefersReduced =
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
 export const usePrefs = create<PrefsState>()(
   persist(
     (set, get) => ({
       theme: 'dark',
-      effects3d: !prefersReduced,
       sounds: true,
       symbol: null,
       tf: '15m',

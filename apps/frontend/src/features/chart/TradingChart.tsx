@@ -130,8 +130,8 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     if (!el.current) return
     const c = createChart(el.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#d1d5db', fontFamily: '-apple-system, Inter, sans-serif', fontSize: 11 },
-      grid: { vertLines: { color: '#1f2937' }, horzLines: { color: '#1f2937' } },
+      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#8b909b', fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontSize: 11 },
+      grid: { vertLines: { color: '#1f2228' }, horzLines: { color: '#1f2228' } },
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 8 },
@@ -140,8 +140,8 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     const volume = c.addSeries(HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false })
     c.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } })
     const lineOpts = { lineWidth: 1 as const, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }
-    const ema21 = c.addSeries(LineSeries, { ...lineOpts, color: '#8b5cf6' })
-    const ema50 = c.addSeries(LineSeries, { ...lineOpts, color: '#22d3ee' })
+    const ema21 = c.addSeries(LineSeries, { ...lineOpts, color: '#7d9bf6' })
+    const ema50 = c.addSeries(LineSeries, { ...lineOpts, color: '#d6a85c' })
     const bbU = c.addSeries(LineSeries, { ...lineOpts, color: 'rgba(148,163,184,0.6)', lineStyle: LineStyle.Dotted })
     const bbL = c.addSeries(LineSeries, { ...lineOpts, color: 'rgba(148,163,184,0.6)', lineStyle: LineStyle.Dotted })
     const markers = createSeriesMarkers(candlesS, [])
@@ -161,9 +161,9 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
   useEffect(() => {
     const c = chart.current
     if (!c) return
-    const bg = cssVar('--chart-bg') || '#0a0a0a'
-    const grid = cssVar('--chart-grid') || '#1f2937'
-    const text = cssVar('--chart-text') || '#d1d5db'
+    const bg = cssVar('--chart-bg') || '#15171b'
+    const grid = cssVar('--chart-grid') || '#1f2228'
+    const text = cssVar('--chart-text') || '#8b909b'
     c.applyOptions({
       layout: { background: { type: ColorType.Solid, color: bg }, textColor: text },
       grid: { vertLines: { color: grid }, horzLines: { color: grid } },
@@ -250,7 +250,7 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
       }
     }
     if (layers.signals && signal) {
-      add(signal.entry, '#8b5cf6', `${signal.side.toUpperCase()} ${signal.confidence}%`, LineStyle.Dashed)
+      add(signal.entry, '#7d9bf6', `${signal.side.toUpperCase()} ${signal.confidence}%`, LineStyle.Dashed)
       add(signal.sl, 'rgba(239,83,80,0.8)', 'SL?', LineStyle.Dashed)
       add(signal.tp, 'rgba(38,166,154,0.8)', 'TP?', LineStyle.Dashed)
     }
@@ -269,7 +269,7 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
           size: 0.6,
         })
       for (const sw of analysis.sweeps)
-        mk.push({ time: ct(sw.time), position: sw.direction === 'bullish' ? 'belowBar' : 'aboveBar', color: '#22d3ee', shape: 'square', text: '$', size: 0.5 })
+        mk.push({ time: ct(sw.time), position: sw.direction === 'bullish' ? 'belowBar' : 'aboveBar', color: '#94a3b8', shape: 'square', text: '$', size: 0.5 })
     }
     if (layers.signals && signal)
       mk.push({

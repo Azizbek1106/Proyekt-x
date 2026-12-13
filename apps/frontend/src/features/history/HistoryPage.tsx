@@ -25,7 +25,7 @@ import type { Breakdown, CoachReport, JournalEntry, Paged, Stats, Trade } from '
 import { Checks } from '@/features/chart/OrderTicket'
 import { Badge, Button, Empty, Field, Segmented, Skeleton, Stat } from '@/ui/controls'
 import { EquityChart } from '@/ui/EquityChart'
-import { CardHeader, GlassCard, PageTitle } from '@/ui/Glass'
+import { Card, CardHeader, PageTitle } from '@/ui/Card'
 import { Sheet } from '@/ui/Sheet'
 
 /* ───────────── stats ───────────── */
@@ -44,7 +44,7 @@ function CalendarHeat({ days }: { days: Stats['calendar'] }) {
   }
   const max = Math.max(1, ...cells.map((c) => Math.abs(c.profit)))
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <CardHeader icon={<CalendarDays className="size-4" />} title={t('history.calendar')} />
       <div className="no-scrollbar overflow-x-auto">
         <div className="grid grid-flow-col grid-rows-7 gap-1" style={{ width: 'max-content' }}>
@@ -61,7 +61,7 @@ function CalendarHeat({ days }: { days: Stats['calendar'] }) {
           })}
         </div>
       </div>
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -69,7 +69,7 @@ function Histogram({ data }: { data: Stats['summary']['r_histogram'] }) {
   const { t } = useTranslation()
   const max = Math.max(1, ...data.map((d) => d.count))
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <CardHeader icon={<BarChart3 className="size-4" />} title={t('history.distribution')} />
       {data.every((d) => d.count === 0) ? (
         <Empty text={t('app.empty')} />
@@ -87,14 +87,14 @@ function Histogram({ data }: { data: Stats['summary']['r_histogram'] }) {
           })}
         </div>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
 function BreakdownTable({ title, rows, cur }: { title: string; rows: Breakdown[]; cur: string }) {
   const { t } = useTranslation()
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <CardHeader title={title} />
       {rows.length === 0 ? (
         <Empty text={t('app.empty')} />
@@ -122,7 +122,7 @@ function BreakdownTable({ title, rows, cur }: { title: string; rows: Breakdown[]
           </tbody>
         </table>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -133,7 +133,7 @@ function StatsView() {
   const s = q.data?.summary
   if (!q.data || !s)
     return (
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Skeleton className="h-48" />
         <Skeleton className="h-48" />
       </div>
@@ -141,7 +141,7 @@ function StatsView() {
   const ruin = s.risk_of_ruin
   return (
     <div className="space-y-4">
-      <GlassCard tilt={false}>
+      <Card>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
           <Stat label={t('history.netProfit')} value={fmtMoney(s.total_profit, cur, { sign: true })} tone={pnlClass(s.total_profit)} sub={s.return_pct ? fmtPct(s.return_pct) : undefined} />
           <Stat label={t('history.trades')} value={String(s.trades)} sub={`${s.wins}W / ${s.losses}L`} />
@@ -156,21 +156,21 @@ function StatsView() {
           <Stat label={t('history.avgDuration')} value={fmtDuration(s.avg_duration_min)} />
           <Stat label="Kelly ¼" value={s.kelly ? fmtPct(num(s.kelly.quarter_capped) * 100, 1, false) : '—'} sub={s.kelly && !s.kelly.reliable ? t('app.preliminary') : undefined} />
         </div>
-      </GlassCard>
-      <GlassCard tilt={false}>
+      </Card>
+      <Card>
         <CardHeader title={t('history.equityCurve')} />
         {s.equity_curve.length > 1 ? <EquityChart points={s.equity_curve} baseline={s.equity_curve[0]?.equity} /> : <Empty text={t('app.empty')} />}
-      </GlassCard>
-      <div className="grid gap-4 lg:grid-cols-2">
+      </Card>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <CalendarHeat days={q.data.calendar} />
         <Histogram data={s.r_histogram} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <BreakdownTable title={t('history.bySymbol')} rows={q.data.by_symbol} cur={cur} />
         <BreakdownTable title={t('history.byStrategy')} rows={q.data.by_strategy} cur={cur} />
         <BreakdownTable title={t('history.byOrigin')} rows={q.data.by_origin} cur={cur} />
       </div>
-      <GlassCard tilt={false}>
+      <Card>
         <CardHeader icon={<Dice5 className="size-4" />} title={t('history.ruin')} />
         {!ruin ? (
           <Empty text={t('coach.collect_more_data', { have: s.trades, need: 10 })} />
@@ -182,7 +182,7 @@ function StatsView() {
             <Stat label={t('history.maxDd')} value={fmtPct(ruin.median_max_drawdown * 100, 1, false)} sub={`${ruin.paths} paths`} />
           </div>
         )}
-      </GlassCard>
+      </Card>
     </div>
   )
 }
@@ -193,9 +193,9 @@ function CoachView() {
   const { t } = useTranslation()
   const q = useQuery({ queryKey: ['coach'], queryFn: () => get<CoachReport>('/coach') })
   const icon = { warn: AlertTriangle, good: ThumbsUp, info: Info }
-  const tone = { warn: 'text-amber-400 bg-amber-400/10', good: 'text-bull bg-bull/10', info: 'text-cyan bg-cyan/10' }
+  const tone = { warn: 'text-amber-400 bg-amber-400/10', good: 'text-bull bg-bull/10', info: 'text-info bg-info/10' }
   return (
-    <GlassCard tilt={false} glow="violet">
+    <Card>
       <CardHeader icon={<GraduationCap className="size-4" />} title={t('coach.title')} subtitle={t('coach.subtitle')} right={q.data && !q.data.reliable && <Badge tone="warn">{t('app.preliminary')}</Badge>} />
       {!q.data ? (
         <Skeleton className="h-40" />
@@ -218,7 +218,7 @@ function CoachView() {
           })}
         </ul>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -342,7 +342,7 @@ function TradesView() {
   }
 
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-[160px] flex-1">
           <Search className="text-muted absolute top-1/2 left-3 size-4 -translate-y-1/2" />
@@ -447,7 +447,7 @@ function TradesView() {
         </div>
       )}
       <TradeDetail trade={sel} onClose={() => setSel(null)} />
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -462,13 +462,13 @@ function JournalView() {
   const kinds = useMemo(() => Object.entries(counts.data ?? {}).sort((a, b) => b[1] - a[1]), [counts.data])
   const [open, setOpen] = useState<number | null>(null)
   return (
-    <GlassCard tilt={false}>
+    <Card>
       <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto">
-        <button onClick={() => setKind('')} className={cn('shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1', !kind ? 'bg-violet/15 ring-violet/40' : 'text-muted ring-[var(--hairline)]')}>
+        <button onClick={() => setKind('')} className={cn('shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1', !kind ? 'bg-accent/12 text-accent ring-accent/30' : 'text-muted ring-[var(--border)]')}>
           {t('app.all')}
         </button>
         {kinds.map(([k, n]) => (
-          <button key={k} onClick={() => setKind(k)} className={cn('shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1', kind === k ? 'bg-violet/15 ring-violet/40' : 'text-muted ring-[var(--hairline)]')}>
+          <button key={k} onClick={() => setKind(k)} className={cn('shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1', kind === k ? 'bg-accent/12 text-accent ring-accent/30' : 'text-muted ring-[var(--border)]')}>
             {k.replace(/_/g, ' ')} <span className="opacity-60">{n}</span>
           </button>
         ))}
@@ -508,7 +508,7 @@ function JournalView() {
           })}
         </ul>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -537,11 +537,11 @@ export default function HistoryPage() {
       {tab === 'trades' && <TradesView />}
       {tab === 'journal' && <JournalView />}
       {tab === 'coach' && (
-        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
           <CoachView />
-          <GlassCard tilt={false}>
+          <Card>
             <p className="text-muted text-xs leading-relaxed">{disclaimer}</p>
-          </GlassCard>
+          </Card>
         </div>
       )}
     </div>

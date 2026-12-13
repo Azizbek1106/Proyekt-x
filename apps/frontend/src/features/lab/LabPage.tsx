@@ -10,18 +10,18 @@ import { useToasts } from '@/lib/store'
 import type { BacktestJob, Forecast, ForecastStats, StrategyInfo } from '@/lib/types'
 import { Badge, Button, Empty, Field, ProgressBar, Segmented, Skeleton, Slider, Stat } from '@/ui/controls'
 import { EquityChart } from '@/ui/EquityChart'
-import { CardHeader, GlassCard, PageTitle } from '@/ui/Glass'
+import { Card, CardHeader, PageTitle } from '@/ui/Card'
 import { Ring } from '@/ui/Ring'
 import { ForecastForm } from './ForecastForm'
 
 function VersusCard({ stats }: { stats: ForecastStats }) {
   const { t } = useTranslation()
   return (
-    <GlassCard glow="violet" tilt={false}>
+    <Card>
       <CardHeader icon={<Swords className="size-4" />} title={t('lab.forecasts')} subtitle={t('lab.forecastsHint')} />
       <div className="flex items-center justify-around gap-4 py-2">
         <div className="flex flex-col items-center gap-2">
-          <Ring value={stats.hit_rate ?? 0} size={92} stroke={8} colors={['#8b5cf6', '#22d3ee']}>
+          <Ring value={stats.hit_rate ?? 0} size={92} stroke={8} color="var(--accent)">
             <User className="size-6" />
           </Ring>
           <div className="text-center">
@@ -31,7 +31,7 @@ function VersusCard({ stats }: { stats: ForecastStats }) {
         </div>
         <div className="text-muted text-2xl font-black">VS</div>
         <div className="flex flex-col items-center gap-2">
-          <Ring value={stats.robot_hit_rate ?? 0} size={92} stroke={8} colors={['#26a69a', '#22d3ee']}>
+          <Ring value={stats.robot_hit_rate ?? 0} size={92} stroke={8} color="#26a69a">
             <Bot className="size-6" />
           </Ring>
           <div className="text-center">
@@ -45,7 +45,7 @@ function VersusCard({ stats }: { stats: ForecastStats }) {
         <Stat label={t('lab.agreement')} value={stats.robot_agreement !== null ? `${fmtNum(stats.robot_agreement, 0)}%` : '—'} />
         <Stat label="n" value={`${stats.resolved}/${stats.total}`} />
       </div>
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -53,15 +53,15 @@ function Forecasts() {
   const { t } = useTranslation()
   const q = useQuery({ queryKey: ['forecasts'], queryFn: () => get<{ items: Forecast[]; stats: ForecastStats }>('/forecasts'), refetchInterval: 30_000 })
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div className="space-y-4">
         {q.data ? <VersusCard stats={q.data.stats} /> : <Skeleton className="h-72" />}
       </div>
-      <GlassCard tilt={false}>
+      <Card>
         <CardHeader icon={<User className="size-4" />} title={t('chart.forecast')} />
         <ForecastForm />
-      </GlassCard>
-      <GlassCard tilt={false}>
+      </Card>
+      <Card>
         <CardHeader title={t('history.title')} />
         {!q.data ? (
           <Skeleton className="h-64" />
@@ -98,7 +98,7 @@ function Forecasts() {
             ))}
           </ul>
         )}
-      </GlassCard>
+      </Card>
     </div>
   )
 }
@@ -148,8 +148,8 @@ function Backtest() {
   const running = job.data?.status === 'running'
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
-      <GlassCard tilt={false} className="self-start">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_1fr]">
+      <Card className="self-start">
         <CardHeader icon={<FlaskConical className="size-4" />} title={t('lab.backtest')} subtitle={t('lab.backtestHint')} />
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
@@ -179,7 +179,7 @@ function Backtest() {
                 <button
                   key={s.name}
                   onClick={() => setSel(on ? (sel ?? []).filter((x) => x !== s.name) : [...(sel ?? []), s.name])}
-                  className={cn('rounded-full px-2.5 py-1 text-xs font-semibold ring-1', on ? 'bg-violet/15 ring-violet/40' : 'text-muted ring-[var(--hairline)]')}
+                  className={cn('rounded-full px-2.5 py-1 text-xs font-semibold ring-1', on ? 'bg-accent/12 text-accent ring-accent/30' : 'text-muted ring-[var(--border)]')}
                 >
                   {s.name.replace(/_/g, ' ')}
                 </button>
@@ -192,17 +192,17 @@ function Backtest() {
           {running && <ProgressBar value={(job.data?.progress ?? 0) * 100} />}
           {job.data?.status === 'error' && <p className="text-bear text-xs">{job.data.error}</p>}
         </div>
-      </GlassCard>
+      </Card>
 
       <div className="space-y-4">
         {!m || !res ? (
-          <GlassCard tilt={false}>
+          <Card>
             <Empty icon={<FlaskConical className="size-8" />} text={t('lab.backtestHint')} />
-          </GlassCard>
+          </Card>
         ) : (
           <>
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-              <GlassCard tilt={false} glow={m.eligible_for_live ? 'bull' : 'bear'}>
+              <Card tone={m.eligible_for_live ? 'bull' : 'bear'}>
                 <div className={cn('mb-4 flex items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold', m.eligible_for_live ? 'bg-bull/10 text-bull' : 'bg-bear/10 text-bear')}>
                   {m.eligible_for_live ? <CheckCircle2 className="size-4" /> : <XCircle className="size-4" />}
                   {m.eligible_for_live ? t('lab.eligible') : t('lab.notEligible')}
@@ -218,14 +218,14 @@ function Backtest() {
                   <Stat label={t('history.ruinProb')} value={m.monte_carlo ? `${fmtNum(m.monte_carlo.probability * 100, 1)}%` : '—'} />
                   <Stat label={t('lab.exitReasons')} value={Object.entries(m.exit_reasons).map(([k, v]) => `${k}:${v}`).join(' ') || '—'} className="col-span-2" />
                 </div>
-              </GlassCard>
+              </Card>
             </motion.div>
-            <GlassCard tilt={false}>
+            <Card>
               <CardHeader title={t('history.equityCurve')} />
               <EquityChart points={res.equity_curve} baseline={equity} height={260} />
-            </GlassCard>
-            <div className="grid gap-4 md:grid-cols-2">
-              <GlassCard tilt={false}>
+            </Card>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Card>
                 <CardHeader title={t('lab.gate')} />
                 <ul className="space-y-2 text-sm">
                   {Object.entries(m.gate).map(([k, ok]) => (
@@ -236,8 +236,8 @@ function Backtest() {
                   ))}
                 </ul>
                 <p className="text-muted mt-3 text-[11px]">{m.disclaimer}</p>
-              </GlassCard>
-              <GlassCard tilt={false}>
+              </Card>
+              <Card>
                 <CardHeader title={t('history.trades')} subtitle={`${res.trades.length}`} />
                 <ul className="tabular max-h-64 space-y-1 overflow-y-auto pr-1 text-xs">
                   {res.trades
@@ -253,7 +253,7 @@ function Backtest() {
                       </li>
                     ))}
                 </ul>
-              </GlassCard>
+              </Card>
             </div>
           </>
         )}

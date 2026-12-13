@@ -16,7 +16,7 @@ export function EquityChart({ points, height = 220, baseline }: { points: { time
     if (!el.current) return
     const c = createChart(el.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: theme === 'dark' ? '#9aa0b4' : '#5b6072', fontSize: 11 },
+      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: theme === 'dark' ? '#8b909b' : '#636875', fontSize: 11 },
       grid: { vertLines: { visible: false }, horzLines: { color: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.06)' } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, timeVisible: true },
@@ -41,7 +41,7 @@ export function EquityChart({ points, height = 220, baseline }: { points: { time
     const data = [...map.entries()].sort((a, b) => a[0] - b[0]).map(([t, v]) => ({ time: (t + TZ_SHIFT) as UTCTimestamp, value: v }))
     const up = data.length < 2 || data[data.length - 1].value >= data[0].value
     const col = up ? '#26a69a' : '#ef5350'
-    s.applyOptions({ lineColor: col, topColor: up ? 'rgba(38,166,154,0.35)' : 'rgba(239,83,80,0.35)', bottomColor: 'rgba(0,0,0,0)' })
+    s.applyOptions({ lineColor: col, topColor: up ? 'rgba(38,166,154,0.18)' : 'rgba(239,83,80,0.18)', bottomColor: 'rgba(0,0,0,0)' })
     s.setData(data)
     for (const l of s.priceLines()) s.removePriceLine(l)
     if (baseline !== undefined) s.createPriceLine({ price: baseline, color: 'rgba(148,163,184,0.5)', lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: '' })

@@ -12,7 +12,7 @@ import type { Analysis, Candle, Signal } from '@/lib/types'
 import { live } from '@/lib/ws'
 import { ForecastForm } from '@/features/lab/ForecastForm'
 import { Badge, Button, Segmented, Skeleton } from '@/ui/controls'
-import { GlassCard } from '@/ui/Glass'
+import { Card } from '@/ui/Card'
 import { Sheet } from '@/ui/Sheet'
 import { AnalysisPanel } from './AnalysisPanel'
 import { OrderTicket } from './OrderTicket'
@@ -34,8 +34,8 @@ function SymbolStrip({ active, onPick }: { active: string; onPick: (s: string) =
             key={s.symbol}
             onClick={() => onPick(s.symbol)}
             className={cn(
-              'glass shrink-0 rounded-2xl px-3.5 py-2 text-left transition',
-              on ? 'ring-violet/60 ring-2' : 'opacity-80 hover:opacity-100',
+              'surface shrink-0 rounded-xl px-3.5 py-2 text-left transition-colors',
+              on ? '!border-accent' : 'text-muted hover:text-[var(--fg)]',
             )}
           >
             <div className="text-sm font-bold">{s.symbol}</div>
@@ -56,7 +56,7 @@ function PriceHeader({ symbol, digits }: { symbol: string; digits: number }) {
   const flash = useFlash(tk ? num(tk.mid) : null)
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <h1 className="text-2xl font-bold tracking-tight">{symbol}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{symbol}</h1>
       <span className={cn('tabular text-2xl font-semibold', flash === 'up' && 'flash-up', flash === 'down' && 'flash-down')}>{tk ? fmtPrice(tk.mid, digits) : '—'}</span>
       {tk && (
         <>
@@ -120,7 +120,7 @@ export default function ChartPage() {
 
   const panel = !user ? (
     <div className="flex flex-col items-center gap-3 py-6 text-center">
-      <Brain className="text-violet size-8" />
+      <Brain className="text-accent size-8" />
       <p className="text-muted text-sm">{t('auth.noAccount')}</p>
       <Button variant="primary" icon={<LogIn className="size-4" />} onClick={() => nav('/login')}>
         {t('auth.login')}
@@ -157,8 +157,8 @@ export default function ChartPage() {
   return (
     <div className="space-y-4">
       <SymbolStrip active={symbol} onPick={(s) => nav(`/chart/${s}`)} />
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        <GlassCard tilt={false} className="!p-3 sm:!p-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_380px]">
+        <Card className="!p-3 sm:!p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
             <PriceHeader symbol={symbol} digits={digits} />
             <div className="flex items-center gap-2">
@@ -170,13 +170,13 @@ export default function ChartPage() {
           </div>
           {bestSignal && prefs.layers.signals && (
             <div className="mb-2 flex items-center gap-2 px-1 text-xs">
-              <Target className="text-violet size-3.5" />
+              <Target className="text-accent size-3.5" />
               <Badge tone={bestSignal.side === 'buy' ? 'bull' : 'bear'}>
                 {t(`order.${bestSignal.side}`)} {bestSignal.confidence}%
               </Badge>
               <span className="text-muted truncate">{bestSignal.strategy.replace(/_/g, ' ')}</span>
               {isTrader && (
-                <button onClick={() => applySignal(bestSignal)} className="text-violet ml-auto flex items-center gap-1 font-semibold">
+                <button onClick={() => applySignal(bestSignal)} className="text-accent ml-auto flex items-center gap-1 font-semibold">
                   <Send className="size-3" /> {t('analysis.useSignal')}
                 </button>
               )}
@@ -199,10 +199,10 @@ export default function ChartPage() {
               <Skeleton className="h-full w-full" />
             )}
           </div>
-        </GlassCard>
-        <GlassCard tilt={false} className="self-start lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+        </Card>
+        <Card className="self-start lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
           {panel}
-        </GlassCard>
+        </Card>
       </div>
 
       <Sheet open={layersOpen} onClose={() => setLayersOpen(false)} title={t('chart.indicators')}>
@@ -213,7 +213,7 @@ export default function ChartPage() {
               onClick={() => prefs.toggleLayer(k)}
               className={cn(
                 'rounded-2xl px-3 py-3 text-left text-sm font-semibold ring-1 transition',
-                prefs.layers[k] ? 'bg-violet/15 ring-violet/40' : 'text-muted ring-[var(--hairline)]',
+                prefs.layers[k] ? 'bg-accent/12 text-accent ring-accent/30' : 'text-muted ring-[var(--border)]',
               )}
             >
               {t(`chart.${k}`)}

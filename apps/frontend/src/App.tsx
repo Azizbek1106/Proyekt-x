@@ -32,7 +32,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   render() {
     if (this.state.error)
       return (
-        <div className="glass mx-auto mt-10 max-w-md rounded-3xl p-6 text-center">
+        <div className="surface mx-auto mt-10 max-w-md rounded-2xl p-6 text-center">
           <p className="mb-1 font-semibold">{i18n.t('app.error')}</p>
           <p className="text-muted mb-4 font-mono text-xs break-all">{this.state.error.message}</p>
           <Button variant="primary" onClick={() => this.setState({ error: null })}>

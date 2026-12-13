@@ -12,7 +12,7 @@ import { isInsecure, isNativeApp, serverUrl } from '@/lib/server'
 import { useAuth, usePrefs, useToasts } from '@/lib/store'
 import type { AuditRow, Lang, Role, Tokens, User } from '@/lib/types'
 import { Badge, Button, Field, Segmented, Skeleton, Toggle } from '@/ui/controls'
-import { CardHeader, GlassCard, PageTitle } from '@/ui/Glass'
+import { Card, CardHeader, PageTitle } from '@/ui/Card'
 import { Sheet } from '@/ui/Sheet'
 
 const toastErr = (e: unknown) => useToasts.getState().push({ level: 'error', title: errorText(e) })
@@ -190,8 +190,8 @@ function Admin() {
     }
   }
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <GlassCard tilt={false}>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <Card>
         <CardHeader icon={<Users className="size-4" />} title={t('settings.users')} />
         {!users.data ? (
           <Skeleton className="h-32" />
@@ -214,8 +214,8 @@ function Admin() {
             ))}
           </ul>
         )}
-      </GlassCard>
-      <GlassCard tilt={false}>
+      </Card>
+      <Card>
         <CardHeader icon={<ScrollText className="size-4" />} title={t('settings.audit')} />
         {!audit.data ? (
           <Skeleton className="h-32" />
@@ -232,7 +232,7 @@ function Admin() {
             ))}
           </ul>
         )}
-      </GlassCard>
+      </Card>
     </div>
   )
 }
@@ -256,11 +256,11 @@ export default function SettingsPage() {
   return (
     <div>
       <PageTitle title={t('settings.title')} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <GlassCard tilt={false}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
           <CardHeader icon={<UserCog className="size-4" />} title={t('settings.profile')} />
           <div className="mb-4 flex items-center gap-3">
-            <div className="bg-accent grid size-12 place-items-center rounded-2xl text-lg font-bold text-white">{user?.email[0]?.toUpperCase()}</div>
+            <div className="bg-accent/12 text-accent grid size-12 place-items-center rounded-xl text-lg font-semibold">{user?.email[0]?.toUpperCase()}</div>
             <div className="min-w-0">
               <div className="truncate font-semibold">{user?.email}</div>
               <div className="mt-0.5 flex gap-1.5">
@@ -298,9 +298,9 @@ export default function SettingsPage() {
               {t('settings.logoutAll')}
             </Button>
           </div>
-        </GlassCard>
+        </Card>
 
-        <GlassCard tilt={false}>
+        <Card>
           <CardHeader icon={<Palette className="size-4" />} title={t('settings.appearance')} />
           <Field label={t('settings.theme')}>
             <Segmented
@@ -314,13 +314,12 @@ export default function SettingsPage() {
             />
           </Field>
           <div className="mt-3">
-            <Toggle checked={prefs.effects3d} onChange={(v) => prefs.set({ effects3d: v })} label={t('settings.effects3d')} />
             <Toggle checked={prefs.sounds} onChange={(v) => prefs.set({ sounds: v })} label={t('settings.sounds')} />
           </div>
-        </GlassCard>
+        </Card>
 
         {isNativeApp() && (
-          <GlassCard tilt={false}>
+          <Card>
             <CardHeader icon={<Server className="size-4" />} title={t('connect.server')} />
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0 truncate font-mono text-sm">{serverUrl()}</span>
@@ -329,20 +328,20 @@ export default function SettingsPage() {
                 {t('connect.change')}
               </Button>
             </div>
-          </GlassCard>
+          </Card>
         )}
 
-        <GlassCard tilt={false}>
+        <Card>
           <CardHeader icon={<ShieldCheck className="size-4" />} title={t('settings.twofa')} />
           <TwoFactor />
-        </GlassCard>
+        </Card>
 
-        <GlassCard tilt={false}>
+        <Card>
           <CardHeader icon={<KeyRound className="size-4" />} title={t('settings.changePassword')} />
           <PasswordForm />
-        </GlassCard>
+        </Card>
 
-        <GlassCard tilt={false} className="lg:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader icon={<Shield className="size-4" />} title={t('settings.about')} subtitle="Super Trading Robot v0.1.0" />
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {rules.map((r, i) => (
@@ -353,11 +352,11 @@ export default function SettingsPage() {
             ))}
           </ul>
           <p className="text-muted mt-4 text-xs leading-relaxed">{t('app.disclaimer')}</p>
-        </GlassCard>
+        </Card>
       </div>
       {user?.role === 'admin' && (
         <div className="mt-6">
-          <h2 className="mb-3 text-xl font-bold tracking-tight">{t('settings.admin')}</h2>
+          <h2 className="mb-3 text-xl font-semibold">{t('settings.admin')}</h2>
           <Admin />
         </div>
       )}

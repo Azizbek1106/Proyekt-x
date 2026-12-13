@@ -7,8 +7,8 @@ import { cn } from '@/lib/format'
 import { isInsecure, normalizeServerUrl, probeServer, serverUrl, setServerUrl, type ServerHealth } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import { Badge, Button, Field, Segmented } from '@/ui/controls'
-import { GlassCard } from '@/ui/Glass'
-import { Background, Disclaimer } from '@/ui/Shell'
+import { Card } from '@/ui/Card'
+import { Disclaimer } from '@/ui/Shell'
 
 type Probe = { url: string; health: ServerHealth } | { url: string; error: 'invalid' | 'unreachable' | 'notRobot' }
 
@@ -48,18 +48,15 @@ export default function ConnectPage() {
 
   return (
     <div className="relative min-h-full">
-      <Background />
-      <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-4 py-10">
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 flex flex-col items-center text-center">
-          <img src="/favicon.svg" alt="" className="mb-4 size-16 rounded-[22px] shadow-[0_20px_50px_-15px_rgba(139,92,246,0.7)]" />
-          <h1 className="text-3xl font-bold tracking-tight">
-            Super Trading <span className="text-gradient">Robot</span>
-          </h1>
+      <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="mb-7 flex flex-col items-center text-center">
+          <img src="/favicon.svg" alt="" className="mb-4 size-12 rounded-xl" />
+          <h1 className="text-2xl font-semibold tracking-tight">Super Trading Robot</h1>
         </motion.div>
 
-        <GlassCard className="w-full max-w-md" tilt={false}>
+        <Card className="w-full max-w-md">
           <div className="mb-4 flex items-start gap-3">
-            <div className="bg-accent mt-0.5 grid size-10 shrink-0 place-items-center rounded-2xl text-white">
+            <div className="bg-accent/12 text-accent mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl">
               <Server className="size-5" />
             </div>
             <div className="min-w-0">
@@ -135,7 +132,7 @@ export default function ConnectPage() {
             <p className="text-sm font-semibold">{t('connect.noServer')}</p>
             <p className="text-muted mt-1 text-sm">{t('connect.noServerHint')}</p>
           </div>
-        </GlassCard>
+        </Card>
 
         <div className="mt-5">
           <Segmented

@@ -57,7 +57,7 @@ export function HoldButton({
       onContextMenu={(e) => e.preventDefault()}
       animate={{ scale: holding ? 0.97 : 1 }}
       className={cn(
-        'relative isolate h-14 w-full overflow-hidden rounded-2xl bg-bear font-bold tracking-tight text-white shadow-[0_10px_30px_-10px_rgba(239,83,80,0.8)] select-none disabled:opacity-50',
+        'relative isolate h-12 w-full overflow-hidden rounded-xl bg-bear font-semibold text-white select-none disabled:opacity-50',
         className,
       )}
     >

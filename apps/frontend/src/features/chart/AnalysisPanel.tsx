@@ -55,7 +55,7 @@ export function SignalCard({ s, digits, onUse }: { s: Signal; digits: number; on
             <ul className="space-y-1 text-xs leading-relaxed">
               {s.explanation[lang].map((line, i) => (
                 <li key={i} className="flex gap-1.5">
-                  <span className="text-violet mt-0.5">•</span>
+                  <span className="text-accent mt-0.5">•</span>
                   <span>{line}</span>
                 </li>
               ))}

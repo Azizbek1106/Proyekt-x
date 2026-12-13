@@ -22,7 +22,7 @@ import { errorText, notifText, useDigits, useFlash, useIsTrader, useLangText, us
 import { useAuth, useLive, useToasts } from '@/lib/store'
 import type { BotMode, Position, ScanRow, Stats } from '@/lib/types'
 import { Badge, Button, Empty, ProgressBar, Segmented, Skeleton, Stat } from '@/ui/controls'
-import { CardHeader, GlassCard } from '@/ui/Glass'
+import { Card, CardHeader } from '@/ui/Card'
 import { Ring, Sparkline } from '@/ui/Ring'
 import { StatusDot } from '@/ui/Shell'
 
@@ -41,15 +41,15 @@ function EquityHero() {
     return account ? [...pts, num(account.equity)] : pts
   }, [stats.data, account])
 
-  if (!account?.equity) return <Skeleton className="h-[188px] rounded-3xl md:col-span-2" />
+  if (!account?.equity) return <Skeleton className="h-[188px] rounded-2xl md:col-span-2" />
   const riskUsed = num(account.risk_cap) > 0 ? (num(account.open_risk) / num(account.risk_cap)) * 100 : 0
   const cur = account.currency || 'USD'
   return (
-    <GlassCard className="md:col-span-2" glow="violet">
+    <Card className="md:col-span-2">
       <CardHeader icon={<Wallet className="size-4" />} title={t('dashboard.equity')} subtitle={`${account.broker} · 1:${account.leverage}`} right={<Badge tone={account.is_demo ? 'info' : 'bear'}>{account.is_demo ? t('app.demo') : t('app.real')}</Badge>} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className={cn('tabular text-4xl font-bold tracking-tight sm:text-5xl', flash === 'up' && 'flash-up', flash === 'down' && 'flash-down')}>
+          <div className={cn('tabular text-4xl font-semibold tracking-tight sm:text-[44px]', flash === 'up' && 'flash-up', flash === 'down' && 'flash-down')}>
             {fmtMoney(account.equity, cur)}
           </div>
           <div className={cn('tabular mt-1 flex items-center gap-1 text-sm font-semibold', pnlClass(account.day_pnl))}>
@@ -63,7 +63,7 @@ function EquityHero() {
         <Stat label={t('dashboard.balance')} value={fmtMoney(account.balance, cur)} />
         <Stat label={t('dashboard.freeMargin')} value={fmtMoney(account.free_margin, cur)} />
         <div className="col-span-2">
-          <div className="text-muted mb-1 flex flex-wrap justify-between gap-x-2 text-[11px] font-medium tracking-wide uppercase">
+          <div className="text-muted mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs">
             <span>{t('dashboard.openRisk')}</span>
             <span className="tabular normal-case">
               {fmtMoney(account.open_risk, cur)} {t('dashboard.riskCap', { cap: fmtMoney(account.risk_cap, cur) })}
@@ -72,7 +72,7 @@ function EquityHero() {
           <ProgressBar value={riskUsed} tone={riskUsed > 80 ? 'bear' : riskUsed > 50 ? 'warn' : 'bull'} className="mt-2" />
         </div>
       </div>
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -82,7 +82,7 @@ function RobotCard() {
   const bot = useLive((s) => s.bot)
   const isTrader = useIsTrader()
   const [busy, setBusy] = useState(false)
-  if (!bot) return <Skeleton className="h-[188px] rounded-3xl" />
+  if (!bot) return <Skeleton className="h-[188px] rounded-2xl" />
 
   const setMode = async (mode: BotMode) => {
     setBusy(true)
@@ -97,7 +97,7 @@ function RobotCard() {
   }
 
   return (
-    <GlassCard glow={bot.status === 'killed' ? 'bear' : bot.mode === 'auto' ? 'cyan' : null}>
+    <Card tone={bot.status === 'killed' ? 'bear' : null}>
       <CardHeader
         icon={<Bot className="size-4" />}
         title={t('dashboard.robot')}
@@ -132,23 +132,23 @@ function RobotCard() {
         {bot.latency_ms !== null && <span>{t('app.latency', { ms: Math.round(bot.latency_ms) })}</span>}
         {bot.errors > 0 && <span className="text-bear">{t('bot.errors')}: {bot.errors}</span>}
       </div>
-    </GlassCard>
+    </Card>
   )
 }
 
 function GuardianCard() {
   const { t } = useTranslation()
   const g = useLive((s) => s.bot?.guardian)
-  if (!g) return <Skeleton className="h-[188px] rounded-3xl" />
+  if (!g) return <Skeleton className="h-[188px] rounded-2xl" />
   const used = num(g.daily_loss_used_pct)
   const limit = num(g.daily_loss_limit_pct)
   const pct = limit > 0 ? (used / limit) * 100 : 0
   const ok = g.state === 'active'
   return (
-    <GlassCard glow={ok ? null : 'bear'}>
+    <Card tone={ok ? null : 'bear'}>
       <CardHeader icon={ok ? <ShieldCheck className="text-bull size-4" /> : <ShieldAlert className="text-bear size-4" />} title={t('dashboard.guardian')} subtitle={t(`guardian.${g.state}`)} />
       <div className="flex items-center gap-4">
-        <Ring value={pct} size={86} stroke={8} colors={pct > 70 ? ['#ef5350', '#f97316'] : pct > 40 ? ['#f59e0b', '#fbbf24'] : ['#26a69a', '#22d3ee']} label={t('dashboard.dailyLossUsed')}>
+        <Ring value={pct} size={86} stroke={8} color={pct > 70 ? '#ef5350' : pct > 40 ? '#e0a53a' : '#26a69a'} label={t('dashboard.dailyLossUsed')}>
           <div>
             <div className="tabular text-sm font-bold">{fmtNum(used, 1)}%</div>
             <div className="text-muted text-[10px]">/ {fmtNum(limit, 0)}%</div>
@@ -161,7 +161,7 @@ function GuardianCard() {
         </div>
       </div>
       {g.paused_until && <p className="text-bear mt-3 text-xs">{t('dashboard.pausedUntil', { time: new Date(g.paused_until).toLocaleString() })}</p>}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -233,7 +233,7 @@ function PositionsCard() {
   const positions = useLive((s) => s.positions)
   const total = positions.reduce((a, p) => a + num(p.unrealized_pnl), 0)
   return (
-    <GlassCard className="md:col-span-2" delay={0.05}>
+    <Card className="md:col-span-2" delay={0.05}>
       <CardHeader
         icon={<Activity className="size-4" />}
         title={t('dashboard.positions')}
@@ -248,7 +248,7 @@ function PositionsCard() {
           ))}
         </ul>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -270,7 +270,7 @@ function Opportunities() {
   }, [q.data, live])
 
   return (
-    <GlassCard delay={0.08}>
+    <Card delay={0.08}>
       <CardHeader icon={<Radar className="size-4" />} title={t('dashboard.opportunities')} />
       {q.isLoading ? (
         <div className="space-y-2">
@@ -314,7 +314,7 @@ function Opportunities() {
           ))}
         </ul>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -325,7 +325,7 @@ function Markets() {
   const prev = useLive((s) => s.prevMid)
   const { data: symbols } = useSymbols()
   return (
-    <GlassCard delay={0.1}>
+    <Card delay={0.1}>
       <CardHeader icon={<Activity className="size-4" />} title={t('dashboard.markets')} />
       <ul className="space-y-0.5">
         {(symbols ?? []).map((s) => {
@@ -346,7 +346,7 @@ function Markets() {
           )
         })}
       </ul>
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -355,7 +355,7 @@ function Feed() {
   const items = useLive((s) => s.notifications).slice(0, 8)
   const vetoes = useLive((s) => s.vetoes).slice(0, 4)
   return (
-    <GlassCard delay={0.12}>
+    <Card delay={0.12}>
       <CardHeader icon={<Activity className="size-4" />} title={t('dashboard.feed')} right={<Badge tone="bull">● {t('app.live')}</Badge>} />
       {items.length === 0 && vetoes.length === 0 ? (
         <Empty text={t('app.empty')} />
@@ -375,7 +375,7 @@ function Feed() {
               <span
                 className={cn(
                   'mt-1 size-1.5 shrink-0 rounded-full',
-                  n.level === 'trade' ? 'bg-bull' : n.level === 'signal' ? 'bg-violet' : n.level === 'warning' ? 'bg-amber-400' : n.level === 'info' ? 'bg-cyan' : 'bg-bear',
+                  n.level === 'trade' ? 'bg-bull' : n.level === 'signal' ? 'bg-accent' : n.level === 'warning' ? 'bg-amber-400' : n.level === 'info' ? 'bg-info' : 'bg-bear',
                 )}
               />
               <span className="min-w-0 flex-1">{notifText(n)}</span>
@@ -384,7 +384,7 @@ function Feed() {
           ))}
         </ul>
       )}
-    </GlassCard>
+    </Card>
   )
 }
 
@@ -394,12 +394,12 @@ export default function DashboardPage() {
   return (
     <div>
       <div className="mb-5">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight sm:text-[34px]">
-          {greeting(t)}, <span className="text-gradient">{email.split('@')[0]}</span>
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-[28px]">
+          {greeting(t)}, {email.split('@')[0]}
         </h1>
         <p className="text-muted mt-1 text-sm">{t('app.tagline')}</p>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <EquityHero />
         <RobotCard />
         <PositionsCard />

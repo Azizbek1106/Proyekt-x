@@ -16,13 +16,13 @@ const ICONS: Record<Toast['level'], typeof Info> = {
   signal: Zap,
 }
 const TONES: Record<Toast['level'], string> = {
-  info: 'text-cyan',
+  info: 'text-info',
   success: 'text-bull',
   warning: 'text-amber-400',
   error: 'text-bear',
   critical: 'text-bear',
   trade: 'text-bull',
-  signal: 'text-violet',
+  signal: 'text-accent',
 }
 
 let audio: AudioContext | null = null
@@ -70,17 +70,17 @@ export function Toaster() {
             <motion.div
               key={t.id}
               layout
-              initial={{ opacity: 0, y: -24, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -16, scale: 0.92 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
               onClick={() => dismiss(t.id)}
-              className="glass-strong pointer-events-auto flex w-full max-w-md cursor-pointer items-start gap-3 rounded-[22px] px-4 py-3"
+              className="surface-raised pointer-events-auto flex w-full max-w-md cursor-pointer items-start gap-3 rounded-xl px-4 py-3"
               role="status"
             >
               <Icon className={cn('mt-0.5 size-5 shrink-0', TONES[t.level])} />
               <div className="min-w-0">
-                <div className="text-sm leading-snug font-semibold">{t.title}</div>
+                <div className="text-sm leading-snug font-medium">{t.title}</div>
                 {t.body && <div className="text-muted text-xs">{t.body}</div>}
               </div>
             </motion.div>
