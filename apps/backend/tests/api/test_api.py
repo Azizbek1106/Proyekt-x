@@ -1,0 +1,193 @@
+from __future__ import annotations
+
+from typing import Any
+
+import pyotp
+
+from app.api.deps import limiter
+
+
+async def register(client: Any, email: str, pw: str = "supersecret1") -> dict[str, Any]:
+    r = await client.post("/api/v1/auth/register", json={"email": email, "password": pw})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def auth(tok: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {tok}"}
+
+
+async def test_health_and_public_market(app_client) -> None:  # type: ignore[no-untyped-def]
+    _, client = app_client
+    h = (await client.get("/health")).json()
+    assert h["demo_mode"] is True and h["db"] is True
+    assert (await client.get("/live")).status_code == 200
+    syms = (await client.get("/api/v1/market/symbols")).json()
+    assert {s["symbol"] for s in syms} == {"EURUSD", "GBPUSD", "USDJPY", "BTCUSDT"}
+    c = (
+        await client.get("/api/v1/market/candles", params={"symbol": "EURUSD", "tf": "1h", "limit": 50})
+    ).json()
+    assert len(c["candles"]) == 50
+    assert (
+        await client.get("/api/v1/market/candles", params={"symbol": "EURUSD", "tf": "7m"})
+    ).status_code == 400
+    r = await client.get("/health")
+    assert r.headers["x-frame-options"] == "DENY" and "content-security-policy" in r.headers
+
+
+async def test_roles_and_protected_routes(app_client) -> None:  # type: ignore[no-untyped-def]
+    limiter.hits.clear()
+    _, client = app_client
+    admin = await register(client, "owner@example.com")
+    assert admin["user"]["role"] == "admin"
+    viewer = await register(client, "guest@example.com")
+    assert viewer["user"]["role"] == "viewer"
+    assert (await client.get("/api/v1/bot/status")).status_code == 401
+    assert (await client.get("/api/v1/bot/status", headers=auth(viewer["access_token"]))).status_code == 200
+    body = {"symbol": "EURUSD", "side": "buy", "sl": "1.0", "tp": "1.5", "confirm": True}
+    r = await client.post("/api/v1/bot/order", json=body, headers=auth(viewer["access_token"]))
+    assert r.status_code == 403
+    assert (
+        await client.post("/api/v1/bot/kill", json={}, headers=auth(viewer["access_token"]))
+    ).status_code == 403
+    assert (await client.get("/api/v1/admin/users", headers=auth(viewer["access_token"]))).status_code == 403
+    users = (await client.get("/api/v1/admin/users", headers=auth(admin["access_token"]))).json()
+    assert len(users) == 2
+    assert "password_hash" not in users[0]
+
+
+async def test_order_flow_preview_confirm_and_stats(app_client) -> None:  # type: ignore[no-untyped-def]
+    limiter.hits.clear()
+    app, client = app_client
+    tok = (await register(client, "trader@example.com"))["access_token"]
+    t = app.state.engine.broker.sim.tick("EURUSD")
+    from decimal import Decimal
+
+    body = {
+        "symbol": "EURUSD",
+        "side": "buy",
+        "sl": str(t.ask - Decimal("0.002")),
+        "tp": str(t.ask + Decimal("0.005")),
+    }
+    prev = (await client.post("/api/v1/bot/preview", json=body, headers=auth(tok))).json()
+    assert prev["approved"] is True and float(prev["risk_amount"]) <= 10
+    r = await client.post("/api/v1/bot/order", json=body, headers=auth(tok))
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "confirmation_required"
+    r = await client.post("/api/v1/bot/order", json={**body, "confirm": True}, headers=auth(tok))
+    assert r.status_code == 200, r.text
+    pid = r.json()["position"]["id"]
+    bad = {**body, "sl": str(t.ask + Decimal("0.001")), "confirm": True}
+    r = await client.post("/api/v1/bot/order", json=bad, headers=auth(tok))
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "risk_rejected"
+    r = await client.post(f"/api/v1/bot/positions/{pid}/close", headers=auth(tok))
+    assert r.status_code == 200
+    trades = (await client.get("/api/v1/trades", headers=auth(tok))).json()
+    assert trades["total"] == 1 and trades["items"][0]["status"] == "closed"
+    tid = trades["items"][0]["id"]
+    r = await client.patch(
+        f"/api/v1/trades/{tid}", json={"notes": "=cmd()", "tags": ["breakout", "news"]}, headers=auth(tok)
+    )
+    assert r.json()["tags"] == ["breakout", "news"]
+    stats = (await client.get("/api/v1/trades/stats", headers=auth(tok))).json()
+    assert stats["summary"]["trades"] == 1
+    csv_text = (await client.get("/api/v1/trades/export.csv", headers=auth(tok))).text
+    assert "'=cmd()" in csv_text  # formula injection neutralised
+
+
+async def test_kill_switch_endpoint(app_client) -> None:  # type: ignore[no-untyped-def]
+    limiter.hits.clear()
+    _, client = app_client
+    tok = (await register(client, "k@example.com"))["access_token"]
+    r = (await client.post("/api/v1/bot/kill", json={"reason": "test"}, headers=auth(tok))).json()
+    assert r["status"]["status"] == "killed"
+    r = await client.post("/api/v1/bot/mode", json={"mode": "auto"}, headers=auth(tok))
+    assert r.status_code == 409
+    await client.post("/api/v1/bot/rearm", headers=auth(tok))
+    r = await client.post("/api/v1/bot/mode", json={"mode": "auto"}, headers=auth(tok))
+    assert r.status_code == 200 and r.json()["mode"] == "auto"
+
+
+async def test_login_rate_limit_and_lockout(app_client) -> None:  # type: ignore[no-untyped-def]
+    limiter.hits.clear()
+    _, client = app_client
+    await register(client, "rl@example.com")
+    codes = []
+    for _ in range(6):
+        r = await client.post(
+            "/api/v1/auth/login", json={"email": "rl@example.com", "password": "wrong-pass"}
+        )
+        codes.append(r.status_code)
+    assert codes[:5] == [401] * 5 and codes[5] == 429
+
+
+async def test_2fa_flow_and_refresh_rotation(app_client) -> None:  # type: ignore[no-untyped-def]
+    limiter.hits.clear()
+    _, client = app_client
+    reg = await register(client, "mfa@example.com")
+    tok = reg["access_token"]
+    setup = (await client.post("/api/v1/auth/2fa/setup", headers=auth(tok))).json()
+    code = pyotp.TOTP(setup["secret"]).now()
+    en = (await client.post("/api/v1/auth/2fa/enable", json={"code": code}, headers=auth(tok))).json()
+    assert len(en["backup_codes"]) == 8
+    r = await client.post("/api/v1/auth/login", json={"email": "mfa@example.com", "password": "supersecret1"})
+    assert r.status_code == 401 and r.json()["detail"]["code"] == "totp_required"
+    r = await client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": "mfa@example.com",
+            "password": "supersecret1",
+            "totp_code": pyotp.TOTP(setup["secret"]).now(),
+        },
+    )
+    assert r.status_code == 200
+    me = (await client.get("/api/v1/auth/me", headers=auth(r.json()["access_token"]))).json()
+    assert me["totp_enabled"] and me["mfa_at"]
+    # refresh rotation + reuse detection
+    rt = r.json()["refresh_token"]
+    r2 = await client.post("/api/v1/auth/refresh", json={"refresh_token": rt})
+    assert r2.status_code == 200
+    r3 = await client.post("/api/v1/auth/refresh", json={"refresh_token": rt})
+    assert r3.status_code == 401
+    r4 = await client.post("/api/v1/auth/refresh", json={"refresh_token": r2.json()["refresh_token"]})
+    assert r4.status_code == 401  # whole family revoked after reuse
+
+
+async def test_forecast_and_analysis(app_client) -> None:  # type: ignore[no-untyped-def]
+    limiter.hits.clear()
+    app, client = app_client
+    tok = (await register(client, "f@example.com"))["access_token"]
+    a = await client.get("/api/v1/analysis/EURUSD", headers=auth(tok))
+    assert a.status_code == 200 and "signals" in a.json()
+    mid = float(app.state.engine.broker.sim.tick("EURUSD").mid)
+    r = await client.post(
+        "/api/v1/forecasts",
+        headers=auth(tok),
+        json={"symbol": "EURUSD", "direction": "buy", "target": mid + 0.003, "stop": mid - 0.002},
+    )
+    assert r.status_code == 201, r.text
+    bad = await client.post(
+        "/api/v1/forecasts",
+        headers=auth(tok),
+        json={"symbol": "EURUSD", "direction": "buy", "target": mid - 0.003, "stop": mid - 0.002},
+    )
+    assert bad.status_code == 400
+    lst = (await client.get("/api/v1/forecasts", headers=auth(tok))).json()
+    assert lst["stats"]["total"] == 1
+
+
+async def test_backtest_job(app_client) -> None:  # type: ignore[no-untyped-def]
+    import asyncio
+
+    limiter.hits.clear()
+    _, client = app_client
+    tok = (await register(client, "bt@example.com"))["access_token"]
+    r = await client.post("/api/v1/backtest", headers=auth(tok), json={"symbol": "BTCUSDT", "bars": 600})
+    assert r.status_code == 202
+    jid = r.json()["id"]
+    for _ in range(120):
+        job = (await client.get(f"/api/v1/backtest/{jid}", headers=auth(tok))).json()
+        if job["status"] != "running":
+            break
+        await asyncio.sleep(0.25)
+    assert job["status"] == "done", job
+    assert "metrics" in job["result"]
