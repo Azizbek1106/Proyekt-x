@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import i18n from '@/i18n'
 import { get } from '@/lib/api'
+import { initNative, setNativeTheme } from '@/lib/native'
+import { needsServer } from '@/lib/server'
 import { useAuth, useLive, usePrefs } from '@/lib/store'
 import type { BotStatus, User } from '@/lib/types'
 import { live } from '@/lib/ws'
@@ -14,6 +16,7 @@ import { StepUpModal } from '@/ui/StepUpModal'
 import { Toaster } from '@/ui/Toaster'
 
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
+const ConnectPage = lazy(() => import('@/features/connect/ConnectPage'))
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
 const ChartPage = lazy(() => import('@/features/chart/ChartPage'))
 const BotPage = lazy(() => import('@/features/bot/BotPage'))
@@ -112,10 +115,15 @@ export default function App() {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#07070b' : '#eef0f6')
+    void setNativeTheme(theme)
   }, [theme])
 
   useEffect(() => {
-    live.start()
+    void initNative()
+  }, [])
+
+  useEffect(() => {
+    if (!needsServer()) live.start() // the Android app connects only once it knows the server
   }, [])
 
   useEffect(() => {
@@ -125,11 +133,34 @@ export default function App() {
 
   useSessionSync()
 
+  if (needsServer())
+    return (
+      <Routes>
+        <Route
+          path="/connect"
+          element={
+            <Suspense fallback={null}>
+              <ConnectPage />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<Navigate to="/connect" replace />} />
+      </Routes>
+    )
+
   return (
     <>
       <Toaster />
       <StepUpModal />
       <Routes>
+        <Route
+          path="/connect"
+          element={
+            <Suspense fallback={null}>
+              <ConnectPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/login"
           element={

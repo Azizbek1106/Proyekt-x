@@ -1,3 +1,4 @@
+import { wsUrl } from './server'
 import { useAuth, useLive } from './store'
 
 /**
@@ -67,8 +68,7 @@ class LiveSocket {
   private connect(): void {
     const live = useLive.getState()
     live.setWs('connecting')
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-    const ws = new WebSocket(`${proto}://${location.host}/ws`)
+    const ws = new WebSocket(wsUrl())
     this.ws = ws
 
     ws.onopen = () => {

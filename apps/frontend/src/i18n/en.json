@@ -451,5 +451,25 @@
     "h": "{{n}}h",
     "d": "{{n}}d",
     "min": "{{n}} min"
+  },
+  "connect": {
+    "title": "Connect to your server",
+    "subtitle": "The robot runs 24/7 on your own server. This app is its remote control — it stores only the server address.",
+    "address": "Server address",
+    "placeholder": "e.g. 1-2-3-4.sslip.io",
+    "check": "Check",
+    "connect": "Connect",
+    "found": "Robot found",
+    "degraded": "Server is up, but the broker connection is down",
+    "broker": "Broker: {{name}}",
+    "insecure": "Warning: http:// is not encrypted — your password and tokens travel in plain text. Use it only for a quick test; use https:// for everyday use.",
+    "invalid": "This does not look like a server address",
+    "unreachable": "Could not reach the server. Check the address, your internet and that the server is running.",
+    "notRobot": "No Super Trading Robot found at this address.",
+    "noServer": "Don't have a server yet?",
+    "noServerHint": "A trading robot needs a computer that never sleeps. You can rent a small cloud server and set it up entirely from your phone — see the guide docs/android.md in the project.",
+    "server": "Server",
+    "change": "Change",
+    "changeWarn": "Changing the server signs you out of the current one."
   }
 }

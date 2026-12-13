@@ -451,5 +451,25 @@
     "h": "{{n}} soat",
     "d": "{{n}} kun",
     "min": "{{n}} daq"
+  },
+  "connect": {
+    "title": "Serverga ulanish",
+    "subtitle": "Robot sizning serveringizda 24/7 ishlaydi. Bu ilova — uning pulti, u faqat server manzilini saqlaydi.",
+    "address": "Server manzili",
+    "placeholder": "masalan: 1-2-3-4.sslip.io",
+    "check": "Tekshirish",
+    "connect": "Ulanish",
+    "found": "Robot topildi",
+    "degraded": "Server ishlayapti, lekin broker bilan aloqa yo'q",
+    "broker": "Broker: {{name}}",
+    "insecure": "Diqqat: http:// shifrlanmagan — parol va tokenlar ochiq holda yuboriladi. Faqat qisqa sinov uchun ishlating; doimiy foydalanishda https:// kerak.",
+    "invalid": "Bu server manziliga o'xshamaydi",
+    "unreachable": "Serverga ulanib bo'lmadi. Manzilni, internetni va server ishlayotganini tekshiring.",
+    "notRobot": "Bu manzilda Super Trading Robot topilmadi.",
+    "noServer": "Serveringiz hali yo'qmi?",
+    "noServerHint": "Savdo robotiga hech qachon o'chmaydigan kompyuter kerak. Kichik bulutli serverni ijaraga olib, uni butunlay telefondan sozlash mumkin — loyihadagi docs/android.md qo'llanmasiga qarang.",
+    "server": "Server",
+    "change": "O'zgartirish",
+    "changeWarn": "Server almashtirilsa, joriy serverdagi seansdan chiqasiz."
   }
 }

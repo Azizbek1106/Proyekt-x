@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LANGS } from '@/i18n'
 import { ApiError, api } from '@/lib/api'
 import { errorText } from '@/lib/hooks'
+import { isNativeApp, serverUrl } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import type { Lang, Tokens } from '@/lib/types'
 import { Button, Field, Segmented } from '@/ui/controls'
@@ -154,6 +155,11 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+        {isNativeApp() && (
+          <Link to="/connect" className="text-muted mb-4 text-xs underline-offset-4 hover:text-[var(--fg)] hover:underline">
+            {t('connect.server')}: {serverUrl().replace(/^https?:\/\//, '')} · {t('connect.change')}
+          </Link>
+        )}
         <Disclaimer />
       </div>
     </div>

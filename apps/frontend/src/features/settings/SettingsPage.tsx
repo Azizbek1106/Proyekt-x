@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, KeyRound, LogOut, Palette, ScrollText, Shield, ShieldCheck, ShieldOff, UserCog, Users } from 'lucide-react'
+import { Copy, KeyRound, LogOut, Palette, ScrollText, Server, Shield, ShieldCheck, ShieldOff, UserCog, Users } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import { LANGS } from '@/i18n'
 import { get, logout, patch, post } from '@/lib/api'
 import { fmtDate, fmtTime } from '@/lib/format'
 import { errorText } from '@/lib/hooks'
+import { isInsecure, isNativeApp, serverUrl } from '@/lib/server'
 import { useAuth, usePrefs, useToasts } from '@/lib/store'
 import type { AuditRow, Lang, Role, Tokens, User } from '@/lib/types'
 import { Badge, Button, Field, Segmented, Skeleton, Toggle } from '@/ui/controls'
@@ -317,6 +318,19 @@ export default function SettingsPage() {
             <Toggle checked={prefs.sounds} onChange={(v) => prefs.set({ sounds: v })} label={t('settings.sounds')} />
           </div>
         </GlassCard>
+
+        {isNativeApp() && (
+          <GlassCard tilt={false}>
+            <CardHeader icon={<Server className="size-4" />} title={t('connect.server')} />
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate font-mono text-sm">{serverUrl()}</span>
+              {isInsecure(serverUrl()) && <Badge tone="warn">http</Badge>}
+              <Button size="sm" onClick={() => nav('/connect')}>
+                {t('connect.change')}
+              </Button>
+            </div>
+          </GlassCard>
+        )}
 
         <GlassCard tilt={false}>
           <CardHeader icon={<ShieldCheck className="size-4" />} title={t('settings.twofa')} />

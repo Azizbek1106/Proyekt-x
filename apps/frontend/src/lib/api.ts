@@ -1,7 +1,6 @@
+import { apiBase } from './server'
 import { useAuth, useStepUp } from './store'
 import type { Tokens } from './types'
-
-export const API = '/api/v1'
 
 export class ApiError extends Error {
   constructor(
@@ -22,7 +21,7 @@ async function refreshSession(): Promise<boolean> {
   if (!refreshing) {
     refreshing = (async () => {
       try {
-        const r = await fetch(`${API}/auth/refresh`, {
+        const r = await fetch(`${apiBase()}/auth/refresh`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refresh_token: rt }),
@@ -73,7 +72,7 @@ export async function request(path: string, opts: Opts = {}): Promise<Response> 
     if (body !== undefined) headers['Content-Type'] = 'application/json'
     const tok = useAuth.getState().accessToken
     if (auth && tok) headers.Authorization = `Bearer ${tok}`
-    return fetch(API + path, {
+    return fetch(apiBase() + path, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -120,7 +119,7 @@ export function qs(params: Record<string, string | number | boolean | null | und
 export async function logout(): Promise<void> {
   const rt = useAuth.getState().refreshToken
   useAuth.getState().clear()
-  if (rt) await fetch(`${API}/auth/logout`, {
+  if (rt) await fetch(`${apiBase()}/auth/logout`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refresh_token: rt }),
