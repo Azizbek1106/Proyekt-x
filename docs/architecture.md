@@ -8,7 +8,7 @@ command is re-validated server-side.
 ```mermaid
 flowchart LR
   subgraph Browser
-    UI[React SPA<br/>calm UI]
+    UI[React SPA<br/>glass terminal]
   end
   subgraph Edge
     NG[nginx<br/>static + reverse proxy]
@@ -40,7 +40,7 @@ flowchart LR
 | Module | Path | Responsibility |
 |---|---|---|
 | core | `apps/backend/app/core` | settings (env only), structured logging, DB models, event bus, security (JWT, argon2, TOTP, Fernet) |
-| brokers | `app/brokers` | `BrokerAdapter` interface; `paper` (simulator + paper account), `ccxt_adapter` (Binance/Bybit spot), `mt5`; retry + circuit breaker |
+| brokers | `app/brokers` | `BrokerAdapter` interface; `paper` (simulator + paper account), `ccxt_adapter` (Binance/Bybit spot), `mt5`; retry + circuit breaker; optional `get_order_book` (paper returns a synthetic book flagged `simulated`) |
 | market | `app/market` | price simulator for demo, instrument specs (tick size, contract size, typical spread) |
 | analysis | `app/analysis` | indicators, candles, structure, SMC, levels, regime, confluence scoring, human explanations, strategies |
 | risk | `app/risk` | `officer` (veto checks), `sizing`, `guardian`, `portfolio` (correlated risk), `kelly`, `of_ruin` |

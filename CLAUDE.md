@@ -2,7 +2,8 @@
 
 ## 🎯 Mission
 Build a production-grade, self-hosted algorithmic trading platform with:
-- Calm, understated UI: solid surfaces, one quiet accent, light motion (framer-motion) — no glass, no 3D
+- Dark glass trading-terminal UI: translucent layered panels, teal accent, 3D (extruded) candles drawn on canvas,
+  light motion (framer-motion)
 - Real-time charts via TradingView Lightweight Charts
 - Demo + Real trading modes (MT5, Binance, Bybit, OANDA via ccxt)
 - Multi-language UI: Uzbek (lotin), Russian, English
@@ -56,21 +57,35 @@ infra/             # docker-compose.yml, Dockerfiles, nginx
 docs/
 ```
 
-## 🎨 Design System (calm & understated)
-The user explicitly replaced the original iOS-27 "liquid glass" spec with this one: "not glass like
-iOS 27, but nicer — beautiful, pleasant, modest". Do not bring back blur, gradients, glows or 3D.
-- Surfaces are solid: `surface` (cards) and `surface-raised` (sheets, toasts) utilities in `styles.css`;
-  1px hairline borders, very soft shadows. No `backdrop-filter`, no ambient blobs, no card tilt.
-- Tokens live in `styles.css` as CSS variables (`--bg`, `--surface`, `--surface-2`, `--sunken`, `--fg`,
-  `--fg-muted`, `--border`, `--hairline`, `--accent`, `--accent-solid`, `--info`) for dark and light.
-- One accent: calm blue (`text-accent`, `bg-accent/12`; filled buttons use `bg-accent-solid`).
-  Bull #26a69a / bear #ef5350 only for market direction and danger. No gradient text, no coloured glows.
+## 🎨 Design System (dark glass terminal)
+History: original iOS-27 "liquid glass" → user asked for a calm solid design → user then sent three
+concepts ("All-in-One Dark Glassmorphic 3D Terminal", "3D Spatial Candlestick Workspace", "Premium
+Multi-Panel 3D Desktop Platform"). The **latest instruction wins**: dark glass terminal, but ergonomic —
+minimal decoration, legible numbers, no clutter.
+- Background `--bg` #090b10 (dark) / #eef1f5 (light) with `.app-bg`: two faint radial glows + a masked
+  36px grid (`Backdrop` in `ui/Shell.tsx`). Panels float above it on the Z axis.
+- Surfaces: `surface` (cards: translucent `--surface`, `backdrop-filter: blur(18px)`, hairline border,
+  soft shadow) and `surface-raised` (sheets, toasts). `bg-sunken` for inset tiles/inputs.
+- Tokens in `styles.css` as CSS variables (`--bg`, `--surface`, `--surface-2`, `--sunken`, `--fg`,
+  `--fg-muted`, `--border`, `--hairline`, `--accent`, `--accent-solid`, `--accent-ink`, `--info`,
+  `--glow-a`, `--glow-b`, `--chart-*`) for dark and light.
+- Colours: accent teal #2dd4bf (dark) / #0d9488 (light); bull #10b981, bear #ef4444, gold/amber #f5b54a
+  (volatility, EMA50, warnings). Bull/bear only for market direction and danger.
+- Buttons: `btn-3d` utility (top sheen + inset highlight + coloured drop glow via `--btn-glow`) on
+  primary / Buy / Sell / danger. `text-glow` only for the live price. No other glows.
 - Radius: cards 16px (`rounded-2xl`), buttons/inputs 10–12px, badges 6px.
-- Type: Inter / system UI, semibold (not bold) headings, muted secondary text, tabular numbers.
-- Motion: 150–250ms, cubic-bezier(0.2,0,0,1); fades, not bounces. Respect reduced motion.
-- Charts: background = surface (#15171b dark / #ffffff light), grid #1f2228 / #f0f1f4,
-  text #8b909b / #636875, candles #26a69a/#ef5350, EMA21 #7d9bf6, EMA50 #d6a85c.
-- Layout: desktop nav = text tabs in the header; phones = plain bottom tab bar.
+- Type: Inter / system UI, semibold headings, muted secondary text, `tabular` numbers everywhere.
+- Motion: 150–250ms, `--ease-calm` cubic-bezier(0.2,0,0,1); fades, not bounces. Respect reduced motion.
+- Charts: transparent background (the glass card shows through), grid rgba(255,255,255,.035), text
+  #7d8696 / #5b6472; candles = `Candles3DSeries` (`features/chart/candles3d.ts`, a lightweight-charts
+  custom series that extrudes each body with side/top faces; toggle "3D candles"); EMA21 #2dd4bf,
+  EMA50 #f5b54a. **No three.js** — 3D is plain canvas.
+- Chart page = terminal: watchlist with sparklines (xl) · chart card (price header, 24h stats tiles,
+  range gauge, timeframes, layer chips) · order book + quick Buy/Sell + analysis/ticket tabs · bottom
+  panel (open positions / recent trades). Phones: one column, order book is a tab.
+- Order book comes from `GET /api/v1/market/orderbook`; the paper broker's book is synthetic and the UI
+  MUST show the "Simulated" badge when `simulated=true`.
+- Layout: desktop nav = text tabs in the header; phones = bottom tab bar.
 
 ## 🧩 Active Claude Code Assets
 - Slash commands in `.claude/commands/` — use them for repeatable tasks
@@ -114,7 +129,7 @@ Commands: `make check` (ruff, mypy, pytest, tsc, vitest, build) · `make dev-bac
 
 Deviations from "Tech choices" (deliberate, keep unless the user decides otherwise):
 - React **19** (not 18); TypeScript 5.9; Vite 8; Tailwind 4.
-- No three / @react-three/fiber: the 3D background was removed with the calm redesign (user request).
+- No three / @react-three/fiber: 3D candles are a canvas custom series (`candles3d.ts`), not WebGL.
 - Auth is a small custom JWT + refresh-rotation module (no fastapi-users); TOTP via pyotp.
 - Indicators are manual pandas/numpy formulas (no pandas-ta); backtester is a custom event loop (no vectorbt).
 - Schema is created with `create_all` on startup — **Alembic migrations not set up yet** (next step).
@@ -122,4 +137,5 @@ Deviations from "Tech choices" (deliberate, keep unless the user decides otherwi
   MT5 (needs Windows verification). OANDA not implemented.
 
 Next candidates: Alembic, Telegram alerts, exchange-native stop orders for spot, OANDA adapter,
-Playwright tests in CI, WebAuthn.
+Playwright tests in CI, WebAuthn; terminal extras from the concepts not built yet: drawing tools
+(trendline/Fibonacci), RSI/MACD sub-panes, volume profile.

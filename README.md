@@ -1,8 +1,8 @@
 # Super Trading Robot
 
 Self-hosted, **demo-first, risk-first** algorithmic trading platform: a FastAPI trading engine with a
-risk officer that can veto any order, and a calm, uncluttered web app (React + TradingView
-Lightweight Charts, dark and light themes) in **Uzbek, Russian and English**.
+risk officer that can veto any order, and a dark glass trading-terminal web app (React + TradingView
+Lightweight Charts with 3D candles, watchlist, order book; dark and light themes) in **Uzbek, Russian and English**.
 
 > ⚠️ **No profit is guaranteed.** Trading leveraged products (forex, CFDs, crypto) can lose money fast,
 > including more than you expect. This software is a tool for disciplined, risk-limited trading and
@@ -23,6 +23,7 @@ Lightweight Charts, dark and light themes) in **Uzbek, Russian and English**.
 | **Risk** | Mandatory stop-loss, ≤2% risk/trade (hard cap), small-account mode (≤0.2%, micro-lots, TP ≥ 2×SL), daily/weekly loss limits, loss-streak throttle, correlated portfolio risk, spread & margin checks, no averaging-down/martingale, Kelly (¼, informational), risk of ruin. |
 | **Equity Guardian** | Pauses the robot at −5% day, cools down at −10% week, halves risk after 3 losses, pauses after 5. |
 | **Kill switch** | Hold-to-confirm button, API, or a file on disk. Closes robot positions within seconds, latches across restarts, never touches your manual trades. |
+| **Terminal UI** | Watchlist with sparklines, 3D (extruded) candles, 24h high/low/range/volatility/volume, order book with depth bars (clearly marked *simulated* on the paper broker), quick Buy/Sell that opens a pre-filled ticket (SL still required), positions and recent trades panel. |
 | **Modes** | `off` (analysis only), `signals` (alerts, you decide), `auto` (robot trades within the limits). |
 | **History** | Trade list with filters, CSV export, notes/tags, calendar heat-map, R-multiple histogram, per-symbol/strategy/hour breakdowns, Monte-Carlo, decision journal. |
 | **AI Coach** | Rule-based review of *your* trades: payoff asymmetry, holding losers, weak hours/symbols, revenge trading, over-trading… Honest when the sample is too small. |
@@ -96,8 +97,9 @@ cd apps/frontend && npm run typecheck && npm test && npm run build
 
 **Super Trading Robot** — o'z serveringizda ishlaydigan, **avval demo, avval risk** tamoyilidagi
 avtomatik savdo platformasi. Backend (FastAPI) bozorni tahlil qiladi, har bir buyruqni **Risk
-Officer** tekshiradi, frontend esa sokin va sodda (qorong'i/yorug') interfeysda
-grafiklar, signallar va statistikani ko'rsatadi. Tillar: **o'zbek (lotin), rus, ingliz**.
+Officer** tekshiradi, frontend esa qorong'i "shisha" savdo terminali ko'rinishida
+(3D shamlar, kuzatuv ro'yxati, buyurtmalar kitobi; qorong'i/yorug' mavzu) grafiklar, signallar va
+statistikani ko'rsatadi. Tillar: **o'zbek (lotin), rus, ingliz**.
 
 > ⚠️ **Foyda kafolatlanmaydi.** Forex, CFD va kriptovalyuta savdosi pul yo'qotishga olib kelishi
 > mumkin. Bu dastur — intizomli, risk cheklangan savdo va o'rganish uchun vosita, "pul mashinasi"
