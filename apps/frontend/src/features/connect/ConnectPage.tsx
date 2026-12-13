@@ -8,7 +8,7 @@ import { isInsecure, normalizeServerUrl, probeServer, serverUrl, setServerUrl, t
 import { useAuth } from '@/lib/store'
 import { Badge, Button, Field, Segmented } from '@/ui/controls'
 import { Card } from '@/ui/Card'
-import { Disclaimer } from '@/ui/Shell'
+import { Backdrop, Disclaimer } from '@/ui/Shell'
 
 type Probe = { url: string; health: ServerHealth } | { url: string; error: 'invalid' | 'unreachable' | 'notRobot' }
 
@@ -48,7 +48,8 @@ export default function ConnectPage() {
 
   return (
     <div className="relative min-h-full">
-      <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+      <Backdrop />
+      <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-4 py-10">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="mb-7 flex flex-col items-center text-center">
           <img src="/favicon.svg" alt="" className="mb-4 size-12 rounded-xl" />
           <h1 className="text-2xl font-semibold tracking-tight">Super Trading Robot</h1>

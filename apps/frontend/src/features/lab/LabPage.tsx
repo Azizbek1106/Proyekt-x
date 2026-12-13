@@ -31,7 +31,7 @@ function VersusCard({ stats }: { stats: ForecastStats }) {
         </div>
         <div className="text-muted text-2xl font-black">VS</div>
         <div className="flex flex-col items-center gap-2">
-          <Ring value={stats.robot_hit_rate ?? 0} size={92} stroke={8} color="#26a69a">
+          <Ring value={stats.robot_hit_rate ?? 0} size={92} stroke={8} color="#10b981">
             <Bot className="size-6" />
           </Ring>
           <div className="text-center">

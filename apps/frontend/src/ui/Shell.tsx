@@ -156,7 +156,7 @@ function TopBar() {
   const nextLang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--bg)] pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--bg)_70%,transparent)] pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-5">
         <button onClick={() => nav('/')} className="flex min-w-0 items-center gap-2.5" aria-label="home">
           <img src="/favicon.svg" alt="" className="size-7 rounded-lg" />
@@ -271,7 +271,7 @@ function Dock() {
   const user = useAuth((s) => s.user)
   const items = NAV.filter((n) => user || !n.auth)
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--hairline)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--hairline)] bg-[color-mix(in_oklab,var(--bg)_78%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
       <div className="mx-auto flex max-w-lg items-stretch justify-around">
         {items.map(({ to, icon: Icon, key }) => (
           <NavLink
@@ -294,6 +294,11 @@ function Dock() {
   )
 }
 
+/** Midnight backdrop with faint light pools and a fine grid (pure CSS — cheap on phones). */
+export function Backdrop() {
+  return <div className="app-bg" aria-hidden />
+}
+
 export function Disclaimer() {
   const { t } = useTranslation()
   return <p className="text-muted mx-auto mt-10 max-w-3xl px-4 text-center text-[11px] leading-relaxed">{t('app.disclaimer')}</p>
@@ -303,7 +308,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const loc = useLocation()
   return (
     <div className="relative min-h-full">
-      <div className="flex min-h-full flex-col">
+      <Backdrop />
+      <div className="relative z-10 flex min-h-full flex-col">
         <TopBar />
         <main className="mx-auto w-full max-w-7xl flex-1 px-3 pt-5 pb-28 sm:px-5 md:pt-7 md:pb-12">
           <AnimatePresence mode="wait">

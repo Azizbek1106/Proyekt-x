@@ -55,7 +55,7 @@ function CalendarHeat({ days }: { days: Stats['calendar'] }) {
                 key={c.date}
                 title={`${c.date}: ${fmtNum(c.profit, 2, { sign: true })} · ${c.trades}`}
                 className="size-3.5 rounded-[4px] ring-1 ring-[var(--hairline)]"
-                style={{ background: c.trades ? (c.profit >= 0 ? `rgba(38,166,154,${a})` : `rgba(239,83,80,${a})`) : 'transparent' }}
+                style={{ background: c.trades ? (c.profit >= 0 ? `rgba(16,185,129,${a})` : `rgba(239,68,68,${a})`) : 'transparent' }}
               />
             )
           })}

@@ -3,7 +3,7 @@
   "short_name": "STR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d0e11",
-  "theme_color": "#0d0e11",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

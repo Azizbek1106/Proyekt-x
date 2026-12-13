@@ -2,9 +2,9 @@ import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 
-const BULL = '#26a69a'
-const BEAR = '#ef5350'
-const AMBER = '#e0a53a'
+const BULL = '#10b981'
+const BEAR = '#ef4444'
+const AMBER = '#f5b54a'
 
 /** Animated circular gauge. `value` 0..100. Colour shifts with value unless `color` is given. */
 export function Ring({
