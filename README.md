@@ -32,7 +32,7 @@ Lightweight Charts + a small Three.js scene) in **Uzbek, Russian and English**.
 
 ## Quick start (local, no Docker)
 
-Requirements: Python ≥ 3.11, Node ≥ 20.19.
+Requirements: Python ≥ 3.11, Node ≥ 20.19 (Node ≥ 24 only for the Android build).
 
 ```bash
 cp .env.example .env            # edit it yourself; defaults = DEMO + paper broker
@@ -65,6 +65,13 @@ open http://localhost:8080
 
 See [docs/deployment.md](docs/deployment.md) for TLS, backups, updates and the command-line kill switch.
 
+## Android app (no computer needed)
+
+The robot runs on a small cloud server; the Android app is its remote control. Everything can be set
+up from a phone: `sudo bash infra/install.sh` on the server (free HTTPS via `<ip>.sslip.io`), and the APK
+is built by GitHub Actions and published under **Releases → android-latest**.
+Step-by-step guide (Uzbek + English): [docs/android.md](docs/android.md).
+
 ## Tests & checks
 
 ```bash
@@ -81,6 +88,7 @@ cd apps/frontend && npm run typecheck && npm test && npm run build
 - [Go-live checklist](docs/go-live-checklist.md) — read **before** `DEMO_MODE=false`
 - [Deployment](docs/deployment.md) — Docker, TLS, backups, operations
 - [i18n](docs/i18n.md) — adding/translating languages
+- [Android app](docs/android.md) — phone-only setup: cloud server + APK
 
 ---
 
@@ -122,6 +130,11 @@ docker compose -f infra/docker-compose.yml --env-file .env up -d --build
 ```
 
 Docker'siz ishga tushirish yuqoridagi "Quick start" bo'limida.
+
+### Kompyuter yo'qmi? Android ilova
+
+Robot bulutli serverda ishlaydi, telefondagi ilova esa uning pulti. Hammasini telefondan sozlash
+mumkin: [docs/android.md](docs/android.md) — qadamma-qadam qo'llanma.
 
 ### Real pulga o'tish
 

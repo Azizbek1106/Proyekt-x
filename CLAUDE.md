@@ -99,6 +99,9 @@ docs/
 
 ## 🧪 Current Phase
 Phase 1 — **MVP complete, demo only** (backend + frontend + Docker + docs). See `README.md` and `docs/`.
+Android app = Capacitor 9 shell in `apps/frontend/android` (UI bundled, user enters server address);
+APK is built only by `.github/workflows/android.yml` (no Android SDK in dev containers). Phone-only
+server setup: `infra/install.sh` + `infra/docker-compose.lite.yml` (SQLite, Caddy HTTPS via sslip.io).
 
 Commands: `make check` (ruff, mypy, pytest, tsc, vitest, build) · `make dev-backend` · `make dev-frontend` · `make up`.
 
