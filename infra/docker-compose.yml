@@ -1,0 +1,94 @@
+# Super Trading Robot — self-hosted stack.
+#
+#   cp .env.example .env        # then edit .env YOURSELF (secrets never go to anyone else)
+#   docker compose -f infra/docker-compose.yml --env-file .env up -d --build
+#   open http://localhost:8080
+#
+# Services: web (nginx + SPA) → backend (FastAPI + engine, ONE replica) → postgres + redis.
+# Only the web port is published; the database, redis and API are on the private network.
+
+name: super-trading-robot
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: robot
+      POSTGRES_USER: robot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U robot -d robot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  redis:
+    <<: *restart
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  backend:
+    <<: *restart
+    build:
+      context: ../apps/backend
+      dockerfile: ../../infra/docker/backend.Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env (openssl rand -hex 32)}
+      DATA_DIR: /data
+      DATABASE_URL: postgresql+asyncpg://robot:${POSTGRES_PASSWORD}@postgres:5432/robot
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    volumes:
+      - robotdata:/data          # kill-switch latch + guardian state; survives restarts
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    stop_grace_period: 30s       # graceful shutdown: engine stops, state is persisted
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal]
+    deploy:
+      replicas: 1                # never run two engines against one account
+
+  web:
+    <<: *restart
+    build:
+      context: ../apps/frontend
+      dockerfile: ../../infra/docker/web.Dockerfile
+      additional_contexts:
+        nginxconf: ./nginx
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      backend: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal]
+
+volumes:
+  pgdata:
+  robotdata:
+
+networks:
+  internal:
