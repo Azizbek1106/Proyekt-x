@@ -25,6 +25,7 @@ from app.domain.types import (
     Candle,
     ClosedDeal,
     D,
+    OrderBook,
     OrderRejected,
     OrderRequest,
     Position,
@@ -175,6 +176,20 @@ class CcxtSpotBroker(BrokerAdapter):
         tick = Tick(symbol, datetime.now(UTC), D(str(t["bid"] or t["last"])), D(str(t["ask"] or t["last"])))
         self._last_ticks[symbol] = tick
         return tick
+
+    async def get_order_book(self, symbol: str, depth: int = 15) -> OrderBook | None:
+        # 20 is accepted by every supported exchange (Binance only allows fixed limits)
+        ob = await self._call(lambda: self.ex.fetch_order_book(_unified(symbol), 20), timeout=5, retries=1)
+
+        def levels(rows: list[list[Any]]) -> list[tuple[Decimal, Decimal]]:
+            return [(D(str(r[0])), D(str(r[1]))) for r in rows[:depth]]
+
+        bids, asks = levels(ob.get("bids") or []), levels(ob.get("asks") or [])
+        if not bids and not asks:
+            return None
+        ts = ob.get("timestamp")
+        when = datetime.fromtimestamp(ts / 1000, UTC) if ts else datetime.now(UTC)
+        return OrderBook(symbol, when, bids, asks)
 
     async def place_order(self, req: OrderRequest) -> Position:
         if req.side is Side.SELL:

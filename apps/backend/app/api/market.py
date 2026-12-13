@@ -34,6 +34,26 @@ async def candles(
     return {"symbol": symbol, "tf": tf, "candles": [c.to_dict() for c in cs]}
 
 
+@router.get("/orderbook")
+async def orderbook(
+    engine: EngineDep,
+    symbol: str = Query(max_length=20),
+    depth: int = Query(15, ge=1, le=50),
+) -> dict[str, Any]:
+    """Market depth. `supported: false` when the broker publishes none; `simulated: true` in paper mode."""
+    try:
+        engine.broker.spec(symbol)
+    except Exception as e:
+        raise api_error("unknown_symbol", 404, symbol=symbol) from e
+    try:
+        book = await engine.broker.get_order_book(symbol, depth)
+    except Exception as e:
+        raise api_error("broker_unavailable", 503) from e
+    if book is None:
+        return {"symbol": symbol, "supported": False, "simulated": False, "bids": [], "asks": []}
+    return {**book.to_dict(), "supported": True}
+
+
 @router.get("/tickers")
 async def tickers(engine: EngineDep) -> dict[str, Any]:
     return engine.tickers

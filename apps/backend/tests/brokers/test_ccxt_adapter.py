@@ -53,6 +53,13 @@ class FakeExchange:
         o = next(o for o in self.orders if o["id"] == oid)
         return {"id": oid, "average": o["average"], "filled": o["filled"], "fee": o["fee"]}
 
+    async def fetch_order_book(self, symbol: str, limit: int | None = None) -> dict[str, Any]:
+        return {
+            "bids": [[self.bid, 1.5], [self.bid - 0.1, 2.0]],
+            "asks": [[self.ask, 0.7], [self.ask + 0.1, 3.0]],
+            "timestamp": 1_700_000_000_000,
+        }
+
     async def fetch_balance(self) -> dict[str, Any]:
         return {"total": {"USDT": 50}}
 
@@ -130,3 +137,13 @@ async def test_transient_network_errors_are_retried_for_reads() -> None:
     b = _broker(ex)
     tick = await b.get_ticker("BTCUSDT")
     assert tick.bid == D("100.0")
+
+
+async def test_order_book_maps_levels_and_is_not_simulated() -> None:
+    b = _broker(FakeExchange())
+    await b.connect()
+    book = await b.get_order_book("BTCUSDT", depth=1)
+    assert book is not None and book.simulated is False
+    assert book.bids == [(D("100.0"), D("1.5"))]
+    assert book.asks == [(D("100.1"), D("0.7"))]
+    assert int(book.time.timestamp()) == 1_700_000_000

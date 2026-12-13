@@ -17,6 +17,7 @@ from app.domain.types import (
     AssetClass,
     Candle,
     ClosedDeal,
+    OrderBook,
     OrderRejected,
     OrderRequest,
     Position,
@@ -83,6 +84,26 @@ class PaperBroker(BrokerAdapter):
     async def get_ticker(self, symbol: str) -> Tick:
         self.spec(symbol)
         return self.sim.tick(symbol)
+
+    async def get_order_book(self, symbol: str, depth: int = 15) -> OrderBook:
+        """Synthetic depth around the simulated bid/ask — flagged `simulated`, never shown as real.
+
+        Sizes are re-drawn once per second (seeded by symbol + second) so the ladder moves like a
+        live book without flickering on every poll.
+        """
+        spec = self.spec(symbol)
+        tick = self.sim.tick(symbol)
+        step = max(spec.tick_size, spec.round_price(spec.typical_spread / 2))
+        rng = random.Random(f"{symbol}:{int(tick.time.timestamp())}")
+        unit = spec.min_volume * 100
+
+        def size(level: int) -> Decimal:
+            raw = unit * Decimal(str(round((1 + 0.18 * level) * rng.uniform(0.35, 1.65), 3)))
+            return max(spec.min_volume, spec.floor_volume(raw))
+
+        bids = [(spec.round_price(tick.bid - step * i), size(i)) for i in range(depth)]
+        asks = [(spec.round_price(tick.ask + step * i), size(i)) for i in range(depth)]
+        return OrderBook(symbol, tick.time, bids, asks, simulated=True)
 
     def mids(self) -> dict[str, Decimal]:
         return {s: self.sim.tick(s).mid for s in self._specs}

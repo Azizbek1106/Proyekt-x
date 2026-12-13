@@ -21,6 +21,7 @@ from app.domain.types import (
     Candle,
     ClosedDeal,
     D,
+    OrderBook,
     OrderRejected,
     OrderRequest,
     Position,
@@ -56,6 +57,7 @@ class MT5Broker(BrokerAdapter):
         self._specs: dict[str, SymbolSpec] = {}
         self._known_tickets: set[int] = set()
         self._closed_queue: list[ClosedDeal] = []
+        self._book_subscribed: set[str] = set()
 
     async def _call(self, fn: str, *args: Any, **kw: Any) -> Any:
         return await asyncio.to_thread(getattr(self.mt5, fn), *args, **kw)
@@ -135,6 +137,25 @@ class MT5Broker(BrokerAdapter):
     async def get_ticker(self, symbol: str) -> Tick:
         t = await self._call("symbol_info_tick", symbol)
         return Tick(symbol, datetime.fromtimestamp(t.time, UTC), D(str(t.bid)), D(str(t.ask)))
+
+    async def get_order_book(self, symbol: str, depth: int = 15) -> OrderBook | None:
+        """Depth of Market — many forex brokers do not publish it; then None."""
+        if symbol not in self._book_subscribed:
+            if not await self._call("market_book_add", symbol):
+                return None
+            self._book_subscribed.add(symbol)
+        rows = await self._call("market_book_get", symbol)
+        if not rows:
+            return None
+        sell = {getattr(self.mt5, "BOOK_TYPE_SELL", 1), getattr(self.mt5, "BOOK_TYPE_SELL_MARKET", 3)}
+        buy = {getattr(self.mt5, "BOOK_TYPE_BUY", 2), getattr(self.mt5, "BOOK_TYPE_BUY_MARKET", 4)}
+
+        def level(r: Any) -> tuple[Decimal, Decimal]:
+            return D(str(r.price)), D(str(getattr(r, "volume_dbl", 0) or r.volume))
+
+        asks = sorted((level(r) for r in rows if r.type in sell), key=lambda x: x[0])[:depth]
+        bids = sorted((level(r) for r in rows if r.type in buy), key=lambda x: x[0], reverse=True)[:depth]
+        return OrderBook(symbol, datetime.now(UTC), bids, asks)
 
     def _check(self, res: Any) -> None:
         if res is None or res.retcode != self.mt5.TRADE_RETCODE_DONE:

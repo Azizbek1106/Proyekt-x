@@ -134,6 +134,26 @@ class Tick:
 
 
 @dataclass(slots=True)
+class OrderBook:
+    """Market depth snapshot. Levels are (price, volume), best price first."""
+
+    symbol: str
+    time: datetime
+    bids: list[tuple[Decimal, Decimal]]
+    asks: list[tuple[Decimal, Decimal]]
+    simulated: bool = False  # True when the broker has no real depth and the book is synthetic
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "symbol": self.symbol,
+            "time": int(self.time.timestamp()),
+            "simulated": self.simulated,
+            "bids": [[str(p), str(v)] for p, v in self.bids],
+            "asks": [[str(p), str(v)] for p, v in self.asks],
+        }
+
+
+@dataclass(slots=True)
 class AccountInfo:
     balance: Decimal
     equity: Decimal

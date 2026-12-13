@@ -6,7 +6,16 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from decimal import Decimal
 
-from app.domain.types import AccountInfo, Candle, ClosedDeal, OrderRequest, Position, SymbolSpec, Tick
+from app.domain.types import (
+    AccountInfo,
+    Candle,
+    ClosedDeal,
+    OrderBook,
+    OrderRequest,
+    Position,
+    SymbolSpec,
+    Tick,
+)
 
 
 class BrokerAdapter(ABC):
@@ -43,6 +52,10 @@ class BrokerAdapter(ABC):
 
     @abstractmethod
     async def get_ticker(self, symbol: str) -> Tick: ...
+
+    async def get_order_book(self, symbol: str, depth: int = 15) -> OrderBook | None:
+        """Market depth, or None when the broker does not publish it."""
+        return None
 
     @abstractmethod
     async def place_order(self, req: OrderRequest) -> Position:

@@ -133,3 +133,22 @@ def test_short_side_mirror() -> None:
     acts = manage(_pos(Side.SELL), D("1.09800"), D("0.0010"), spec_for("EURUSD"), ManageConfig())
     be = [a for a in acts if isinstance(a, ModifySL)]
     assert be and be[0].new_sl == D("1.10000")
+
+
+async def test_paper_order_book_is_simulated_and_well_formed(broker: PaperBroker) -> None:
+    book = await broker.get_order_book("EURUSD", depth=10)
+    tick = broker.sim.tick("EURUSD")
+    spec = broker.spec("EURUSD")
+    assert book.simulated is True
+    assert len(book.bids) == len(book.asks) == 10
+    assert book.bids[0][0] == tick.bid and book.asks[0][0] == tick.ask
+    bid_px = [p for p, _ in book.bids]
+    ask_px = [p for p, _ in book.asks]
+    assert bid_px == sorted(bid_px, reverse=True) and ask_px == sorted(ask_px)
+    assert max(bid_px) < min(ask_px)
+    for _, vol in book.bids + book.asks:
+        assert vol >= spec.min_volume
+        assert vol % spec.volume_step == 0
+    # stable within the same second (no flicker between polls)
+    again = await broker.get_order_book("EURUSD", depth=10)
+    assert again.to_dict() == book.to_dict()
