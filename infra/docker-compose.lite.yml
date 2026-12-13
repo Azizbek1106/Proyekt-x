@@ -1,0 +1,78 @@
+# Super Trading Robot — "lite" stack for one small cloud server (1–2 GB RAM).
+#
+# Same app, fewer moving parts: SQLite instead of Postgres, in-process events instead of Redis,
+# and Caddy in front for automatic HTTPS (Let's Encrypt) — no domain purchase needed:
+# DOMAIN=1-2-3-4.sslip.io resolves to the server's IP 1.2.3.4.
+#
+# Easiest: sudo bash infra/install.sh   (creates .env, opens ports, starts this file)
+# Manual:  docker compose -f infra/docker-compose.lite.yml --env-file .env up -d --build
+
+name: super-trading-robot
+
+x-restart: &restart
+  restart: unless-stopped
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  backend:
+    <<: [*restart, *hardening]
+    build:
+      context: ../apps/backend
+      dockerfile: ../../infra/docker/backend.Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env (openssl rand -hex 32)}
+      DATA_DIR: /data
+      DATABASE_URL: ""            # SQLite file in /data
+      REDIS_URL: ""               # in-process event bus
+      CORS_ORIGINS: https://${DOMAIN:?set DOMAIN in .env, e.g. 1-2-3-4.sslip.io}
+    volumes:
+      - robotdata:/data           # database, kill-switch latch, guardian state
+    stop_grace_period: 30s
+    cap_drop: [ALL]
+    networks: [internal]
+    deploy:
+      replicas: 1                 # never run two engines against one account
+
+  web:
+    <<: [*restart, *hardening]
+    build:
+      context: ../apps/frontend
+      dockerfile: ../../infra/docker/web.Dockerfile
+      additional_contexts:
+        nginxconf: ./nginx
+    depends_on:
+      backend: { condition: service_healthy }
+    cap_drop: [ALL]
+    networks: [internal]
+
+  caddy:
+    <<: *restart
+    image: caddy:2-alpine
+    command: ["caddy", "reverse-proxy", "--from", "${DOMAIN}", "--to", "web:8080"]
+    ports:
+      - "80:80"                   # Let's Encrypt challenge + redirect to https
+      - "443:443"
+    volumes:
+      - caddy_data:/data          # certificates
+      - caddy_config:/config
+    depends_on: [web]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    networks: [internal]
+
+volumes:
+  robotdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:

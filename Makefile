@@ -4,7 +4,7 @@ FRONTEND := apps/frontend
 PY       := $(BACKEND)/.venv/bin
 COMPOSE  := docker compose -f infra/docker-compose.yml --env-file .env
 
-.PHONY: setup dev-backend dev-frontend check check-backend check-frontend up down logs kill
+.PHONY: setup dev-backend dev-frontend check check-backend check-frontend up down logs kill android-sync
 
 setup:            ## create venv + install all dependencies
 	python3 -m venv $(BACKEND)/.venv
@@ -36,3 +36,6 @@ logs:
 
 kill:             ## EMERGENCY: engage the kill switch in the running container
 	$(COMPOSE) exec backend sh -c 'echo "{}" > /data/KILL_SWITCH'
+
+android-sync:     ## build the web app and copy it into the Android project (needs Node >= 24)
+	cd $(FRONTEND) && npm run build && npx cap sync android

@@ -23,3 +23,4 @@ apps/backend/data/
 *.sqlite3
 .secret_key
 KILL_SWITCH
+backups/
