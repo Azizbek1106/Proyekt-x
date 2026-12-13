@@ -2,14 +2,14 @@
   "appId": "com.supertradingrobot.app",
   "appName": "Super Trading Robot",
   "webDir": "dist",
-  "backgroundColor": "#07070b",
+  "backgroundColor": "#0d0e11",
   "server": {
     "androidScheme": "https",
     "cleartext": true
   },
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#07070b",
+    "backgroundColor": "#0d0e11",
     "webContentsDebuggingEnabled": false
   },
   "plugins": {
