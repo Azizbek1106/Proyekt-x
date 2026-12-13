@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+  --color-bull: #26a69a;
+  --color-bear: #ef5350;
+  --color-violet: #8b5cf6;
+  --color-cyan: #22d3ee;
+  --ease-glass: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+:root {
+  --bg: #eef0f6;
+  --bg-2: #e3e6f0;
+  --fg: #0b0c12;
+  --fg-muted: #5b6072;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-edge: rgba(15, 23, 42, 0.06);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 10px 30px -12px rgba(15, 23, 42, 0.18),
+    0 2px 6px -2px rgba(15, 23, 42, 0.08);
+  --accent-from: #64748b;
+  --accent-to: #0f172a;
+  --hairline: rgba(15, 23, 42, 0.08);
+  --chart-bg: #ffffff;
+  --chart-grid: #eef0f4;
+  --chart-text: #4b5563;
+}
+
+.dark {
+  --bg: #07070b;
+  --bg-2: #0d0d14;
+  --fg: #f4f5fa;
+  --fg-muted: #9aa0b4;
+  --glass-bg: rgba(255, 255, 255, 0.065);
+  --glass-bg-strong: rgba(22, 22, 32, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-edge: rgba(255, 255, 255, 0.04);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.7),
+    0 2px 10px -4px rgba(0, 0, 0, 0.5);
+  --accent-from: #8b5cf6;
+  --accent-to: #22d3ee;
+  --hairline: rgba(255, 255, 255, 0.07);
+  --chart-bg: #0a0a0a;
+  --chart-grid: #1f2937;
+  --chart-text: #d1d5db;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-violet) 40%, transparent);
+}
+
+/* ——— Liquid glass ——— */
+@utility glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+@utility glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* subtle chromatic edge: violet top-left, cyan bottom-right */
+@utility glass-edge {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--accent-from) 55%, transparent),
+      transparent 35%,
+      transparent 65%,
+      color-mix(in oklab, var(--accent-to) 45%, transparent)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+}
+
+@utility text-gradient {
+  background: linear-gradient(120deg, var(--accent-from), var(--accent-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-accent {
+  background: linear-gradient(120deg, var(--accent-from), var(--accent-to));
+}
+
+@utility text-muted {
+  color: var(--fg-muted);
+}
+
+@utility border-hairline {
+  border-color: var(--hairline);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ambient background blobs (behind the 3D scene / when 3D is off) */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ambient::before,
+.ambient::after {
+  content: "";
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.32;
+  animation: drift 28s var(--ease-glass) infinite alternate;
+}
+.ambient::before {
+  background: radial-gradient(circle, var(--accent-from), transparent 65%);
+  top: -25vmax;
+  left: -15vmax;
+}
+.ambient::after {
+  background: radial-gradient(circle, var(--accent-to), transparent 65%);
+  bottom: -30vmax;
+  right: -20vmax;
+  animation-delay: -12s;
+}
+:root:not(.dark) .ambient::before,
+:root:not(.dark) .ambient::after {
+  opacity: 0.18;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.12);
+  }
+}
+
+/* numbers flash on change */
+.flash-up {
+  animation: flashUp 0.6s var(--ease-glass);
+}
+.flash-down {
+  animation: flashDown 0.6s var(--ease-glass);
+}
+@keyframes flashUp {
+  from {
+    color: var(--color-bull);
+  }
+}
+@keyframes flashDown {
+  from {
+    color: var(--color-bear);
+  }
+}
+
+input[type="range"] {
+  accent-color: var(--color-violet);
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.field {
+  width: 100%;
+  border-radius: 14px;
+  padding: 0.65rem 0.85rem;
+  background: color-mix(in oklab, var(--fg) 5%, transparent);
+  border: 1px solid var(--hairline);
+  outline: none;
+  color: var(--fg);
+  transition: border-color 0.25s var(--ease-glass), box-shadow 0.25s var(--ease-glass);
+}
+.field:focus {
+  border-color: color-mix(in oklab, var(--color-violet) 60%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-violet) 18%, transparent);
+}
+.field::placeholder {
+  color: var(--fg-muted);
+  opacity: 0.7;
+}
+select.field {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--fg-muted) 50%),
+    linear-gradient(135deg, var(--fg-muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
