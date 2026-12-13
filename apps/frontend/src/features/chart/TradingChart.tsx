@@ -1,5 +1,4 @@
 import {
-  CandlestickSeries,
   ColorType,
   createChart,
   createSeriesMarkers,
@@ -20,14 +19,22 @@ import type {
   SeriesMarker,
   Time,
   UTCTimestamp,
+  SeriesPartialOptions,
+  WhitespaceData,
 } from 'lightweight-charts'
 import { useEffect, useRef } from 'react'
 import type { ChartLayers } from '@/lib/store'
 import type { Analysis, Candle, Position, Signal, Zone } from '@/lib/types'
+import { Candles3DSeries } from './candles3d'
+import type { Candle3DData, Candle3DOptions } from './candles3d'
 import { bollinger, ema } from './indicators'
 
-const BULL = '#26a69a'
-const BEAR = '#ef5350'
+const BULL = '#10b981'
+const BEAR = '#ef4444'
+const BULL_A = (a: number) => `rgba(16,185,129,${a})`
+const BEAR_A = (a: number) => `rgba(239,68,68,${a})`
+const EMA_FAST = '#2dd4bf'
+const EMA_SLOW = '#f5b54a'
 const TZ_SHIFT = -new Date().getTimezoneOffset() * 60 // show local time on the axis
 const ct = (t: number) => (t + TZ_SHIFT) as UTCTimestamp
 
@@ -72,14 +79,14 @@ class ZonesPrimitive implements ISeriesPrimitive<Time> {
           const h = Math.max(1, Math.abs(y2 - y1) * vr)
           const bull = z.direction === 'bullish'
           const alpha = z.status === 'mitigated' ? 0.06 : z.status === 'tested' ? 0.12 : 0.18
-          ctx.fillStyle = bull ? `rgba(38,166,154,${alpha})` : `rgba(239,83,80,${alpha})`
+          ctx.fillStyle = bull ? BULL_A(alpha) : BEAR_A(alpha)
           ctx.fillRect(x, top, bitmapSize.width - x, h)
-          ctx.strokeStyle = bull ? 'rgba(38,166,154,0.45)' : 'rgba(239,83,80,0.45)'
+          ctx.strokeStyle = bull ? BULL_A(0.45) : BEAR_A(0.45)
           ctx.lineWidth = 1 * hr
           if (z.status === 'mitigated') ctx.setLineDash([4 * hr, 4 * hr])
           ctx.strokeRect(x, top, bitmapSize.width - x, h)
           ctx.setLineDash([])
-          ctx.font = `${10 * vr}px -apple-system, Inter, sans-serif`
+          ctx.font = `${10 * vr}px Inter, system-ui, sans-serif`
           ctx.fillStyle = this.dark ? 'rgba(255,255,255,0.55)' : 'rgba(15,23,42,0.55)'
           ctx.fillText(z.type === 'fvg' ? 'FVG' : 'OB', x + 4 * hr, top + 11 * vr)
         }
@@ -112,7 +119,7 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
   const el = useRef<HTMLDivElement>(null)
   const chart = useRef<IChartApi | null>(null)
   const s = useRef<{
-    candles: ISeriesApi<'Candlestick'>
+    candles: ISeriesApi<'Custom', Time, Candle3DData | WhitespaceData<Time>, Candle3DOptions, SeriesPartialOptions<Candle3DOptions>>
     volume: ISeriesApi<'Histogram'>
     ema21: ISeriesApi<'Line'>
     ema50: ISeriesApi<'Line'>
@@ -130,18 +137,18 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     if (!el.current) return
     const c = createChart(el.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#8b909b', fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontSize: 11 },
-      grid: { vertLines: { color: '#1f2228' }, horzLines: { color: '#1f2228' } },
-      crosshair: { mode: CrosshairMode.Normal },
+      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#7d8696', fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontSize: 11 },
+      grid: { vertLines: { color: 'rgba(255,255,255,0.035)' }, horzLines: { color: 'rgba(255,255,255,0.035)' } },
+      crosshair: { mode: CrosshairMode.Normal, vertLine: { color: 'rgba(45,212,191,0.35)', labelBackgroundColor: '#0f766e' }, horzLine: { color: 'rgba(45,212,191,0.35)', labelBackgroundColor: '#0f766e' } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 8 },
     })
-    const candlesS = c.addSeries(CandlestickSeries, { upColor: BULL, downColor: BEAR, wickUpColor: BULL, wickDownColor: BEAR, borderVisible: false })
+    const candlesS = c.addCustomSeries(new Candles3DSeries(), { upColor: BULL, downColor: BEAR, depth: layers.candles3d })
     const volume = c.addSeries(HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false })
     c.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } })
     const lineOpts = { lineWidth: 1 as const, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }
-    const ema21 = c.addSeries(LineSeries, { ...lineOpts, color: '#7d9bf6' })
-    const ema50 = c.addSeries(LineSeries, { ...lineOpts, color: '#d6a85c' })
+    const ema21 = c.addSeries(LineSeries, { ...lineOpts, lineWidth: 2, color: EMA_FAST })
+    const ema50 = c.addSeries(LineSeries, { ...lineOpts, lineWidth: 2, color: EMA_SLOW })
     const bbU = c.addSeries(LineSeries, { ...lineOpts, color: 'rgba(148,163,184,0.6)', lineStyle: LineStyle.Dotted })
     const bbL = c.addSeries(LineSeries, { ...lineOpts, color: 'rgba(148,163,184,0.6)', lineStyle: LineStyle.Dotted })
     const markers = createSeriesMarkers(candlesS, [])
@@ -161,14 +168,19 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
   useEffect(() => {
     const c = chart.current
     if (!c) return
-    const bg = cssVar('--chart-bg') || '#15171b'
-    const grid = cssVar('--chart-grid') || '#1f2228'
-    const text = cssVar('--chart-text') || '#8b909b'
+    const bg = cssVar('--chart-bg') || 'transparent'
+    const grid = cssVar('--chart-grid') || 'rgba(255,255,255,0.035)'
+    const text = cssVar('--chart-text') || '#7d8696'
     c.applyOptions({
       layout: { background: { type: ColorType.Solid, color: bg }, textColor: text },
       grid: { vertLines: { color: grid }, horzLines: { color: grid } },
     })
   }, [theme])
+
+  // candle style (3D boxes / flat)
+  useEffect(() => {
+    s.current?.candles.applyOptions({ depth: layers.candles3d })
+  }, [layers.candles3d])
 
   // precision
   useEffect(() => {
@@ -183,7 +195,7 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     ss.candles.setData(candles.map((k) => ({ time: ct(k.time), open: k.open, high: k.high, low: k.low, close: k.close })))
     ss.volume.setData(
       layers.volume
-        ? candles.map((k) => ({ time: ct(k.time), value: k.volume, color: k.close >= k.open ? 'rgba(38,166,154,0.35)' : 'rgba(239,83,80,0.35)' }))
+        ? candles.map((k) => ({ time: ct(k.time), value: k.volume, color: k.close >= k.open ? BULL_A(0.28) : BEAR_A(0.28) }))
         : [],
     )
     const closes = candles.map((k) => k.close)
@@ -197,7 +209,9 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     lastTime.current = candles.length ? candles[candles.length - 1].time : 0
     if (lastReset.current !== resetKey && candles.length) {
       lastReset.current = resetKey
-      c.timeScale().setVisibleLogicalRange({ from: Math.max(0, candles.length - 140), to: candles.length + 8 })
+      // ~8px per bar: wide enough for the volumetric candles to read as boxes (zoom out freely)
+      const bars = Math.max(40, Math.min(140, Math.round((el.current?.clientWidth ?? 800) / 8)))
+      c.timeScale().setVisibleLogicalRange({ from: Math.max(0, candles.length - bars), to: candles.length + 6 })
     }
   }, [candles, layers.ema, layers.bb, layers.volume, resetKey])
 
@@ -208,7 +222,7 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     try {
       ss.candles.update({ time: ct(live.time), open: live.open, high: live.high, low: live.low, close: live.close })
       if (layers.volume)
-        ss.volume.update({ time: ct(live.time), value: live.volume, color: live.close >= live.open ? 'rgba(38,166,154,0.35)' : 'rgba(239,83,80,0.35)' })
+        ss.volume.update({ time: ct(live.time), value: live.volume, color: live.close >= live.open ? BULL_A(0.28) : BEAR_A(0.28) })
       lastTime.current = live.time
     } catch {
       /* out-of-order update — next refetch fixes it */
@@ -232,7 +246,7 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
         lines.current.push(
           ss.candles.createPriceLine({
             price: lv.price,
-            color: res ? 'rgba(239,83,80,0.55)' : 'rgba(38,166,154,0.55)',
+            color: res ? BEAR_A(0.55) : BULL_A(0.55),
             title: `${res ? 'R' : 'S'}${lv.touches}`,
             lineStyle: LineStyle.Dotted,
             lineWidth: lv.strength >= 3 ? 2 : 1,
@@ -250,9 +264,9 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
       }
     }
     if (layers.signals && signal) {
-      add(signal.entry, '#7d9bf6', `${signal.side.toUpperCase()} ${signal.confidence}%`, LineStyle.Dashed)
-      add(signal.sl, 'rgba(239,83,80,0.8)', 'SL?', LineStyle.Dashed)
-      add(signal.tp, 'rgba(38,166,154,0.8)', 'TP?', LineStyle.Dashed)
+      add(signal.entry, EMA_FAST, `${signal.side.toUpperCase()} ${signal.confidence}%`, LineStyle.Dashed)
+      add(signal.sl, BEAR_A(0.8), 'SL?', LineStyle.Dashed)
+      add(signal.tp, BULL_A(0.8), 'TP?', LineStyle.Dashed)
     }
 
     ss.zones.set(layers.zones && analysis ? analysis.zones : [], theme === 'dark')

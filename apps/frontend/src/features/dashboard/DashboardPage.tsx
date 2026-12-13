@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import { motion } from 'framer-motion'
 import {
   Activity,
   ArrowDownRight,
@@ -11,19 +10,19 @@ import {
   ShieldAlert,
   ShieldCheck,
   Wallet,
-  X,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { get, post } from '@/lib/api'
 import { cn, fmtMoney, fmtNum, fmtPct, fmtPrice, fmtTime, num, pnlClass, timeAgo } from '@/lib/format'
-import { errorText, notifText, useDigits, useFlash, useIsTrader, useLangText, useSymbols } from '@/lib/hooks'
+import { errorText, notifText, useFlash, useIsTrader, useLangText, useSymbols } from '@/lib/hooks'
 import { useAuth, useLive, useToasts } from '@/lib/store'
-import type { BotMode, Position, ScanRow, Stats } from '@/lib/types'
-import { Badge, Button, Empty, ProgressBar, Segmented, Skeleton, Stat } from '@/ui/controls'
+import type { BotMode, ScanRow, Stats } from '@/lib/types'
+import { Badge, Empty, ProgressBar, Segmented, Skeleton, Stat } from '@/ui/controls'
 import { Card, CardHeader } from '@/ui/Card'
 import { Ring, Sparkline } from '@/ui/Ring'
+import { PositionRow } from '@/ui/PositionRow'
 import { StatusDot } from '@/ui/Shell'
 
 function greeting(t: (k: string) => string) {
@@ -148,7 +147,7 @@ function GuardianCard() {
     <Card tone={ok ? null : 'bear'}>
       <CardHeader icon={ok ? <ShieldCheck className="text-bull size-4" /> : <ShieldAlert className="text-bear size-4" />} title={t('dashboard.guardian')} subtitle={t(`guardian.${g.state}`)} />
       <div className="flex items-center gap-4">
-        <Ring value={pct} size={86} stroke={8} color={pct > 70 ? '#ef5350' : pct > 40 ? '#e0a53a' : '#26a69a'} label={t('dashboard.dailyLossUsed')}>
+        <Ring value={pct} size={86} stroke={8} color={pct > 70 ? '#ef4444' : pct > 40 ? '#f5b54a' : '#10b981'} label={t('dashboard.dailyLossUsed')}>
           <div>
             <div className="tabular text-sm font-bold">{fmtNum(used, 1)}%</div>
             <div className="text-muted text-[10px]">/ {fmtNum(limit, 0)}%</div>
@@ -171,60 +170,6 @@ function Row({ k, v, tone }: { k: string; v: string; tone?: string }) {
       <span className="text-muted text-xs">{k}</span>
       <span className={cn('tabular font-semibold', tone)}>{v}</span>
     </div>
-  )
-}
-
-function PositionRow({ p }: { p: Position }) {
-  const { t } = useTranslation()
-  const digits = useDigits(p.symbol)
-  const isTrader = useIsTrader()
-  const [confirm, setConfirm] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const r = num(p.initial_risk) > 0 ? num(p.unrealized_pnl) / num(p.initial_risk) : 0
-  const close = async () => {
-    if (!confirm) {
-      setConfirm(true)
-      setTimeout(() => setConfirm(false), 3000)
-      return
-    }
-    setBusy(true)
-    try {
-      await post(`/bot/positions/${encodeURIComponent(p.id)}/close`)
-    } catch (e) {
-      useToasts.getState().push({ level: 'error', title: errorText(e) })
-    } finally {
-      setBusy(false)
-      setConfirm(false)
-    }
-  }
-  return (
-    <motion.li layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-3 py-2.5">
-      <div className={cn('grid size-9 shrink-0 place-items-center rounded-xl', p.side === 'buy' ? 'bg-bull/15 text-bull' : 'bg-bear/15 text-bear')}>
-        {p.side === 'buy' ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-sm font-semibold">
-          {p.symbol}
-          <span className="text-muted tabular text-xs font-normal">{fmtNum(p.volume, p.volume.includes('.') ? Math.min(4, p.volume.split('.')[1].length) : 0)}</span>
-          {p.origin === 'manual' && <Badge>{t('history.manual')}</Badge>}
-          {p.breakeven_done && <Badge tone="info">BE</Badge>}
-          {p.partial_done && <Badge tone="accent">50%</Badge>}
-        </div>
-        <div className="text-muted tabular truncate text-xs">
-          {fmtPrice(p.entry_price, digits)} → {fmtPrice(p.current_price, digits)} · SL {fmtPrice(p.sl, digits)}
-          {p.tp && ` · TP ${fmtPrice(p.tp, digits)}`}
-        </div>
-      </div>
-      <div className="text-right">
-        <div className={cn('tabular text-sm font-bold', pnlClass(p.unrealized_pnl))}>{fmtNum(p.unrealized_pnl, 2, { sign: true })}</div>
-        <div className={cn('tabular text-xs', pnlClass(r))}>{fmtNum(r, 2, { sign: true })}R</div>
-      </div>
-      {isTrader && (
-        <Button size="sm" variant={confirm ? 'danger' : 'ghost'} onClick={close} loading={busy} aria-label={t('app.close')} className={confirm ? '' : 'size-8 !px-0'}>
-          {confirm ? t('app.confirm') : <X className="size-4" />}
-        </Button>
-      )}
-    </motion.li>
   )
 }
 

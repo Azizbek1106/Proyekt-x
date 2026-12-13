@@ -43,12 +43,15 @@ export function OrderTicket({
   ticker,
   atr,
   prefill,
+  preset,
 }: {
   symbol: string
   digits: number
   ticker: Ticker | undefined
   atr: number | null
   prefill: Signal | null
+  /** side chosen with the quick Buy/Sell buttons (n changes on every press) */
+  preset?: { side: Side; n: number } | null
 }) {
   const { t } = useTranslation()
   const bot = useLive((s) => s.bot)
@@ -70,6 +73,13 @@ export function OrderTicket({
     setTp(prefill.tp.toFixed(digits))
     setDecision(null)
   }, [prefill, digits])
+
+  useEffect(() => {
+    if (!preset) return
+    setSide(preset.side)
+    setSl('')
+    setTp('')
+  }, [preset])
 
   useEffect(() => setDecision(null), [side, sl, tp, risk, symbol])
 

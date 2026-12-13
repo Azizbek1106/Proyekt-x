@@ -121,7 +121,25 @@
     "noData": "Ma'lumot hali yetarli emas",
     "bid": "Bid",
     "ask": "Ask",
-    "spread": "Spred"
+    "spread": "Spred",
+    "watchlist": "Kuzatuv ro'yxati",
+    "orderBook": "Buyurtmalar kitobi",
+    "book": "Chuqurlik",
+    "price": "Narx",
+    "size": "Hajm",
+    "total": "Jami",
+    "simulated": "Simulyatsiya",
+    "simulatedHint": "Demo (paper) rejim: bu chuqurlik simulyatsiya narxi atrofida yaratilgan. Bu haqiqiy bozor likvidligi emas.",
+    "depthUnsupported": "Bu broker bozor chuqurligini bermaydi.",
+    "high24": "24s maks.",
+    "low24": "24s min.",
+    "range24": "Diapazon",
+    "volatility": "Volatillik",
+    "volume24": "24s hajm",
+    "rangePosition": "Narxning 24s oralig'idagi o'rni",
+    "recentTrades": "Oxirgi savdolar",
+    "candles3d": "3D shamlar",
+    "rangeShort": "24s o'rni"
   },
   "analysis": {
     "regime": "Bozor rejimi",
@@ -441,7 +459,8 @@
     "not_found": "Topilmadi",
     "unknown": "Kutilmagan xatolik ({{code}})",
     "internal_error": "Server xatosi — hodisa jurnalga yozildi",
-    "validation_error": "Kiritilgan qiymatlarni tekshiring"
+    "validation_error": "Kiritilgan qiymatlarni tekshiring",
+    "broker_unavailable": "Broker vaqtincha ishlamayapti — birozdan so'ng urinib ko'ring"
   },
   "time": {
     "now": "hozir",

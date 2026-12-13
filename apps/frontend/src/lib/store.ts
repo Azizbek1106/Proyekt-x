@@ -217,6 +217,7 @@ export interface ChartLayers {
   positions: boolean
   signals: boolean
   volume: boolean
+  candles3d: boolean
 }
 
 interface PrefsState {
@@ -245,11 +246,19 @@ export const usePrefs = create<PrefsState>()(
         positions: true,
         signals: true,
         volume: true,
+        candles3d: true,
       },
       set: (p) => set(p),
       toggleLayer: (k) => set({ layers: { ...get().layers, [k]: !get().layers[k] } }),
     }),
-    { name: 'str.prefs' },
+    {
+      name: 'str.prefs',
+      // new chart layers get their defaults even when older saved prefs lack them
+      merge: (saved, current) => {
+        const p = (saved ?? {}) as Partial<PrefsState>
+        return { ...current, ...p, layers: { ...current.layers, ...(p.layers ?? {}) } }
+      },
+    },
   ),
 )
 

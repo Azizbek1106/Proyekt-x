@@ -121,7 +121,25 @@
     "noData": "Not enough data yet",
     "bid": "Bid",
     "ask": "Ask",
-    "spread": "Spread"
+    "spread": "Spread",
+    "watchlist": "Watchlist",
+    "orderBook": "Order book",
+    "book": "Depth",
+    "price": "Price",
+    "size": "Size",
+    "total": "Total",
+    "simulated": "Simulated",
+    "simulatedHint": "Demo (paper) mode: this depth is generated around the simulated price. It is not real market liquidity.",
+    "depthUnsupported": "This broker does not publish market depth.",
+    "high24": "24h high",
+    "low24": "24h low",
+    "range24": "24h range",
+    "volatility": "Volatility",
+    "volume24": "24h volume",
+    "rangePosition": "Price within the 24h range",
+    "recentTrades": "Recent trades",
+    "candles3d": "3D candles",
+    "rangeShort": "24h pos."
   },
   "analysis": {
     "regime": "Regime",
@@ -441,7 +459,8 @@
     "not_found": "Not found",
     "unknown": "Unexpected error ({{code}})",
     "internal_error": "Server error — the incident was logged",
-    "validation_error": "Please check the highlighted values"
+    "validation_error": "Please check the highlighted values",
+    "broker_unavailable": "Broker is unavailable — try again shortly"
   },
   "time": {
     "now": "just now",
