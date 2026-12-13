@@ -95,7 +95,8 @@ class PaperBroker(BrokerAdapter):
         tick = self.sim.tick(symbol)
         step = max(spec.tick_size, spec.round_price(spec.typical_spread / 2))
         rng = random.Random(f"{symbol}:{int(tick.time.timestamp())}")
-        unit = spec.min_volume * 100
+        # typical size per level: ~1 lot for FX/metals, ~$25k notional for crypto
+        unit = Decimal(25000) / tick.mid if spec.asset_class is AssetClass.CRYPTO else spec.min_volume * 100
 
         def size(level: int) -> Decimal:
             raw = unit * Decimal(str(round((1 + 0.18 * level) * rng.uniform(0.35, 1.65), 3)))
