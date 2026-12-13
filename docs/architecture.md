@@ -8,7 +8,7 @@ command is re-validated server-side.
 ```mermaid
 flowchart LR
   subgraph Browser
-    UI[React SPA<br/>liquid-glass UI]
+    UI[React SPA<br/>calm UI]
   end
   subgraph Edge
     NG[nginx<br/>static + reverse proxy]

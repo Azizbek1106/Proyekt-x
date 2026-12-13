@@ -2,7 +2,7 @@
 
 ## 🎯 Mission
 Build a production-grade, self-hosted algorithmic trading platform with:
-- iOS-27-style "liquid glass" 3D UI (React Three Fiber, framer-motion)
+- Calm, understated UI: solid surfaces, one quiet accent, light motion (framer-motion) — no glass, no 3D
 - Real-time charts via TradingView Lightweight Charts
 - Demo + Real trading modes (MT5, Binance, Bybit, OANDA via ccxt)
 - Multi-language UI: Uzbek (lotin), Russian, English
@@ -48,7 +48,7 @@ apps/
     scripts/
   frontend/
     src/
-      ui/          # glass components, 3D scene, chart wrappers
+      ui/          # Card, controls, sheets, chart wrappers
       features/    # dashboard, chart, bot, history, settings, analysis
       i18n/        # uz.json, ru.json, en.json
       lib/         # ws client, api client, stores
@@ -56,14 +56,21 @@ infra/             # docker-compose.yml, Dockerfiles, nginx
 docs/
 ```
 
-## 🎨 Design System (iOS 27 liquid glass)
-- Backdrop blur 20–40px, saturation 180%, subtle chromatic aberration
-- Border radius 16–24px, soft multi-layer shadows
-- Font: SF Pro Display / Inter, tight tracking
-- Accent gradient: violet→cyan (dark), white→silver (light)
-- Motion: 300–400ms, cubic-bezier(0.25,0.1,0.25,1)
-- Charts: background #0a0a0a, grid #1f2937, text #d1d5db, candles #26a69a/#ef5350
-- Every card has depth tilt on hover (max 8°), spring physics
+## 🎨 Design System (calm & understated)
+The user explicitly replaced the original iOS-27 "liquid glass" spec with this one: "not glass like
+iOS 27, but nicer — beautiful, pleasant, modest". Do not bring back blur, gradients, glows or 3D.
+- Surfaces are solid: `surface` (cards) and `surface-raised` (sheets, toasts) utilities in `styles.css`;
+  1px hairline borders, very soft shadows. No `backdrop-filter`, no ambient blobs, no card tilt.
+- Tokens live in `styles.css` as CSS variables (`--bg`, `--surface`, `--surface-2`, `--sunken`, `--fg`,
+  `--fg-muted`, `--border`, `--hairline`, `--accent`, `--accent-solid`, `--info`) for dark and light.
+- One accent: calm blue (`text-accent`, `bg-accent/12`; filled buttons use `bg-accent-solid`).
+  Bull #26a69a / bear #ef5350 only for market direction and danger. No gradient text, no coloured glows.
+- Radius: cards 16px (`rounded-2xl`), buttons/inputs 10–12px, badges 6px.
+- Type: Inter / system UI, semibold (not bold) headings, muted secondary text, tabular numbers.
+- Motion: 150–250ms, cubic-bezier(0.2,0,0,1); fades, not bounces. Respect reduced motion.
+- Charts: background = surface (#15171b dark / #ffffff light), grid #1f2228 / #f0f1f4,
+  text #8b909b / #636875, candles #26a69a/#ef5350, EMA21 #7d9bf6, EMA50 #d6a85c.
+- Layout: desktop nav = text tabs in the header; phones = plain bottom tab bar.
 
 ## 🧩 Active Claude Code Assets
 - Slash commands in `.claude/commands/` — use them for repeatable tasks
@@ -76,7 +83,7 @@ docs/
 - Analysis: pandas, numpy, pandas-ta (fallback: manual formulas)
 - Broker: MetaTrader5 (Windows), python-binance, ccxt
 - Backtest: vectorbt or custom event-driven loop (no lookahead)
-- Frontend: React, TS, Vite, Zustand, TanStack Query, lightweight-charts, three, @react-three/fiber, framer-motion, tailwindcss
+- Frontend: React, TS, Vite, Zustand, TanStack Query, lightweight-charts, framer-motion, tailwindcss
 - Auth: JWT (fastapi-users) + TOTP 2FA + WebAuthn (optional)
 - Infra: Docker, Postgres 16, Redis 7, Nginx
 - Tests: pytest, httpx.AsyncClient, vitest, Playwright
@@ -107,6 +114,7 @@ Commands: `make check` (ruff, mypy, pytest, tsc, vitest, build) · `make dev-bac
 
 Deviations from "Tech choices" (deliberate, keep unless the user decides otherwise):
 - React **19** (not 18); TypeScript 5.9; Vite 8; Tailwind 4.
+- No three / @react-three/fiber: the 3D background was removed with the calm redesign (user request).
 - Auth is a small custom JWT + refresh-rotation module (no fastapi-users); TOTP via pyotp.
 - Indicators are manual pandas/numpy formulas (no pandas-ta); backtester is a custom event loop (no vectorbt).
 - Schema is created with `create_all` on startup — **Alembic migrations not set up yet** (next step).

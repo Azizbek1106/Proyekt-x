@@ -1,8 +1,8 @@
 # Super Trading Robot
 
 Self-hosted, **demo-first, risk-first** algorithmic trading platform: a FastAPI trading engine with a
-risk officer that can veto any order, and an iOS-style "liquid glass" web app (React + TradingView
-Lightweight Charts + a small Three.js scene) in **Uzbek, Russian and English**.
+risk officer that can veto any order, and a calm, uncluttered web app (React + TradingView
+Lightweight Charts, dark and light themes) in **Uzbek, Russian and English**.
 
 > ⚠️ **No profit is guaranteed.** Trading leveraged products (forex, CFDs, crypto) can lose money fast,
 > including more than you expect. This software is a tool for disciplined, risk-limited trading and
@@ -96,7 +96,7 @@ cd apps/frontend && npm run typecheck && npm test && npm run build
 
 **Super Trading Robot** — o'z serveringizda ishlaydigan, **avval demo, avval risk** tamoyilidagi
 avtomatik savdo platformasi. Backend (FastAPI) bozorni tahlil qiladi, har bir buyruqni **Risk
-Officer** tekshiradi, frontend esa iOS uslubidagi "suyuq shisha" (liquid glass) interfeysda
+Officer** tekshiradi, frontend esa sokin va sodda (qorong'i/yorug') interfeysda
 grafiklar, signallar va statistikani ko'rsatadi. Tillar: **o'zbek (lotin), rus, ingliz**.
 
 > ⚠️ **Foyda kafolatlanmaydi.** Forex, CFD va kriptovalyuta savdosi pul yo'qotishga olib kelishi
