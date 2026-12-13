@@ -1,0 +1,213 @@
+"""Bot control: status, mode, config, kill switch, pre-trade risk preview, manual orders, positions."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from typing import Any, Literal
+
+from fastapi import APIRouter
+from pydantic import BaseModel, Field
+
+from app.analysis.strategies import REGISTRY
+from app.api.deps import (
+    EngineDep,
+    PrincipalDep,
+    SettingsDep,
+    TraderDep,
+    api_error,
+    rate_limit,
+    require_recent_mfa_if_real,
+)
+from app.domain.types import OrderRejected, Side
+from app.risk.kelly import kelly
+from app.risk.officer import Proposal
+
+router = APIRouter(prefix="/bot", tags=["bot"])
+
+
+@router.get("/status")
+async def status(engine: EngineDep, p: PrincipalDep) -> dict[str, Any]:
+    return {
+        **engine.status_payload(),
+        "account": engine.account_payload(),
+        "positions": [x.to_dict() for x in engine.positions],
+    }
+
+
+class ModeIn(BaseModel):
+    mode: Literal["off", "signals", "auto"]
+
+
+@router.post("/mode")
+async def set_mode(body: ModeIn, engine: EngineDep, p: TraderDep, settings: SettingsDep) -> dict[str, Any]:
+    if body.mode == "auto":
+        require_recent_mfa_if_real(p, settings)
+    try:
+        await engine.set_mode(body.mode, p.id)
+    except OrderRejected as e:
+        raise api_error(e.code, 409) from e
+    return engine.status_payload()
+
+
+class ConfigIn(BaseModel):
+    symbols: list[str] | None = None
+    strategies: dict[str, bool] | None = None
+    min_confidence: int | None = Field(None, ge=40, le=100)
+    risk_per_trade_pct: float | None = Field(None, ge=0.1, le=2.0)
+    max_open_positions: int | None = Field(None, ge=1, le=10)
+    min_rr: float | None = Field(None, ge=1.0, le=5.0)
+    max_portfolio_risk_pct: float | None = Field(None, ge=0.5, le=6.0)
+    close_on_kill: bool | None = None
+    breakeven: bool | None = None
+    partial: bool | None = None
+    trailing: bool | None = None
+    max_hold_bars: int | None = Field(None, ge=4, le=1000)
+    exit_on_opposite_signal: bool | None = None
+
+
+@router.put("/config")
+async def update_config(
+    body: ConfigIn, engine: EngineDep, p: TraderDep, settings: SettingsDep
+) -> dict[str, Any]:
+    require_recent_mfa_if_real(p, settings)
+    await engine.update_config(body.model_dump(exclude_none=True), p.id)
+    return engine.status_payload()
+
+
+@router.get("/strategies")
+async def strategies(engine: EngineDep, p: PrincipalDep) -> list[dict[str, Any]]:
+    return [{**s.info(), "enabled": engine.cfg.strategies.get(name, False)} for name, s in REGISTRY.items()]
+
+
+class KillIn(BaseModel):
+    close_positions: bool | None = None
+    reason: str = Field("manual", max_length=200)
+
+
+@router.post("/kill", dependencies=[rate_limit(10, 60, "kill")])
+async def kill(body: KillIn, engine: EngineDep, p: TraderDep) -> dict[str, Any]:
+    """Always allowed for traders — a safety action must never be blocked by 2FA friction."""
+    res = await engine.engage_kill(f"user:{p.id}", body.reason, body.close_positions, p.id)
+    return {**res, "status": engine.status_payload()}
+
+
+@router.post("/rearm")
+async def rearm(engine: EngineDep, p: TraderDep, settings: SettingsDep) -> dict[str, Any]:
+    require_recent_mfa_if_real(p, settings)
+    await engine.rearm(p.id)
+    return engine.status_payload()
+
+
+class OrderIn(BaseModel):
+    symbol: str = Field(max_length=20)
+    side: Literal["buy", "sell"]
+    sl: Decimal
+    tp: Decimal | None = None
+    risk_pct: Decimal | None = Field(None, gt=0, le=2)
+    volume: Decimal | None = Field(None, gt=0)
+    confirm: bool = False
+
+
+async def _proposal(body: OrderIn, engine: EngineDep) -> Proposal:
+    try:
+        spec = engine.broker.spec(body.symbol)
+        tick = await engine.broker.get_ticker(body.symbol)
+    except Exception as e:
+        raise api_error("unknown_symbol", 404, symbol=body.symbol) from e
+    side = Side(body.side)
+    return Proposal(
+        body.symbol,
+        side,
+        tick.price_for(side),
+        spec.round_price(body.sl),
+        spec.round_price(body.tp) if body.tp is not None else None,
+        "manual",
+        "manual",
+        None,
+        body.risk_pct,
+        body.volume,
+    )
+
+
+@router.post("/preview", dependencies=[rate_limit(60, 60, "preview")])
+async def preview(body: OrderIn, engine: EngineDep, p: PrincipalDep) -> dict[str, Any]:
+    prop = await _proposal(body, engine)
+    decision = await engine.evaluate_proposal(prop)
+    return {"entry": str(prop.entry), **decision.to_dict()}
+
+
+@router.post("/order", dependencies=[rate_limit(20, 60, "order")])
+async def order(body: OrderIn, engine: EngineDep, p: TraderDep, settings: SettingsDep) -> dict[str, Any]:
+    if not body.confirm:
+        raise api_error("confirmation_required")
+    require_recent_mfa_if_real(p, settings)
+    prop = await _proposal(body, engine)
+    decision, pos = await engine.manual_order(prop, p.id)
+    if not decision.approved:
+        raise api_error("risk_rejected", 422, decision=decision.to_dict())
+    if pos is None:
+        raise api_error("broker_rejected", 502)
+    return {"position": pos.to_dict(), "decision": decision.to_dict()}
+
+
+@router.post("/positions/{position_id}/close")
+async def close(position_id: str, engine: EngineDep, p: TraderDep) -> dict[str, Any]:
+    try:
+        deal = await engine.close_position(position_id, p.id)
+    except OrderRejected as e:
+        raise api_error(e.code, 404) from e
+    return {"profit": str(deal.profit), "exit_price": str(deal.exit_price)}
+
+
+@router.get("/notifications")
+async def notifications(engine: EngineDep, p: PrincipalDep) -> list[dict[str, Any]]:
+    return list(engine.notifications)
+
+
+@router.get("/risk")
+async def risk(engine: EngineDep, p: PrincipalDep) -> dict[str, Any]:
+    from sqlalchemy import select
+
+    from app.core.db import Trade
+
+    async with engine.db.sessionmaker() as s:
+        rs = (
+            (
+                await s.execute(
+                    select(Trade.r_multiple).where(Trade.status == "closed", Trade.r_multiple.is_not(None))
+                )
+            )
+            .scalars()
+            .all()
+        )
+    k = kelly([Decimal(r) for r in rs if r is not None])
+    lim = engine.officer.limits
+    return {
+        "guardian": engine.guardian.status(engine.broker.now()),
+        "account": engine.account_payload(),
+        "correlations": engine.correlations,
+        "limits": {
+            "risk_per_trade_pct": str(lim.risk_per_trade_pct),
+            "effective_risk_pct": str(
+                engine.officer.effective_risk_pct(
+                    engine.account.equity if engine.account else Decimal(0), None
+                ).quantize(Decimal("0.001"))
+            ),
+            "max_open_positions": lim.max_open_positions,
+            "min_rr": str(lim.min_rr),
+            "max_portfolio_risk_pct": str(lim.max_portfolio_risk_pct),
+            "min_free_margin_pct": str(lim.min_free_margin_pct),
+            "max_daily_loss_pct": str(engine.guardian.limits.max_daily_loss_pct),
+            "max_weekly_loss_pct": str(engine.guardian.limits.max_weekly_loss_pct),
+            "small_account_threshold": str(lim.small_account_threshold),
+            "small_account_max_risk_pct": str(lim.small_account_max_risk_pct),
+        },
+        "kelly": {
+            "win_rate": str(k.win_rate.quantize(Decimal("0.001"))),
+            "payoff": str(k.payoff.quantize(Decimal("0.01"))),
+            "full": str(k.full_kelly.quantize(Decimal("0.001"))),
+            "fraction": str(k.fraction.quantize(Decimal("0.001"))),
+            "sample": k.sample_size,
+            "reliable": k.reliable,
+        },
+    }
