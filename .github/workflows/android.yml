@@ -3,6 +3,8 @@ name: Android APK
 # Builds the Android app on GitHub's servers (no computer needed) and publishes it as the
 # "android-latest" release, so it can be downloaded and installed directly from a phone.
 on:
+  # Path filters only look at the first 300 changed files, so the very first push of a whole
+  # repository may not start this workflow; any later change here or in apps/frontend does.
   push:
     paths:
       - "apps/frontend/**"
