@@ -207,7 +207,7 @@ function RecentTrades() {
                   {tr.symbol}
                   <span className={cn('text-[11px] font-medium', tr.side === 'buy' ? 'text-bull' : 'text-bear')}>{t(`order.${tr.side}`)}</span>
                 </div>
-                <div className="text-muted text-[11px]">{tr.close_time ? fmtTime(tr.close_time * 1000, true) : ''}</div>
+                <div className="text-muted text-[11px]">{tr.close_time ? fmtTime(tr.close_time, true) : ''}</div>
               </div>
               <span className={cn('tabular text-sm font-bold', pnlClass(tr.profit))}>{fmtNum(tr.profit, 2, { sign: true })}</span>
             </li>
