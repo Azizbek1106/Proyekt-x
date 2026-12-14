@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS } from '@/i18n'
 import { deviceAvailable } from '@/lib/device/client'
 import { cn } from '@/lib/format'
-import { DEVICE, isDeviceMode, isInsecure, normalizeServerUrl, probeServer, serverUrl, setServerUrl, type ServerHealth, asset } from '@/lib/server'
+import { asset, DEVICE, isDeviceMode, isInsecure, normalizeServerUrl, probeServer, serverUrl, setServerUrl, type ServerHealth } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import { Badge, Button, Field, Segmented } from '@/ui/controls'
 import { Card } from '@/ui/Card'
@@ -22,7 +22,7 @@ function DeviceCard({ current }: { current: boolean }) {
       useAuth.getState().clear() // tokens belong to the previous server
       setServerUrl(DEVICE)
     }
-    window.location.replace('/')
+    window.location.replace(asset(''))
   }
   return (
     <Card className="w-full max-w-md">
@@ -86,7 +86,7 @@ export default function ConnectPage() {
   const connect = (url: string) => {
     if (url !== current) useAuth.getState().clear() // tokens belong to the previous server
     setServerUrl(url)
-    window.location.replace('/login') // fresh start: API client, socket and caches all use the new server
+    window.location.replace(asset('login')) // fresh start: API client, socket and caches all use the new server
   }
 
   const ok = probe && 'health' in probe ? probe : null

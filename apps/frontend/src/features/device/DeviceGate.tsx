@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { bootDevice, deviceSession, onBootProgress, resetDevice } from '@/lib/device/client'
 import type { BootStep } from '@/lib/device/protocol'
-import { setServerUrl, asset } from '@/lib/server'
+import { asset, setServerUrl } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import { live } from '@/lib/ws'
 import { Card } from '@/ui/Card'
@@ -105,7 +105,7 @@ export function DeviceGate({ children }: { children: ReactNode }) {
                   onClick={() => {
                     useAuth.getState().clear()
                     setServerUrl(null)
-                    window.location.replace('/connect')
+                    window.location.replace(asset('connect'))
                   }}
                 >
                   {t('device.useServer')}

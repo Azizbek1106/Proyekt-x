@@ -9,7 +9,7 @@ import { get, logout, patch, post } from '@/lib/api'
 import { resetDevice } from '@/lib/device/client'
 import { cn, fmtDate, fmtTime } from '@/lib/format'
 import { errorText } from '@/lib/hooks'
-import { isDeviceMode, isInsecure, isStandaloneUi, serverUrl } from '@/lib/server'
+import { asset, isDeviceMode, isInsecure, isStandaloneUi, serverUrl } from '@/lib/server'
 import { useAuth, usePrefs, useToasts } from '@/lib/store'
 import type { AuditRow, Lang, Role, Tokens, User } from '@/lib/types'
 import { Badge, Button, Field, Segmented, Skeleton, Toggle } from '@/ui/controls'
@@ -262,7 +262,7 @@ function DeviceCard() {
           onConfirm={async () => {
             useAuth.getState().clear()
             await resetDevice()
-            window.location.replace('/')
+            window.location.replace(asset(''))
           }}
         >
           <Trash2 className="size-5" /> {t('device.resetHold')}
