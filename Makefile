@@ -4,7 +4,7 @@ FRONTEND := apps/frontend
 PY       := $(BACKEND)/.venv/bin
 COMPOSE  := docker compose -f infra/docker-compose.yml --env-file .env
 
-.PHONY: setup dev-backend dev-frontend check check-backend check-frontend up down logs kill android-sync
+.PHONY: setup dev-backend dev-frontend check check-docs check-backend check-frontend up down logs kill android-sync
 
 setup:            ## create venv + install all dependencies
 	python3 -m venv $(BACKEND)/.venv
@@ -17,7 +17,10 @@ dev-backend:      ## API + engine with auto-reload on :8000
 dev-frontend:     ## Vite dev server on :5173
 	cd $(FRONTEND) && npm run dev
 
-check: check-backend check-frontend   ## everything CI runs
+check: check-docs check-backend check-frontend   ## everything CI runs
+
+check-docs:
+	python3 docs/ciber-trade/roadmap.py --check
 
 check-backend:
 	cd $(BACKEND) && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy app && .venv/bin/pytest -q

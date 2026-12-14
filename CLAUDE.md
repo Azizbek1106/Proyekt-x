@@ -1,4 +1,12 @@
-# Super Trading Robot — Project Memory
+# CIBER TRADE (formerly Super Trading Robot) — Project Memory
+
+## 🗺 Work plan (read first)
+The user's "CIBER TRADE master prompt" (500 tasks = 20 modules × 25) is tracked in
+`docs/ciber-trade/ROADMAP.md`; decisions (stack, no-fake-data, provenance, demo/real) in
+`docs/ciber-trade/DECISIONS.md`. Work one task at a time, in order. After each task: update its
+status and the log table at the bottom, run `python3 docs/ciber-trade/roadmap.py` (refreshes the
+summary; `--check` runs in `make check`), run `make check`, commit. Never mark ✅ without code + a
+test or a verified run. Reply to the user in Uzbek.
 
 ## 🎯 Mission
 Build a production-grade, self-hosted algorithmic trading platform with:

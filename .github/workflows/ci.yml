@@ -22,6 +22,8 @@ jobs:
           cache: pip
           cache-dependency-path: apps/backend/pyproject.toml
       - run: pip install -e ".[dev,brokers]"
+      - name: CIBER TRADE roadmap is consistent (20 x 25 tasks, summary up to date)
+        run: python ../../docs/ciber-trade/roadmap.py --check
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy app
