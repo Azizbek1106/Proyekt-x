@@ -40,11 +40,12 @@ from app.domain.types import (
     Signal,
     tf_seconds,
 )
+from app.execution.deck import Deck, Event, State
 from app.execution.journal import Journal
 from app.execution.killswitch import KillSwitch
 from app.execution.trailing import ManageConfig, ModifySL, PartialClose, manage
 from app.risk.guardian import EquityGuardian, GuardLimits, GuardState
-from app.risk.officer import Decision, Proposal, RiskLimits, RiskOfficer
+from app.risk.officer import Check, Decision, Proposal, RiskLimits, RiskOfficer
 from app.risk.portfolio import correlation_matrix
 from app.risk.sizing import RateUnavailable, money_at_risk, quote_to_account_rate
 from app.services.kv import kv_get, kv_set
@@ -53,6 +54,8 @@ log = get_logger(__name__)
 PAPER_KEY = "paper_account"
 ZERO = Decimal(0)
 MODES = ("off", "signals", "auto")
+AUTONOMY = {"off": 0, "signals": 1, "auto": 2}  # the deck's autonomy level for each mode
+MARKET_STALE_SEC = 30.0  # no fresh quotes for this long → safe mode
 
 
 @dataclass
@@ -146,6 +149,9 @@ class TradingEngine:
         self._lock = asyncio.Lock()
         self._last_persist = 0.0
         self._last_forecast_check = 0.0
+        self.deck = Deck()
+        self._setups: dict[str, Signal] = {}  # strong, council-agreed setups per symbol (latest analysis)
+        self._last_tick_ok = time.monotonic()
 
     # ── lifecycle ────────────────────────────────────────────────
     async def start(self) -> None:
@@ -181,6 +187,13 @@ class TradingEngine:
         await self._reconcile()
         self.started_mono = time.monotonic()
         self.status = "running" if self.status != "error" else self.status
+        self.deck.autonomy = AUTONOMY.get(self.cfg.mode, 0)
+        self.deck.has_positions = bool(self.positions)
+        self.deck.fire(Event.STARTED)
+        if self.guardian.killed:
+            self.deck.fire(Event.KILL, by="file")
+        if self.status == "error":
+            self.deck.enter_safe_mode(self.error or "start_error")
         if isinstance(self.broker, PaperBroker):
             self._tasks.append(asyncio.create_task(self._paper_market_loop(self.broker)))
         else:
@@ -237,6 +250,7 @@ class TradingEngine:
         if mode != "off" and self.guardian.killed:
             raise OrderRejected("kill_switch_engaged")
         self.cfg.mode = mode
+        self.deck.set_autonomy(AUTONOMY[mode])
         await kv_set(self.db.sessionmaker, "bot_config", asdict(self.cfg))
         await self.journal.audit("bot_mode", user_id, {"mode": mode})
         await self.notify("info", "mode_changed", {"mode": mode})
@@ -250,6 +264,9 @@ class TradingEngine:
         self.kill.engage(by, reason)  # file first: works even if everything else fails
         self.guardian.kill()
         self.cfg.mode = "off"
+        with contextlib.suppress(Exception):
+            self.deck.fire(Event.KILL, by=by, reason=reason)
+            self.deck.set_autonomy(0)
         closed: list[str] = []
         failed: list[str] = []
         if close_positions if close_positions is not None else self.cfg.close_on_kill:
@@ -279,6 +296,7 @@ class TradingEngine:
     async def rearm(self, user_id: int | None) -> None:
         self.kill.release()
         self.guardian.rearm()
+        self.deck.fire(Event.REARM)
         await self.journal.audit("kill_switch_rearm", user_id)
         await self.notify("info", "kill_switch_released", {})
         await self._publish_status()
@@ -316,20 +334,31 @@ class TradingEngine:
 
     async def _engine_loop(self) -> None:
         while True:
+            before = self.deck.state
             try:
                 async with self._lock:
                     await self.cycle()
                 self.error = None
+                self.deck.cycle_ok(connected=self.connected, data_fresh=self._data_fresh())
             except asyncio.CancelledError:
                 raise
             except Exception as e:
                 self.errors += 1
                 self.error = str(e)[:300]
                 log.exception("engine cycle failed")
+                if self.connected:
+                    self.deck.cycle_failed(self.error)
+                else:
+                    self.deck.enter_safe_mode("broker_disconnected")
+            await self._on_deck_change(before)
             await asyncio.sleep(self.s.ENGINE_INTERVAL_SEC)
 
     async def cycle(self) -> None:
         now = self.broker.now()
+        if self.deck.state is State.BOOT:  # engine driven without start() (tests, device warm-up)
+            self.deck.autonomy = AUTONOMY.get(self.cfg.mode, 0)
+            self.deck.fire(Event.STARTED)
+        self.deck.try_fire(Event.ABORT)  # nothing is in flight between cycles (both hold the lock)
         if self.kill.engaged and not self.guardian.killed:
             await self.engage_kill("file", "kill file present")
         for deal in await self.broker.drain_closed():
@@ -340,7 +369,14 @@ class TradingEngine:
             await self.notify("warning" if ev not in ("daily_reset", "cooldown_over") else "info", ev, {})
         self.positions = await self.broker.get_open_positions()
         await self._manage_positions(now)
+        self.deck.has_positions = bool(self.positions)
+        self.deck.try_fire(Event.SYNC)
+        if self.positions:
+            self.deck.agent("execution", "ok", "managing", n=len(self.positions))
+        elif self.deck.agents["execution"].code == "managing":
+            self.deck.agent("execution", "idle", "waiting")
         await self._evaluate_symbols(now)
+        self._sync_setups()
         self.last_cycle = time.time()
         if time.monotonic() - self._last_persist > 10:
             self._last_persist = time.monotonic()
@@ -414,6 +450,10 @@ class TradingEngine:
                 if s.confidence >= self.cfg.min_confidence
                 and (not self.cfg.use_council or res.council is None or res.council.agrees(s.side.value))
             ]
+            if strong:
+                self._setups[sym] = strong[0]
+            else:
+                self._setups.pop(sym, None)
             if self.cfg.mode == "off":  # "off" means the robot stays silent: analysis only, no alerts/actions
                 continue
             for sig in strong[:1]:
@@ -458,6 +498,9 @@ class TradingEngine:
         return out
 
     async def evaluate_proposal(self, p: Proposal) -> Decision:
+        if not self.deck.can_open():  # safe mode / kill switch: no new risk, whatever the setup
+            reason = self.deck.fault["reason"] if self.deck.fault else self.deck.state.value
+            return Decision(False, [Check("safe_mode", False, {"reason": reason})])
         spec = self.broker.spec(p.symbol)
         tick = await self.broker.get_ticker(p.symbol)
         acct = self.account or await self.broker.account_info()
@@ -477,6 +520,10 @@ class TradingEngine:
     async def _try_open(self, sig: Signal) -> Position | None:
         if sig.side is Side.SELL and not self.broker.supports_short:
             return None
+        if not self.deck.can_open():
+            return None
+        self.deck.try_fire(Event.SETUP_FOUND, symbol=sig.symbol, side=sig.side.value)
+        self.deck.try_fire(Event.REVIEW, symbol=sig.symbol)
         spec = self.broker.spec(sig.symbol)
         tick = await self.broker.get_ticker(sig.symbol)
         p = Proposal(
@@ -493,6 +540,7 @@ class TradingEngine:
         await self.journal.log(
             "risk_decision", {"signal": sig.to_dict(), "decision": decision.to_dict()}, sig.symbol
         )
+        self._deck_risk(p, decision)
         if not decision.approved:
             rej = decision.rejection
             await self.bus.publish(
@@ -521,10 +569,26 @@ class TradingEngine:
         try:
             pos = await self.broker.place_order(req)
         except OrderRejected as e:
+            self.deck.try_fire(Event.ORDER_FAILED, symbol=p.symbol)
+            self.deck.agent(
+                "execution", "error", "broker_rejected", audit=True, symbol=p.symbol, reason=e.code
+            )
             await self.journal.log("order_rejected", {"code": e.code, "params": e.params}, p.symbol)
             await self.notify("error", "order_rejected", {"symbol": p.symbol, "code": e.code})
             return None
         self.guardian.record_open()
+        self.deck.has_positions = True
+        self._setups.pop(p.symbol, None)  # acted on: don't offer the same setup again
+        self.deck.try_fire(Event.FILLED, symbol=p.symbol)
+        self.deck.agent(
+            "execution",
+            "ok",
+            "filled",
+            audit=True,
+            symbol=p.symbol,
+            side=p.side.value,
+            volume=str(pos.volume),
+        )
         self.flags[pos.id] = {"be": False, "partial": False}
         await self.journal.record_open(pos, p.confidence, reason)
         await self.journal.log(
@@ -545,7 +609,9 @@ class TradingEngine:
 
     async def manual_order(self, p: Proposal, user_id: int | None) -> tuple[Decision, Position | None]:
         async with self._lock:
+            self.deck.try_fire(Event.REVIEW, symbol=p.symbol, origin="manual")
             decision = await self.evaluate_proposal(p)
+            self._deck_risk(p, decision)
             await self.journal.log(
                 "manual_decision",
                 {
@@ -754,10 +820,71 @@ class TradingEngine:
             "server_time": now.isoformat(),
             "timeframe": self.s.TRADING_TIMEFRAME,
             "htf": self.s.HIGHER_TIMEFRAME,
+            "deck_state": self.deck.state.value,
         }
 
     async def _publish_status(self) -> None:
         await self.bus.publish("bot", self.status_payload())
+        await self.bus.publish("deck", self.deck.to_dict())
+
+    # ── flight deck helpers ──────────────────────────────────────
+    def _data_fresh(self) -> bool:
+        if isinstance(self.broker, PaperBroker):
+            return True
+        return time.monotonic() - self._last_tick_ok < MARKET_STALE_SEC
+
+    def _deck_risk(self, p: Proposal, decision: Decision) -> None:
+        if decision.approved:
+            self.deck.try_fire(Event.RISK_APPROVED, symbol=p.symbol)
+            self.deck.agent(
+                "risk", "ok", "approved", audit=True, symbol=p.symbol, risk_pct=str(decision.risk_pct)
+            )
+        else:
+            rej = decision.rejection
+            self.deck.try_fire(Event.RISK_REJECTED, symbol=p.symbol)
+            self.deck.agent(
+                "risk",
+                "blocked",
+                "rejected",
+                audit=True,
+                symbol=p.symbol,
+                check=rej.code if rej else "unknown",
+            )
+
+    def _sync_setups(self) -> None:
+        """Tell the deck about the best current setup; in "asks first" mode it waits for the user."""
+        best = max(self._setups.values(), key=lambda s: s.confidence, default=None)
+        if best is None:
+            self.deck.agent("analysis", "ok", "scanning", n=len(self.cfg.symbols))
+            self.deck.try_fire(Event.APPROVAL_EXPIRED)
+            return
+        params = {"symbol": best.symbol, "side": best.side.value, "confidence": best.confidence}
+        if self.deck.agents["analysis"].params != params:
+            self.deck.agent("analysis", "ok", "setup", audit=True, **params)
+        if self.cfg.mode == "signals" and self.deck.can_open():
+            self.deck.try_fire(Event.SETUP_FOUND, **params)
+            self.deck.try_fire(Event.NEEDS_APPROVAL, **params)
+
+    async def resume_safe_mode(self, user_id: int | None) -> bool:
+        before = self.deck.state
+        ok = self.deck.leave_safe_mode("user")
+        await self._on_deck_change(before, user_id)
+        return ok
+
+    async def _on_deck_change(self, before: State, user_id: int | None = None) -> None:
+        after = self.deck.state
+        if after is before:
+            return
+        if after is State.SAFE_MODE:
+            fault = self.deck.fault or {}
+            with contextlib.suppress(Exception):
+                await self.journal.audit("safe_mode_on", user_id, fault)
+            await self.notify("critical", "safe_mode_on", {"reason": fault.get("reason", "")})
+        elif before is State.SAFE_MODE:
+            with contextlib.suppress(Exception):
+                await self.journal.audit("safe_mode_off", user_id, {"to": after.value})
+            await self.notify("info", "safe_mode_off", {})
+        await self._publish_status()
 
     async def _publish_tickers(self) -> None:
         out: dict[str, Any] = {}
@@ -777,6 +904,8 @@ class TradingEngine:
                 "time": int(t.time.timestamp()),
             }
         self.tickers = out
+        if out:
+            self._last_tick_ok = time.monotonic()
         await self.bus.publish("tickers", out)
 
     def _day_ref(self, symbol: str) -> Decimal | None:

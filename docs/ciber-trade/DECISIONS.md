@@ -154,3 +154,32 @@ bo'lsin".
 - **Ilova hajmi 200 MB gacha** bo'lishi mumkin (hozir 27 MB). Bu telefonda ko'proq hisob-kitob va oflayn
   ma'lumot saqlashga imkon beradi. Chegarani CI tekshiradi (vazifa 2.13).
 - 3-modul (UI) vazifalari shu qoidaga ko'ra bajariladi. Shubha bo'lsa, oddiyrog'i tanlanadi.
+
+## ADR-011. "Flight Deck": 3 agent, holatlar mashinasi, Safe Mode (2026-12-14, sizning yo'riqnomangiz)
+
+Sizning talabingiz: uchta lokal agent (Analiz, Xavf, Ijro), bulutsiz qaror, deterministik holatlar
+mashinasi, Safe Mode, audit logi, "Flight Deck" interfeysi.
+
+- **Uch agent** (har biri allaqachon mavjud, sinovdan o'tgan kod):
+  - Analiz agenti: `app/analysis` (indikatorlar, 15 ta agent kengashi, professional tahlil).
+  - Xavf agenti: `app/risk` (RiskOfficer + Equity Guardian). Har bir orderga oxirgi so'z unda.
+  - Ijro agenti: dvigateldagi order/pozitsiya boshqaruvi va broker adapteri.
+- **Holatlar mashinasi:** `app/execution/deck.py`, toza funksiya `next_state(holat, hodisa)` va qat'iy
+  o'tishlar jadvali. Jadvalda yo'q o'tish rad etiladi va audit logiga yoziladi.
+  - Holatlar: boot → standby (faqat tahlil) ⇄ scanning/monitoring → proposing → awaiting_approval
+    ("ruxsat so'raydi") yoki risk_review → executing.
+  - Istalgan holatdan safe_mode (nosozlik) yoki halted (favqulodda to'xtatish) ga o'tadi.
+- **Safe Mode:** yangi savdo ochilmaydi; ochiq pozitsiyalarning stop-lossi va boshqaruvi davom etadi.
+  - Sabablar:
+    - narx ma'lumoti 30 s dan ortiq eskirgan;
+    - broker uzilgan;
+    - ketma-ket 3 ta dvigatel xatosi.
+  - Chiqish: vaqtinchalik sabablarda (ma'lumot, ulanish) tizim 3 ta sog'lom tsikldan keyin o'zi chiqadi.
+    Dvigatel xatolarida esa faqat foydalanuvchi "Davom ettirish" tugmasini bosgandan keyin chiqadi.
+    Bu ehtiyotkorlik uchun shunday; xohlasangiz o'zgartiramiz.
+- **Bulutsiz:** qarorlar qoidaga asoslangan lokal modellarda qabul qilinadi. Tashqi LLM yoki bulut
+  xizmati ishlatilmaydi. Telefon rejimida hammasi qurilmaning o'zida ishlaydi (ADR-009 ham shunday).
+- **Ochiq savollar (sizning javobingiz kerak):**
+  - real hisob yo'li: kripto birja telefonda yoki MT5 + Windows kompyuter;
+  - API kalitlarini telefonning xavfsiz omborida saqlash. Bu yangi kutubxona talab qiladi va hozirgi
+    ".env only" qoidasini o'zgartiradi.

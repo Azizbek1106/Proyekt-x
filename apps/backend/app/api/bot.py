@@ -256,3 +256,16 @@ async def account_setup(engine: EngineDep, settings: SettingsDep, p: PrincipalDe
         "steps": steps,
         "real_ready": all(x["done"] for x in steps),
     }
+
+
+@router.get("/deck")
+async def deck(engine: EngineDep, p: PrincipalDep) -> dict[str, Any]:
+    """Flight deck: state machine, the three agents, safe mode and the audit log."""
+    return engine.deck.to_dict(audit_limit=100)
+
+
+@router.post("/safe-mode/resume")
+async def resume_safe_mode(engine: EngineDep, p: TraderDep) -> dict[str, Any]:
+    if not await engine.resume_safe_mode(p.id):
+        raise api_error("not_in_safe_mode", 409)
+    return engine.deck.to_dict(audit_limit=100)

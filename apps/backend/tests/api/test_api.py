@@ -229,3 +229,17 @@ async def test_account_setup_reports_demo_and_missing_real_steps(app_client) -> 
     # never leaks any key material
     assert "KEY" not in r.text and "SECRET" not in r.text and "PASSWORD" not in r.text
     assert (await client.get("/api/v1/bot/account-setup")).status_code == 401
+
+
+async def test_flight_deck_endpoints(app_client) -> None:  # type: ignore[no-untyped-def]
+    limiter.hits.clear()
+    _, client = app_client
+    tok = (await register(client, "deck@example.com"))["access_token"]
+    r = await client.get("/api/v1/bot/deck", headers=auth(tok))
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["state"] in ("standby", "scanning", "monitoring", "boot")
+    assert [a["id"] for a in d["agents"]] == ["analysis", "risk", "execution"]
+    assert isinstance(d["audit"], list)
+    r = await client.post("/api/v1/bot/safe-mode/resume", headers=auth(tok))
+    assert r.status_code == 409

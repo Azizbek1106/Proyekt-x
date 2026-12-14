@@ -181,3 +181,50 @@ async def test_paper_account_survives_engine_restart(settings) -> None:  # type:
     finally:
         await second.stop()
         await db.dispose()
+
+
+async def test_safe_mode_blocks_new_orders_until_resumed(engine: TradingEngine) -> None:
+    from app.execution.deck import State
+
+    assert engine.deck.state in (State.STANDBY, State.SCANNING, State.MONITORING)
+    engine.deck.enter_safe_mode("engine_errors", error="test")
+    d, pos = await engine.manual_order(manual(engine), 1)
+    assert not d.approved and pos is None and d.checks[0].code == "safe_mode"
+    assert not await engine.broker.get_open_positions()
+    assert await engine.resume_safe_mode(1)
+    d2, pos2 = await engine.manual_order(manual(engine), 1)
+    assert d2.approved and pos2 is not None
+    codes = [e["code"] for e in engine.deck.audit]
+    assert {"safe_mode_on", "safe_mode_off", "risk.approved", "execution.filled"} <= set(codes)
+
+
+async def test_asks_first_mode_waits_for_approval(engine: TradingEngine) -> None:
+    from app.analysis.analyzer import analyze
+    from app.execution.deck import State
+
+    await engine.set_mode("signals", 1)
+    ctx = engine.contexts["EURUSD"]
+    sig = next(iter(analyze(ctx).signals), None)
+    if sig is None:  # synthetic data without a setup: build one from the context
+        from datetime import UTC, datetime
+
+        from app.domain.types import Signal
+
+        px = float(ctx.close)
+        sig = Signal("EURUSD", "15m", Side.BUY, px, px - 0.002, px + 0.005, 80, "test", datetime.now(UTC))
+    engine._setups["EURUSD"] = sig
+    engine._sync_setups()
+    assert engine.deck.state is State.AWAITING_APPROVAL
+    assert engine.deck.to_dict()["pending"]["symbol"] == "EURUSD"
+    engine._setups.clear()
+    engine._sync_setups()
+    assert engine.deck.state in (State.SCANNING, State.MONITORING)
+
+
+async def test_kill_switch_halts_the_deck(engine: TradingEngine) -> None:
+    from app.execution.deck import State
+
+    await engine.engage_kill("test", "unit")
+    assert engine.deck.state is State.HALTED and not engine.deck.can_open()
+    await engine.rearm(1)
+    assert engine.deck.state is State.STANDBY
