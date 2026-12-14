@@ -88,6 +88,13 @@ jobs:
           ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/super-trading-robot.apk"
 
+      - name: APK size budget (200 MB, docs/ciber-trade/DECISIONS.md ADR-010)
+        working-directory: ${{ github.workspace }}
+        run: |
+          size=$(stat -c %s super-trading-robot.apk)
+          echo "APK size: $((size / 1024 / 1024)) MB"
+          test "$size" -le $((200 * 1024 * 1024)) || { echo "::error::APK is larger than 200 MB"; exit 1; }
+
       - uses: actions/upload-artifact@v4
         with:
           name: super-trading-robot-apk

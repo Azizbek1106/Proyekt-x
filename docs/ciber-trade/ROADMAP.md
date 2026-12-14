@@ -14,12 +14,12 @@ Bu ro'yxatda ✅ belgisi faqat haqiqatan ishlaydigan va tekshirilgan narsaga qo'
 emas**: eng katta bo'shliqlar pastda yozilgan.
 
 <!-- SUMMARY:START -->
-**Holat:** 256 / 500 bajarildi, 95 qisman, 127 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
+**Holat:** 257 / 500 bajarildi, 95 qisman, 126 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
 
 | # | Modul | ✅ | 🟡 | ⬜ | 🔒 | ⏸ |
 |---|---|---|---|---|---|---|
 | 1 | Arxitektura va talablar | 14 | 3 | 8 | 0 | 0 |
-| 2 | Android asosi (Capacitor; ADR-001) | 10 | 6 | 7 | 1 | 1 |
+| 2 | Android asosi (Capacitor; ADR-001) | 10 | 7 | 6 | 1 | 1 |
 | 3 | Premium UI/UX | 7 | 6 | 12 | 0 | 0 |
 | 4 | Autentifikatsiya va hisoblar | 17 | 2 | 6 | 0 | 0 |
 | 5 | Ma'lumotlar bazasi | 14 | 3 | 8 | 0 | 0 |
@@ -28,7 +28,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 | 8 | Indikatorlar | 21 | 3 | 1 | 0 | 0 |
 | 9 | AI tahlil dvigateli | 13 | 8 | 3 | 1 | 0 |
 | 10 | Strategiyalar | 14 | 5 | 6 | 0 | 0 |
-| 11 | Risk boshqaruvi | 20 | 2 | 3 | 0 | 0 |
+| 11 | Risk boshqaruvi | 21 | 1 | 3 | 0 | 0 |
 | 12 | Demo savdo | 13 | 4 | 6 | 2 | 0 |
 | 13 | Broker integratsiyalari | 6 | 8 | 7 | 4 | 0 |
 | 14 | Real order bajarish | 12 | 8 | 4 | 1 | 0 |
@@ -38,7 +38,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 | 18 | Bildirishnomalar va tillar | 10 | 5 | 6 | 3 | 1 |
 | 19 | Xavfsizlik va testlar | 15 | 1 | 7 | 2 | 0 |
 | 20 | Deploy va production | 12 | 5 | 7 | 1 | 0 |
-| | **Jami** | **256** | **95** | **127** | **17** | **5** |
+| | **Jami** | **257** | **95** | **126** | **17** | **5** |
 <!-- SUMMARY:END -->
 
 ## Eng katta bo'shliqlar (halol)
@@ -53,6 +53,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 4. **24/7 server hali ishga tushirilmagan** — sizning Oracle akkauntingiz kerak (20.16).
 5. **Yangi dizayn** (AMOLED, ko'k/binafsha, 5 bo'lim) hali qilinmagan — 3-modul.
 6. **Order xavfsizligi:** eskirgan ma'lumot va bozor yopiqligi tekshiruvlari yo'q (11.17, 14.10, 14.11).
+7. **Kichik hisob:** $10 hisobda 0.1% risk bilan robot deyarli savdo qilmaydi (ADR-007 jadvali). Bu himoya, xato emas.
 
 ## Ish tartibi
 
@@ -120,7 +121,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 - 🟡 **2.10** Aloqa yo'q holati — banner bor, to'liq sinov yo'q
 - ⬜ **2.11** Minimal Android/WebView versiyasi va moslik ro'yxati
 - 🟡 **2.12** Release build — versionCode bor; release imzo yo'q (debug imzo)
-- ⬜ **2.13** APK hajmini kamaytirish (hozir 27 MB)
+- 🟡 **2.13** APK hajmi ≤ 200 MB (ADR-010; hozir 27 MB) — CI tekshiruvi qo'shildi, birinchi buildi kutilmoqda
 - ⬜ **2.14** Telefonda birinchi ishga tushishni tezlashtirish (brauzerda ~12 s)
 - 🟡 **2.15** Ilova yopilganda robot to'xtashini foydalanuvchiga ko'rsatish — hujjatda bor, ilovada qisman
 - ⬜ **2.16** Bildirishnomadan kerakli sahifani ochish (deep link)
@@ -135,6 +136,8 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 - ⏸ **2.25** Flutter'ga o'tish — faqat siz tanlasangiz (ADR-001)
 
 ## 3. Premium UI/UX
+
+Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backendda.
 
 - ⬜ **3.01** Yangi dizayn tokenlari: AMOLED qora fon, ko'k/binafsha aksent
 - ⬜ **3.02** Pastki navigatsiya: Home, Chart, AI, Robot, History
@@ -362,7 +365,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 
 - ✅ **11.01** Risk Officer: har qanday savdoga veto
 - ✅ **11.02** Majburiy stop-loss
-- 🟡 **11.03** Bitim riski ≤ 2% (standart 1%) — ✅; kichik hisob: qoida 0.1%, kodda 0.2% → qaror kerak (ADR-007)
+- ✅ **11.03** Bitim riski ≤ 2% (standart 1%); $50 dan kichik hisobda 0.1% (siz tasdiqladingiz, ADR-007) — `test_small_account_*`
 - ✅ **11.04** Minimal R:R (real kichik hisobda TP ≥ 2×SL)
 - ✅ **11.05** Kunlik zarar 5% → avtomatik pauza
 - ✅ **11.06** Haftalik zarar limiti
@@ -646,3 +649,5 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 |---|---|---|---|
 | 2026-12-14 | 1.01–1.09, 1.15, 1.19, 1.21–1.23 | `docs/ciber-trade/ROADMAP.md`, `DECISIONS.md`, `roadmap.py` (20×25 tekshiruvi, `make check`'da) | `roadmap.py --check` ✓; statuslar kodga qarab tekshirildi |
 | 2026-12-14 | 1.03 nom CIBER TRADE | `index.html`, `capacitor.config.json`, `manifest.webmanifest`, Android `strings.xml`, i18n uz/ru/en, Login/Connect/DeviceGate/Settings sahifalari, backend `main.py` (API sarlavhasi), `security.py` (2FA issuer), infra izohlari, README | `make check`: ruff ✓, mypy ✓, pytest 103/103 (ikki DB rejimida), tsc ✓, vitest 37/37, build ✓ |
+| 2026-12-14 | 11.03 kichik hisob riski 0.1% | `core/config.py`, `.env.example`, `tests/risk/test_officer.py`, `docs/risk-policy.md`, ADR-007 | ruff ✓, mypy ✓, risk testlari 33/33; $10/$100/$1000 hisoblar `RiskOfficer` bilan sinaldi |
+| 2026-12-14 | ADR-010 oddiy ilova, aqlli backend; 2.13 APK ≤ 200 MB | `DECISIONS.md`, `.github/workflows/android.yml`, CLAUDE.md | CI build kutilmoqda |

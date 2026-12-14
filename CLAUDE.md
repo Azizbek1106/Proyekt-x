@@ -66,6 +66,11 @@ docs/
 ```
 
 ## 🎨 Design System (dark glass terminal)
+**Current rule (user, 2026-12-14, ADR-010):** keep screens simple, calm and unobtrusive (few buttons, big
+legible numbers, main action in 1–2 taps, light effects only); put the complexity in the backend (it must
+work on its own and explain itself briefly). The APK may grow up to 200 MB (CI enforces the budget).
+When in doubt, choose the simpler UI.
+
 History: original iOS-27 "liquid glass" → user asked for a calm solid design → user then sent three
 concepts ("All-in-One Dark Glassmorphic 3D Terminal", "3D Spatial Candlestick Workspace", "Premium
 Multi-Panel 3D Desktop Platform"). The **latest instruction wins**: dark glass terminal, but ergonomic —

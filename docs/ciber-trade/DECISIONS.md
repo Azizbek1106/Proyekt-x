@@ -100,8 +100,20 @@ Chegaradan oshsa: order yo'q, UI'da ogohlantirish.
 | 9. Real min $10, TP ≥ 2×SL | `officer.py` `min_real_deposit`, `min_rr` |
 | 10. Kill switch doim ishlaydi | `execution/killswitch.py` (fayl, DB/Redis'siz) |
 
-**Topilgan nomuvofiqlik (qaror kerak, vazifa 11.03).** 4-qoida "$10 hisob uchun 0.1%" deydi. Kodda esa
-$50 dan kichik hisoblar uchun maksimum **0.2%** (`SMALL_ACCOUNT_MAX_RISK_PCT`).
+**Nomuvofiqlik hal qilindi (2026-12-14, vazifa 11.03).** 4-qoida "$10 hisob uchun 0.1%" deydi, kodda esa
+0.2% edi. Siz qoidadagi 0.1% ni tanladingiz. Endi $50 dan kichik hisoblar uchun maksimum **0.1%**
+(`SMALL_ACCOUNT_MAX_RISK_PCT`); test standart qiymat qoidaga mosligini tekshiradi.
+
+Amaldagi oqibati (`RiskOfficer` bilan tekshirildi, SL 10 pip / 1%, TP 2R):
+
+| Hisob | EURUSD | BTCUSDT |
+|---|---|---|
+| $10 | rad: eng kichik lot (0.01) ham risk chegarasidan katta | hajm sig'adi, lekin spread va komissiyadan keyin R:R 2 dan past → rad |
+| $100 | rad: minimal lot riski 1% dan oshadi | qabul |
+| $1000 | qabul | qabul |
+
+Ya'ni $10 hisobda robot deyarli savdo qilmaydi va kutadi (WAIT). Bu xato emas: qoida pulni himoya qiladi.
+Haqiqiy birjalarda minimal order summasi bor (masalan, ~$5). Uni hisobga olish — vazifa 13.13.
 
 ## ADR-008. Hosting (vazifa 1.12 uchun asos)
 
@@ -118,3 +130,27 @@ $50 dan kichik hisoblar uchun maksimum **0.2%** (`SMALL_ACCOUNT_MAX_RISK_PCT`).
 - **Savdo qarori va risk LLM'siz ishlaydi** (qoidaga asoslangan, testlangan kod). LLM javob bermasa, hech
   narsa buzilmaydi.
 - LLM kaliti faqat serverda saqlanadi. LLM xizmatlari odatda pullik, shuning uchun majburiy emas.
+
+## ADR-010. Oddiy ilova, aqlli backend (2026-12-14, sizning ko'rsatmangiz)
+
+Sizning so'zlaringiz: "ichki dizaynni unchalik murakkab qilma, ishlash jarayoni (backend) murakkab bo'lsin,
+200 MB bo'lsin app, lekin frontend xalaqit qilmaydigan, oson va go'zal; o'zini ishini bilib ishlaydigan
+bo'lsin".
+
+- **Ekranlar oddiy va tinch:**
+  - kam tugma, kam raqam, katta va o'qiladigan yozuvlar;
+  - asosiy amal 1–2 bosishda;
+  - og'ir effektlar yo'q.
+- Master promptdagi AMOLED qora fon va ko'k/binafsha aksent qoladi, lekin glass va 3D faqat yengil
+  ishlatiladi. 3D shamlar o'chirib qo'yish mumkin bo'lgan tanlov sifatida qoladi.
+- **Murakkablik backendda:**
+  - bir nechta timeframe tahlili;
+  - haqiqiy narxlar va ularning manbasi;
+  - risk;
+  - o'z-o'zini tekshirish (ma'lumot eskirdimi, broker ulanganmi, bozor ochiqmi);
+  - avtonom ishlash.
+- Foydalanuvchi har detalni boshqarishi shart emas: robot o'zi kutadi, o'zi to'xtaydi, sababini qisqa
+  yozadi.
+- **Ilova hajmi 200 MB gacha** bo'lishi mumkin (hozir 27 MB). Bu telefonda ko'proq hisob-kitob va oflayn
+  ma'lumot saqlashga imkon beradi. Chegarani CI tekshiradi (vazifa 2.13).
+- 3-modul (UI) vazifalari shu qoidaga ko'ra bajariladi. Shubha bo'lsa, oddiyrog'i tanlanadi.
