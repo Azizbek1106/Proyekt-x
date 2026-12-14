@@ -14,11 +14,11 @@ Bu ro'yxatda ✅ belgisi faqat haqiqatan ishlaydigan va tekshirilgan narsaga qo'
 emas**: eng katta bo'shliqlar pastda yozilgan.
 
 <!-- SUMMARY:START -->
-**Holat:** 257 / 500 bajarildi, 95 qisman, 126 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
+**Holat:** 258 / 500 bajarildi, 95 qisman, 125 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
 
 | # | Modul | ✅ | 🟡 | ⬜ | 🔒 | ⏸ |
 |---|---|---|---|---|---|---|
-| 1 | Arxitektura va talablar | 14 | 3 | 8 | 0 | 0 |
+| 1 | Arxitektura va talablar | 15 | 3 | 7 | 0 | 0 |
 | 2 | Android asosi (Capacitor; ADR-001) | 10 | 7 | 6 | 1 | 1 |
 | 3 | Premium UI/UX | 7 | 6 | 12 | 0 | 0 |
 | 4 | Autentifikatsiya va hisoblar | 17 | 2 | 6 | 0 | 0 |
@@ -38,7 +38,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 | 18 | Bildirishnomalar va tillar | 10 | 5 | 6 | 3 | 1 |
 | 19 | Xavfsizlik va testlar | 15 | 1 | 7 | 2 | 0 |
 | 20 | Deploy va production | 12 | 5 | 7 | 1 | 0 |
-| | **Jami** | **257** | **95** | **126** | **17** | **5** |
+| | **Jami** | **258** | **95** | **125** | **17** | **5** |
 <!-- SUMMARY:END -->
 
 ## Eng katta bo'shliqlar (halol)
@@ -62,7 +62,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 3. Bajarilmagan narsa bajarildi deb belgilanmaydi.
 4. Kalit yoki akkaunt kerak bo'lsa, 🔒 bilan belgilanadi. Kalitlar chatga emas, serverdagi `.env`'ga yoziladi.
 
-**▶ Keyingi vazifa: 1.10** — bepul market data manbalari jadvali.
+**▶ Keyingi vazifa: 1.11** — broker imkoniyatlari jadvali.
 
 ## Sizdan kerak bo'ladigan narsalar (vaqti kelganda)
 
@@ -70,7 +70,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 |---|---|---|
 | 24/7 server (Oracle Cloud Always Free) | 15.22, 20.16 | Bank kartasi bilan tasdiqlash |
 | Binance/Bybit **testnet** kalitlari | 13.04, 13.06, 14.24 | Serverdagi `.env`'ga o'zingiz yozasiz |
-| Forex/oltin uchun bepul data API kaliti | 6.04 | Manba 1.10'da tanlanadi |
+| OANDA practice (demo) hisobi va tokeni | 6.04 | Forex, oltin, indekslar narxlari uchun; kripto uchun hech narsa kerak emas ([manbalar](market-data-sources.md)) |
 | Firebase loyihasi (push) yoki Telegram bot tokeni | 18.05, 18.06 | Ikkalasi ham bepul |
 | Windows kompyuter yoki Windows VPS | 13.09, 13.10 | MT5 Python API faqat Windows'da ishlaydi |
 | Interactive Brokers akkaunti + IB Gateway | 13.11, 13.12 | IBKR paper hisobi bepul |
@@ -90,7 +90,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 - ✅ **1.07** Narx provenance sxemasi (manba, vaqt, kechikish, holat) — ADR-005
 - ✅ **1.08** Demo va Real ajratish qoidalari — ADR-006
 - ✅ **1.09** LLM qarori: ixtiyoriy, savdo LLM'siz ishlaydi — ADR-009
-- ⬜ **1.10** Bepul market data manbalari jadvali: kripto, forex, oltin, indekslar, aksiyalar
+- ✅ **1.10** Bepul market data manbalari jadvali: kripto, forex, oltin, indekslar, aksiyalar — [market-data-sources.md](market-data-sources.md)
 - ⬜ **1.11** Broker imkoniyatlari jadvali: IBKR, Bybit, Binance, MT5, Exness (bozor, demo, min order, komissiya, order turlari)
 - ⬜ **1.12** Bepul hosting, DB, Redis, monitoring jadvali: limitlar, uxlash, narx
 - ⬜ **1.13** Fail-safe talablari: server uxlasa, ma'lumot eskirsa, broker uzilsa
@@ -226,9 +226,9 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 - ⬜ **6.01** Market data adapter interfeysi (narx + provenance, ADR-005)
 - ⬜ **6.02** Kripto: Binance ochiq REST/WebSocket (kalitsiz)
 - ⬜ **6.03** Kripto: Bybit ochiq API (zaxira manba)
-- 🔒 **6.04** Forex va oltin manbasi — bepul kalit kerak bo'lishi mumkin (1.10'dan keyin aniq bo'ladi)
-- ⬜ **6.05** Indekslar manbasi (bepul bo'lmasa "mavjud emas" deb ko'rsatiladi)
-- ⬜ **6.06** Aksiyalar manbasi (ko'pincha kechikkan — shunday belgilanadi)
+- 🔒 **6.04** Forex va oltin: OANDA practice oqimi (demo hisob va token kerak); zaxira — MT5 demo yoki IBKR paper
+- ⬜ **6.05** Indekslar: OANDA practice CFD; manba bo'lmasa "mavjud emas" deb ko'rsatiladi
+- ⬜ **6.06** Aksiyalar: Alpaca IEX (bepul akkaunt); IEX bozorning bir qismi ekani belgilanadi
 - ⬜ **6.07** Har narxda: manba, vaqt, kechikish, instrument, bozor holati
 - ⬜ **6.08** Bozor holati: ochiq/yopiq, dam olish kunlari, sessiyalar
 - ⬜ **6.09** Eskirgan ma'lumot detektori
@@ -651,3 +651,4 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 | 2026-12-14 | 1.03 nom CIBER TRADE | `index.html`, `capacitor.config.json`, `manifest.webmanifest`, Android `strings.xml`, i18n uz/ru/en, Login/Connect/DeviceGate/Settings sahifalari, backend `main.py` (API sarlavhasi), `security.py` (2FA issuer), infra izohlari, README | `make check`: ruff ✓, mypy ✓, pytest 103/103 (ikki DB rejimida), tsc ✓, vitest 37/37, build ✓ |
 | 2026-12-14 | 11.03 kichik hisob riski 0.1% | `core/config.py`, `.env.example`, `tests/risk/test_officer.py`, `docs/risk-policy.md`, ADR-007 | ruff ✓, mypy ✓, risk testlari 33/33; $10/$100/$1000 hisoblar `RiskOfficer` bilan sinaldi |
 | 2026-12-14 | ADR-010 oddiy ilova, aqlli backend; 2.13 APK ≤ 200 MB | `DECISIONS.md`, `.github/workflows/android.yml`, CLAUDE.md | CI build kutilmoqda |
+| 2026-12-14 | 1.10 bepul market data manbalari | `docs/ciber-trade/market-data-sources.md` | Rasmiy hujjatlar va sahifalar bilan solishtirildi (havolalar faylda) |
