@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   Bell,
   Bot,
@@ -312,17 +312,11 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="relative z-10 flex min-h-full flex-col">
         <TopBar />
         <main className="mx-auto w-full max-w-7xl flex-1 px-3 pt-5 pb-28 sm:px-5 md:pt-7 md:pb-12">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={loc.pathname}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          {/* fade in only: an exit animation here re-renders the *new* route inside the leaving page
+              (children read the current location) and could leave a page stuck invisible */}
+          <motion.div key={loc.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+            {children}
+          </motion.div>
           <Disclaimer />
         </main>
         <Dock />
