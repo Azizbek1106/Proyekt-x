@@ -40,6 +40,10 @@ jobs:
           java-version: 21
 
       - uses: android-actions/setup-android@v3
+        with:
+          # the default also asks for the legacy "tools" package, which the SDK repository no longer has;
+          # Gradle downloads the platform and build-tools it needs on its own
+          packages: platform-tools
 
       - name: Install, test and build the web app
         run: |
