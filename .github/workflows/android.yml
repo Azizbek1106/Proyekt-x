@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - "apps/frontend/**"
+      - "apps/backend/app/**" # bundled into the app for "run on this phone" (demo)
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: apps/frontend
@@ -45,14 +46,36 @@ jobs:
           # Gradle downloads the platform and build-tools it needs on its own
           packages: platform-tools
 
+      # Python runtime (Pyodide) for the robot that runs inside the app — pinned and sha256-checked
+      - uses: actions/cache@v4
+        with:
+          path: apps/frontend/.cache/device
+          key: device-${{ hashFiles('apps/frontend/scripts/device-assets.mjs') }}
+
       - name: Install, test and build the web app
         run: |
           npm ci
           npm test
+          npm run device-assets
           npm run build
 
       - name: Copy the web app into the Android project
         run: npx cap sync android
+
+      # One signing key for every build (kept in the Actions cache, never in the repo): new versions
+      # install over old ones, so the robot's data on the phone survives updates
+      - uses: actions/cache@v4
+        with:
+          path: ~/.robot-signing
+          key: android-signing-key-v1
+
+      - name: Signing key
+        run: |
+          if [ ! -f ~/.robot-signing/debug.keystore ]; then
+            mkdir -p ~/.robot-signing
+            keytool -genkeypair -keystore ~/.robot-signing/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Super Trading Robot"
+          fi
 
       - name: Build APK
         working-directory: apps/frontend/android
@@ -60,6 +83,7 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 0.1.${{ github.run_number }}
         run: |
+          export SIGNING_KEYSTORE="$HOME/.robot-signing/debug.keystore"
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/super-trading-robot.apk"
@@ -79,5 +103,6 @@ jobs:
             --prerelease --target "$GITHUB_SHA" \
             --title "Android app — build ${{ github.run_number }}" \
             --notes "Open this page on your phone, tap super-trading-robot.apk, then install it (allow installing from this source once).
-          If Android says the app can't be installed over the old one, uninstall the old version first — your data lives on your server, not on the phone.
+          The robot can run inside the app (demo only, while the app is open) or on your own server (24/7).
+          If Android says the app can't be installed over the old one, uninstall the old version first (this also deletes the demo robot's data on the phone; a server keeps its own).
           DEMO first. Trading involves risk of loss; nothing here guarantees profit."
