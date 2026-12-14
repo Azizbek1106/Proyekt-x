@@ -110,3 +110,31 @@ sequenceDiagram
   processes later). Today the API and the engine share one process, so do not add workers.
 - The kill switch is a file in `DATA_DIR`, so it works even when the DB or Redis are down and
   survives restarts.
+
+## On-device mode (Android app, DEMO only)
+
+The APK can run the robot itself, without a server: "Run on this phone" on the connect screen.
+
+```
+ UI thread (React)                         Web worker
+   lib/api.ts, lib/ws.ts                     Pyodide (CPython → WebAssembly)
+   └─ lib/transport.ts ── device:// ──▶      └─ app/device.py: DeviceServer
+        lib/device/client.ts  postMessage        ├─ raw ASGI calls into create_app()
+                                                 ├─ WebSocket bridge (ws_open/send/close)
+                                                 └─ SQLite on IDBFS (/data → IndexedDB)
+```
+
+- Same backend code, same Risk Officer / Equity Guardian / kill switch. `app/device.py` refuses to start
+  unless `DEMO_MODE=true` and `BROKER=paper`; the secret key is generated on the phone (`/data/secret.key`).
+- Pyodide has no threads: `asyncio.to_thread` / `anyio.to_thread.run_sync` run inline, and a plain
+  `sqlite:///` URL selects the thread-free DB mode (sync SQLAlchemy behind an `AsyncSession`-like facade,
+  `core/db.py`). CI runs the suite in that mode too (`TEST_DB_DRIVER=sqlite`).
+- `/data` is synced to IndexedDB every 15 s and when the app goes to the background.
+- The paper account (balance, positions, recent deals, last prices) is saved in the key-value table every
+  10 s and on stop, and restored on start; the regenerated synthetic market is rebased onto the saved
+  prices, so open positions continue without a jump. This also keeps the demo account across server restarts.
+- The app signs in to its own robot with a random local password (`str.device.account` in localStorage);
+  the 2FA/password/logout UI is hidden in this mode.
+- The runtime is not in git: `npm run device-assets` downloads the pinned Pyodide release (sha256-checked),
+  keeps only the packages the backend needs (~29 MB), adds pinned PyPI wheels and bundles `apps/backend/app`.
+- Limits: runs only while the app is open (Android stops background WebViews); first start ≈10–40 s.

@@ -122,8 +122,13 @@ minimal decoration, legible numbers, no clutter.
 ## 🧪 Current Phase
 Phase 1 — **MVP complete, demo only** (backend + frontend + Docker + docs). See `README.md` and `docs/`.
 Android app = Capacitor 9 shell in `apps/frontend/android` (UI bundled, user enters server address);
-APK is built only by `.github/workflows/android.yml` (no Android SDK in dev containers). Phone-only
-server setup: `infra/install.sh` + `infra/docker-compose.lite.yml` (SQLite, Caddy HTTPS via sslip.io).
+APK is built only by `.github/workflows/android.yml` (no Android SDK in dev containers; signed with one
+cached key so updates install over old versions). Phone-only server setup: `infra/install.sh` +
+`infra/docker-compose.lite.yml` (SQLite, Caddy HTTPS via sslip.io).
+On-device mode ("run on this phone", DEMO + paper only): the backend runs in a web worker via Pyodide
+(`app/device.py`, `src/lib/device/`, `device://` URLs through `src/lib/transport.ts`); thread-free DB
+mode for plain `sqlite:///` URLs (run tests with `TEST_DB_DRIVER=sqlite` too); runtime assets from
+`npm run device-assets` (pinned Pyodide 314.0.8 + wheels, gitignored). Details: `docs/architecture.md`.
 
 Commands: `make check` (ruff, mypy, pytest, tsc, vitest, build) · `make dev-backend` · `make dev-frontend` · `make up`.
 
@@ -133,6 +138,9 @@ Deviations from "Tech choices" (deliberate, keep unless the user decides otherwi
 - Auth is a small custom JWT + refresh-rotation module (no fastapi-users); TOTP via pyotp.
 - Indicators are manual pandas/numpy formulas (no pandas-ta); backtester is a custom event loop (no vectorbt).
 - Schema is created with `create_all` on startup — **Alembic migrations not set up yet** (next step).
+- Pyodide (WebAssembly CPython) is an extra runtime for the on-device demo mode only; the server stack is unchanged.
+- The paper account persists across restarts (key-value table `paper_account`); the market simulator is
+  rebased onto the saved prices.
 - Brokers: paper ✅, Binance/Bybit spot via ccxt (fake-exchange tested, needs testnet verification),
   MT5 (needs Windows verification). OANDA not implemented.
 

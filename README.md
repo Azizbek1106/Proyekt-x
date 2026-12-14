@@ -68,9 +68,13 @@ See [docs/deployment.md](docs/deployment.md) for TLS, backups, updates and the c
 
 ## Android app (no computer needed)
 
-The robot runs on a small cloud server; the Android app is its remote control. Everything can be set
-up from a phone: `sudo bash infra/install.sh` on the server (free HTTPS via `<ip>.sslip.io`), and the APK
-is built by GitHub Actions and published under **Releases → android-latest**.
+The APK is built by GitHub Actions and published under **Releases → android-latest**. Two modes:
+
+- **Run on this phone (DEMO only, no server):** the backend runs inside the app (Pyodide/WebAssembly in a web
+  worker) on synthetic prices, while the app is open. Assets: `npm run device-assets` (CI does it).
+- **Remote control for your server (24/7):** `sudo bash infra/install.sh` on a small cloud server (free HTTPS
+  via `<ip>.sslip.io`), then enter its address in the app.
+
 Step-by-step guide (Uzbek + English): [docs/android.md](docs/android.md).
 
 ## Tests & checks
@@ -135,8 +139,9 @@ Docker'siz ishga tushirish yuqoridagi "Quick start" bo'limida.
 
 ### Kompyuter yo'qmi? Android ilova
 
-Robot bulutli serverda ishlaydi, telefondagi ilova esa uning pulti. Hammasini telefondan sozlash
-mumkin: [docs/android.md](docs/android.md) — qadamma-qadam qo'llanma.
+Ilovada robotni **telefonning o'zida** ishga tushirish mumkin (serversiz, faqat DEMO, ilova ochiq
+turganda). 24/7 ishlash uchun robot bulutli serverda turadi, ilova esa uning pulti — hammasini telefondan
+sozlash mumkin: [docs/android.md](docs/android.md) — qadamma-qadam qo'llanma.
 
 ### Real pulga o'tish
 

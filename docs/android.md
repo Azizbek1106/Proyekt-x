@@ -2,7 +2,38 @@
 
 > English summary at the end.
 
-## Qanday ishlaydi
+## Ikki yo'l
+
+| | **Telefonda** (serversiz) | **Serverda** |
+|---|---|---|
+| Nima kerak | faqat ilova | bulutli server (bepul yoki ~$4–6/oy) |
+| Pul | faqat DEMO (virtual pul) | DEMO, keyin real (faqat serverda, qo'lda, 2FA bilan) |
+| Robot qachon ishlaydi | ilova ochiq turganda | 24/7 |
+| Ma'lumotlar | shu telefonda | serverda |
+
+Boshlash uchun **telefonda** sinab ko'ring. Robotni 24/7 ishlatish yoki keyinchalik real hisobga o'tish
+uchun server kerak (quyidagi 1–5-qadamlar).
+
+## Tezkor yo'l: telefonda ishga tushirish (serversiz, DEMO)
+
+1. APK'ni o'rnating ([4-qadam](#4-qadam-ilovani-apk-ornatish)).
+2. Ilovani oching → **"Telefonda ishga tushirish"**.
+3. Birinchi ishga tushish 10–40 soniya oladi (Python ilova ichida yuklanadi). Parol kerak emas: ilova
+   o'z robotiga o'zi kiradi.
+4. Bosh sahifada **"Avto-savdo"**ni tanlasangiz, robot virtual pul bilan savdo qiladi. Qoidalar serverdagi
+   bilan bir xil: har bir bitimda stop-loss, risk ≤ 1%, kunlik −5% limit, kill switch.
+
+Bilib qo'ying:
+
+- Robot **faqat ilova ochiq turganda** ishlaydi. Ilova yopilsa robot to'xtaydi; keyingi safar ochilganda
+  balans, savdolar tarixi va ochiq demo pozitsiyalar shu narxdan davom etadi (bozor ham "to'xtab turadi").
+- Bu rejimda **real pul bilan savdo yo'q** — buning uchun server kerak.
+- Narxlar **sintetik** (simulyatsiya), haqiqiy bozor emas. Bu yerdagi natijalar haqiqiy foydani ko'rsatmaydi.
+- Ma'lumotlar faqat shu telefonda. Ilovani o'chirsangiz, ular ham o'chadi. Boshidan boshlash:
+  **Sozlamalar → "O'chirish uchun bosib turing"**.
+- Keyin serverga o'tish: **Sozlamalar → Server → O'zgartirish**.
+
+## Server bilan qanday ishlaydi
 
 ```
  Telefon (Android ilova)  ──HTTPS──▶  Bulutli server (24/7)
@@ -13,8 +44,8 @@
 - **Robot serverda ishlaydi.** Telefon uxlasa, internet uzilsa yoki ilova yopilsa ham robot ishlashda davom
   etadi. Stop-loss, kunlik limit (−5%) va kill switch qoidalari ham serverda.
 - **Ilova — pult.** U faqat server manzilini saqlaydi. Parol, API kalitlar va pul hisoblari telefonda yo'q.
-- Telefonning o'zi robot uchun server bo'la olmaydi: Android fon jarayonlarini o'chirib qo'yadi, telefon
-  uxlaydi. Savdo robotiga hech qachon o'chmaydigan kompyuter kerak — shuning uchun bulutli server.
+- Telefon 24/7 robot uchun server bo'la olmaydi: Android fondagi ilovalarni to'xtatadi, telefon uxlaydi.
+  Hech qachon o'chmaydigan robot uchun bulutli server kerak.
 
 ## 1-qadam. Server olish (bir marta)
 
@@ -76,13 +107,15 @@ Server address for the Android app:   1-2-3-4.sslip.io
 4. Play Protect "tekshirilmagan ilova" deyishi mumkin — bu o'zingizning loyihangizdan yig'ilgan ilova,
    **"Baribir o'rnatish"** ni tanlang.
 
-APK'ni GitHub o'zi yig'adi (Actions → "Android APK"). `apps/frontend` o'zgarsa, yangi build avtomatik chiqadi.
-Yangisini o'rnatishda Android "o'rnatib bo'lmaydi" desa, avval eski ilovani o'chiring. Ma'lumotlaringiz
-serverda saqlanadi, telefonda emas, shuning uchun hech narsa yo'qolmaydi.
+APK'ni GitHub o'zi yig'adi (Actions → "Android APK"). `apps/frontend` yoki `apps/backend/app` o'zgarsa,
+yangi build avtomatik chiqadi. Yangi versiya eskisining ustiga o'rnatiladi, telefondagi demo ma'lumotlar
+saqlanib qoladi. Agar Android baribir "o'rnatib bo'lmaydi" desa (masalan, birinchi yangilanishda), eski
+ilovani o'chirib, yangisini o'rnating: serverdagi ma'lumotlar saqlanadi, telefondagi demo robot esa
+boshidan boshlanadi.
 
 ## 5-qadam. Ulanish
 
-1. Ilovani oching → **Server manzili**ga `1-2-3-4.sslip.io` ni yozing → **Tekshirish**.
+1. Ilovani oching → pastdagi **Server manzili**ga `1-2-3-4.sslip.io` ni yozing → **Tekshirish**.
 2. "Robot topildi · DEMO" chiqadi → **Ulanish**.
 3. **Ro'yxatdan o'ting.** Birinchi akkaunt — admin.
 4. Ro'yxatdan o'tishni yoping: serverda `sudo bash infra/robotctl.sh lock`.
@@ -121,8 +154,15 @@ Kill switch'ni ilovadagi qizil tugma bilan ham yoqish mumkin (bosib turiladi).
 
 ### English summary
 
-The robot runs 24/7 on a small cloud server; the Android app is a remote control that stores only the
-server address. Setup from a phone:
+Two ways to run it:
+
+- **On the phone (no server, DEMO only):** install the APK, tap **"Run on this phone"**. The real backend
+  runs inside the app (Python in WebAssembly via Pyodide), with the same risk rules, on synthetic prices.
+  It works only while the app is open; balance, history and open demo positions are kept on the phone and
+  continue from the same prices next time. No real-money mode here.
+- **On a server (24/7):** the Android app is a remote control that stores only the server address.
+
+Server setup from a phone:
 
 1. Rent or get a free Ubuntu server with ports 80/443 open.
 2. Open its browser console and run the three commands above. `infra/install.sh` installs Docker, creates
