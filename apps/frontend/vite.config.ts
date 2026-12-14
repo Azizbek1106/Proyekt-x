@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 const backend = process.env.BACKEND_URL ?? 'http://localhost:8000'
 
 export default defineConfig({
+  // GitHub Pages serves the app under /<repo>/ (see .github/workflows/pages.yml)
+  base: process.env.VITE_BASE ?? '/',
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {

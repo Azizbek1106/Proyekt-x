@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS } from '@/i18n'
 import { deviceAvailable } from '@/lib/device/client'
 import { cn } from '@/lib/format'
-import { DEVICE, isDeviceMode, isInsecure, normalizeServerUrl, probeServer, serverUrl, setServerUrl, type ServerHealth } from '@/lib/server'
+import { DEVICE, isDeviceMode, isInsecure, normalizeServerUrl, probeServer, serverUrl, setServerUrl, type ServerHealth, asset } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import { Badge, Button, Field, Segmented } from '@/ui/controls'
 import { Card } from '@/ui/Card'
@@ -97,7 +97,7 @@ export default function ConnectPage() {
       <Backdrop />
       <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-4 py-10">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="mb-7 flex flex-col items-center text-center">
-          <img src="/favicon.svg" alt="" className="mb-4 size-12 rounded-xl" />
+          <img src={asset('favicon.svg')} alt="" className="mb-4 size-12 rounded-xl" />
           <h1 className="text-2xl font-semibold tracking-tight">CIBER TRADE</h1>
         </motion.div>
 

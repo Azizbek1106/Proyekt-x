@@ -6,7 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LANGS } from '@/i18n'
 import { ApiError, api } from '@/lib/api'
 import { errorText } from '@/lib/hooks'
-import { isNativeApp, serverUrl } from '@/lib/server'
+import { isStandaloneUi, serverUrl, asset } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import type { Lang, Tokens } from '@/lib/types'
 import { Button, Field, Segmented } from '@/ui/controls'
@@ -55,7 +55,7 @@ export default function LoginPage() {
       <Backdrop />
       <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-4 py-10">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="mb-7 flex flex-col items-center text-center">
-          <img src="/favicon.svg" alt="" className="mb-4 size-12 rounded-xl" />
+          <img src={asset('favicon.svg')} alt="" className="mb-4 size-12 rounded-xl" />
           <h1 className="text-2xl font-semibold tracking-tight">CIBER TRADE</h1>
           <p className="text-muted mt-2 text-sm">{t('app.tagline')}</p>
         </motion.div>
@@ -153,7 +153,7 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
-        {isNativeApp() && (
+        {isStandaloneUi() && (
           <Link to="/connect" className="text-muted mb-4 text-xs underline-offset-4 hover:text-[var(--fg)] hover:underline">
             {t('connect.server')}: {serverUrl().replace(/^https?:\/\//, '')} · {t('connect.change')}
           </Link>

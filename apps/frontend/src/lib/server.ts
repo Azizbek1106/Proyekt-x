@@ -39,9 +39,24 @@ export function isDeviceMode(): boolean {
   return serverUrl() === DEVICE
 }
 
-/** The app can't work until it knows the server (browser builds always can). */
+/** Built for static hosting (GitHub Pages): no backend at this origin, like the Android app. */
+export function isStaticHost(): boolean {
+  return import.meta.env.VITE_STATIC === '1'
+}
+
+/** The UI is not served by a backend: the user picks a server or runs the robot here. */
+export function isStandaloneUi(): boolean {
+  return isNativeApp() || isStaticHost()
+}
+
+/** The app can't work until it knows the server (browser builds served by the backend always can). */
 export function needsServer(): boolean {
-  return isNativeApp() && !serverUrl()
+  return isStandaloneUi() && !serverUrl()
+}
+
+/** Public file URL that also works when the app lives under a sub-path (e.g. /Proyekt-x/). */
+export function asset(path: string): string {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
 }
 
 /**

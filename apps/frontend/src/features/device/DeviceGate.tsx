@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { bootDevice, deviceSession, onBootProgress, resetDevice } from '@/lib/device/client'
 import type { BootStep } from '@/lib/device/protocol'
-import { setServerUrl } from '@/lib/server'
+import { setServerUrl, asset } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import { live } from '@/lib/ws'
 import { Card } from '@/ui/Card'
@@ -55,7 +55,7 @@ export function DeviceGate({ children }: { children: ReactNode }) {
       <Backdrop />
       <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-4 py-10">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="mb-7 flex flex-col items-center text-center">
-          <img src="/favicon.svg" alt="" className="mb-4 size-12 rounded-xl" />
+          <img src={asset('favicon.svg')} alt="" className="mb-4 size-12 rounded-xl" />
           <h1 className="text-2xl font-semibold tracking-tight">CIBER TRADE</h1>
         </motion.div>
 
