@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Bell, Bot, CandlestickChart, History, House, LogIn, Power, Settings, Sparkles, WifiOff } from 'lucide-react'
+import { Bell, CandlestickChart, History, House, LogIn, Power, Settings, Sparkles, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,14 +10,15 @@ import { errorText, notifText, useIsTrader } from '@/lib/hooks'
 import { useAuth, useLive, useToasts } from '@/lib/store'
 import { Badge, Button, Empty } from './controls'
 import { HoldButton } from './HoldButton'
+import { asset } from '@/lib/server'
 import { Sheet } from './Sheet'
 
 const NAV = [
   { to: '/', icon: House, key: 'dashboard', auth: true },
   { to: '/chart', icon: CandlestickChart, key: 'chart', auth: false },
   { to: '/ai', icon: Sparkles, key: 'ai', auth: true },
-  { to: '/bot', icon: Bot, key: 'bot', auth: true },
   { to: '/history', icon: History, key: 'history', auth: true },
+  { to: '/settings', icon: Settings, key: 'settings', auth: true },
 ] as const
 
 export type StateTone = 'bull' | 'accent' | 'warn' | 'bear' | 'idle'
@@ -162,7 +163,7 @@ function TopBar() {
     <header className="sticky top-0 z-40 bg-[color-mix(in_oklab,var(--bg)_72%,transparent)] pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-5">
         <button onClick={() => nav('/')} className="flex min-w-0 items-center gap-2" aria-label="home">
-          <img src="/favicon.svg" alt="" className="size-8 rounded-[10px]" />
+          <img src={asset('favicon.svg')} alt="" className="size-8 rounded-[10px]" />
           <span className="truncate text-[15px] font-bold tracking-tight">
             CIBER <span className="text-grad">TRADE</span>
           </span>
@@ -182,7 +183,7 @@ function TopBar() {
         <TopNav />
         <div className="flex-1" />
         {user && bot && (
-          <button onClick={() => nav('/bot')} className="bg-sunken hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium sm:flex">
+          <button onClick={() => nav('/ai')} className="bg-sunken hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium sm:flex">
             <StatusDot tone={state.tone} />
             {t(state.key)}
           </button>
@@ -209,14 +210,6 @@ function TopBar() {
                 </span>
               )}
             </button>
-            <NavLink
-              to="/settings"
-              className={({ isActive }) => cn(iconBtn, isActive && 'text-[var(--fg)]')}
-              aria-label={t('nav.settings')}
-              title={t('nav.settings')}
-            >
-              <Settings className="size-[18px]" />
-            </NavLink>
             {isTrader && (
               <button
                 onClick={() => setKillOpen(true)}

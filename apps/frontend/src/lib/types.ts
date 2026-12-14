@@ -228,6 +228,16 @@ export interface Analysis {
   summary: Localized<string[]>
   signals: Signal[]
   council?: Council
+  report?: TraderReport
+}
+
+/** Professional trader-style read of the market (backend `app/analysis/report.py`). */
+export interface TraderReport {
+  headline: Localized<string[]>
+  stance: Stance
+  confidence: number
+  sections: { key: 'bias' | 'structure' | 'levels' | 'momentum' | 'liquidity' | 'scenarios' | 'plan' | string; lines: Localized<string[]> }[]
+  plan: { side: Side; strategy: string; entry: number; sl: number; tp: number; rr: number; confidence: number } | null
 }
 
 export type Stance = 'buy' | 'sell' | 'wait'

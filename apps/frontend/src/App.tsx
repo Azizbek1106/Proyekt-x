@@ -20,7 +20,6 @@ const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
 const ConnectPage = lazy(() => import('@/features/connect/ConnectPage'))
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
 const ChartPage = lazy(() => import('@/features/chart/ChartPage'))
-const BotPage = lazy(() => import('@/features/bot/BotPage'))
 const HistoryPage = lazy(() => import('@/features/history/HistoryPage'))
 const AiPage = lazy(() => import('@/features/ai/AiPage'))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
@@ -185,7 +184,7 @@ export default function App() {
                     <Route path="/" element={<RequireAuth><DashboardPage /></RequireAuth>} />
                     <Route path="/chart" element={<ChartPage />} />
                     <Route path="/chart/:symbol" element={<ChartPage />} />
-                    <Route path="/bot" element={<RequireAuth><BotPage /></RequireAuth>} />
+                    <Route path="/bot" element={<Navigate to="/ai" replace />} />
                     <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
                     <Route path="/ai" element={<RequireAuth><AiPage /></RequireAuth>} />
                     <Route path="/lab" element={<Navigate to="/ai" replace />} />

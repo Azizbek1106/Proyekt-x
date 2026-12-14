@@ -2,17 +2,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BrainCircuit, ChevronDown, Gauge, Power, Save, ShieldCheck, Sigma, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
-import { AiOrb } from '@/features/ai/AiPage'
 import { get, post, put } from '@/lib/api'
 import { cn, fmtNum, fmtPct, timeAgo } from '@/lib/format'
 import { errorText, useIsTrader, useLangText, useSymbols } from '@/lib/hooks'
 import { useLive, useToasts } from '@/lib/store'
-import type { BotConfig, BotMode, BotStatus, RiskInfo, StrategyInfo } from '@/lib/types'
-import { Badge, Button, Collapse, Segmented, Skeleton, Slider, Stat, Toggle } from '@/ui/controls'
+import type { BotConfig, BotStatus, RiskInfo, StrategyInfo } from '@/lib/types'
+import { Badge, Button, Collapse, Skeleton, Slider, Stat, Toggle } from '@/ui/controls'
 import { Card, CardHeader } from '@/ui/Card'
 import { HoldButton } from '@/ui/HoldButton'
-import { robotState, StatusDot } from '@/ui/Shell'
 
 type Editable = Omit<BotConfig, 'mode'>
 
@@ -38,66 +35,6 @@ function useRun() {
     }
   }
   return { busy, run }
-}
-
-function ControlCard({ bot, cfg, setCfg }: { bot: BotStatus; cfg: Editable; setCfg: (c: Editable) => void }) {
-  const { t } = useTranslation()
-  const nav = useNavigate()
-  const isTrader = useIsTrader()
-  const { busy, run } = useRun()
-  const engaged = Boolean(bot.kill_switch)
-  const state = robotState(bot)
-
-  return (
-    <Card tone={engaged ? 'bear' : null} className="border-grad">
-      <div className="flex items-center gap-4">
-        <AiOrb size={64} live={bot.mode === 'auto' && bot.status === 'running'} idle={bot.mode === 'off'} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <StatusDot tone={state.tone} />
-            <span className="truncate text-xl font-bold tracking-tight">{t(state.key)}</span>
-          </div>
-          <div className="text-muted mt-0.5 text-xs">
-            {bot.broker} · {bot.demo ? t('app.demo') : t('app.real')}
-            {bot.status === 'warming_up' && <span className="text-accent"> · {t('bot.warmup', { s: bot.warmup_left })}</span>}
-          </div>
-        </div>
-      </div>
-      <Segmented<BotMode>
-        value={bot.mode}
-        onChange={(mode) => run(() => post('/bot/mode', { mode }))}
-        disabled={!isTrader || busy || engaged}
-        className="mt-4 w-full"
-        options={[
-          { value: 'off', label: t('mode.off') },
-          { value: 'signals', label: t('mode.signals'), tone: 'accent' },
-          { value: 'auto', label: t('mode.auto'), tone: 'bull' },
-        ]}
-      />
-      <p className="text-muted mt-2 text-xs">{t(`mode.${bot.mode}Hint`)}</p>
-      {!bot.demo && <p className="text-bear mt-2 text-xs font-semibold">{t('bot.realLocked')}</p>}
-
-      <div className="border-hairline mt-4 border-t pt-3">
-        <Toggle
-          checked={cfg.use_council ?? true}
-          onChange={(v) => setCfg({ ...cfg, use_council: v })}
-          label={
-            <span className="flex items-center gap-1.5">
-              <BrainCircuit className="text-accent size-4" /> {t('bot.council')}
-            </span>
-          }
-          hint={
-            <>
-              {t('bot.councilHint')}{' '}
-              <button onClick={() => nav('/ai')} className="text-accent font-semibold">
-                {t('bot.councilSee')}
-              </button>
-            </>
-          }
-        />
-      </div>
-    </Card>
-  )
 }
 
 function KillCard({ bot }: { bot: BotStatus }) {
@@ -195,6 +132,18 @@ function QuickSettings({ cfg, setCfg }: { cfg: Editable; setCfg: (c: Editable) =
   return (
     <Card>
       <CardHeader icon={<SlidersHorizontal className="size-4" />} title={t('bot.risk')} />
+      <div className="mb-3">
+        <Toggle
+          checked={cfg.use_council ?? true}
+          onChange={(v) => set('use_council', v)}
+          label={
+            <span className="flex items-center gap-1.5">
+              <BrainCircuit className="text-accent size-4" /> {t('bot.council')}
+            </span>
+          }
+          hint={t('bot.councilHint')}
+        />
+      </div>
       <Slider label={t('bot.riskPerTrade')} value={cfg.risk_per_trade_pct} min={0.1} max={2} step={0.1} onChange={(v) => set('risk_per_trade_pct', v)} format={(v) => `${v.toFixed(1)}%`} />
       <Slider label={t('bot.maxPositions')} value={cfg.max_open_positions} min={1} max={10} step={1} onChange={(v) => set('max_open_positions', v)} />
       <p className="text-muted mt-1 text-[11px]">{t('bot.capsNote')}</p>
@@ -327,7 +276,7 @@ function RiskCard() {
   )
 }
 
-export default function BotPage() {
+export function AiSettings() {
   const { t } = useTranslation()
   const bot = useLive((s) => s.bot)
   const qc = useQueryClient()
@@ -370,28 +319,19 @@ export default function BotPage() {
 
   if (!bot || !cfg)
     return (
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Skeleton className="h-80" />
-        <Skeleton className="h-80" />
-        <Skeleton className="h-80" />
-      </div>
+      <Skeleton className="h-64" />
     )
 
   return (
-    <div className="mx-auto max-w-5xl pb-24">
+    <div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="space-y-4">
-          <ControlCard bot={bot} cfg={cfg} setCfg={setCfg} />
-          <KillCard bot={bot} />
-        </div>
-        <div className="space-y-4">
-          <QuickSettings cfg={cfg} setCfg={setCfg} />
-        </div>
+        <QuickSettings cfg={cfg} setCfg={setCfg} />
+        <KillCard bot={bot} />
       </div>
 
       <button
         onClick={() => setAdvanced((v) => !v)}
-        className="text-muted mx-auto mt-5 flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold hover:text-[var(--fg)]"
+        className="text-muted mx-auto mt-4 flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold hover:text-[var(--fg)]"
         aria-expanded={advanced}
       >
         {t('bot.advanced')}

@@ -74,16 +74,20 @@ When in doubt, choose the simpler UI.
 **Look since 2026-12-14 ("CIBER TRADE AI"):** pure black background with a faint blue/violet aurora
 (`.app-bg`), dark cards (`surface`, radius 22px), one brand gradient blue #3b82f6 → violet #8b5cf6
 (`--grad`; utilities `bg-grad`, `bg-grad-soft`, `text-grad`, `border-grad`), accent #8b93ff. Primary
-buttons, the active tab and the AI orb (`.ai-orb`, `AiOrb` in `features/ai/AiPage.tsx`) use the gradient;
+buttons, the active tab and the AI orb (`.ai-orb`, `AiOrb` in `features/ai/Orb.tsx`) use the gradient;
 bull #10b981 / bear #ef4444 only for market direction and danger. Logo = `public/favicon.svg` (rising
 line + sparkle); Android icons/splash are rendered from it.
-- Navigation (5): Home · Chart · **AI** (raised gradient button in the centre of the phone dock) · Robot ·
-  History. Settings = gear in the header. The old "Labs" page is gone (`/lab` redirects to `/ai`).
-- Home: balance hero, robot hero with one big start/stop button, AI pick, positions, recent trades.
-- AI page: council decision (stance, confidence, agreement, plan), 15 agent tiles with reasons, chart
-  analysis, markets scan; tabs "My analysis" (forecasts) and "Backtest".
-- Robot page: state + mode + "15-agent council" toggle, kill switch, risk/markets; everything else in
-  "Advanced settings" (collapsed). Unsaved changes show a floating save bar.
+- Navigation (5): Home · Chart · **AI** (raised gradient button in the centre of the phone dock) · History
+  · Settings. There is **no separate "Robot" section** (user, 2026-12-14: "the AI is the trader"); `/bot`
+  and `/lab` redirect to `/ai`. UI text says "AI", never "robot".
+- Home: balance hero, AI trader card with one big button ("allow the AI to trade" → consent sheet),
+  AI pick, positions, recent trades.
+- AI page (`features/ai/`): `AiControl` (state + three permission levels: analysis only = mode `off`,
+  asks first = `signals` with one-tap `ApproveTrade` (preview → confirm), trades itself = `auto`, only
+  after the consent sheet), settings collapsed inside it (`settings.tsx`: risk, markets, council toggle,
+  kill switch, advanced). Analysis tab: council decision, **professional report** (backend
+  `app/analysis/report.py`: big picture → structure → levels → momentum → liquidity → scenarios → plan),
+  15 agent tiles (6 shown), markets. Tabs "My analysis" (forecasts) and "Backtest".
 - Chart: candles = `Candles3DSeries` (canvas, no three.js); EMA21 #8b93ff, EMA50 #f5b54a; zones and
   structure layers start hidden; 24h stat tiles hidden on phones. The paper broker's order book is
   synthetic and the UI MUST show the "Simulated" badge when `simulated=true`.

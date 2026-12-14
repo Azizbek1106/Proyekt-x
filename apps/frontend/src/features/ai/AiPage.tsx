@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import {
   Activity,
   ArrowRight,
+  BookOpenText,
+  ChevronDown,
   ChartColumn,
   Crosshair,
   GitBranch,
@@ -25,10 +27,11 @@ import { get } from '@/lib/api'
 import { cn, fmtPrice, fmtTime } from '@/lib/format'
 import { useDigits, useLangText } from '@/lib/hooks'
 import { useLive } from '@/lib/store'
-import type { Analysis, Council, ScanRow, Stance, Vote } from '@/lib/types'
+import type { Analysis, Council, ScanRow, Stance, TraderReport, Vote } from '@/lib/types'
 import { Card, CardHeader } from '@/ui/Card'
 import { Badge, Button, Empty, Skeleton } from '@/ui/controls'
 import { Ring } from '@/ui/Ring'
+import { AiControl, ApproveTrade } from './control'
 import { Backtest, Forecasts } from './parts'
 
 const ICONS: Record<string, LucideIcon> = {
@@ -52,10 +55,6 @@ const ICONS: Record<string, LucideIcon> = {
 const STANCE_TONE: Record<Stance, string> = { buy: 'text-bull', sell: 'text-bear', wait: 'text-muted' }
 const STANCE_BAR: Record<Stance, string> = { buy: 'bg-bull', sell: 'bg-bear', wait: 'bg-slate-500' }
 
-export function AiOrb({ size = 72, live = false, idle = false }: { size?: number; live?: boolean; idle?: boolean }) {
-  return <div className={cn('ai-orb shrink-0', live && 'is-live', idle && 'is-idle')} style={{ width: size, height: size }} aria-hidden />
-}
-
 function StanceLabel({ stance, veto, className }: { stance: Stance; veto?: boolean; className?: string }) {
   const { t } = useTranslation()
   if (veto) return <span className={cn('text-amber-400', className)}>{t('ai.veto')}</span>
@@ -67,7 +66,7 @@ function Decision({ a, council }: { a: Analysis; council: Council }) {
   const nav = useNavigate()
   const bot = useLive((s) => s.bot)
   const digits = useDigits(a.symbol)
-  const plan = a.signals.find((s) => s.council_agrees) ?? null
+  const plan = a.report?.plan ?? a.signals.find((s) => s.council_agrees) ?? null
   const sided = council.votes.filter((v) => v.stance !== 'wait')
   const agreeing = sided.filter((v) => v.stance === council.stance).length
   const simulated = bot?.broker === 'paper'
@@ -117,6 +116,8 @@ function Decision({ a, council }: { a: Analysis; council: Council }) {
                   </div>
                 ))}
               </div>
+              {bot?.mode === 'signals' && a.report?.plan && !bot.kill_switch && <ApproveTrade symbol={a.symbol} plan={a.report.plan} />}
+              {bot?.mode === 'auto' && <p className="text-accent mt-3 text-xs font-medium">{t('aiCtl.autoNote')}</p>}
             </>
           ) : (
             <p className="text-muted text-sm">
@@ -172,43 +173,76 @@ function AgentTile({ v }: { v: Vote }) {
   )
 }
 
-function ChartAnalysis({ a }: { a: Analysis }) {
+const SECTION_ICON: Record<string, LucideIcon> = {
+  bias: Layers,
+  structure: GitBranch,
+  levels: Ruler,
+  momentum: Gauge,
+  liquidity: Waves,
+  scenarios: Split,
+  plan: Crosshair,
+}
+
+function ReportCard({ r, symbol }: { r: TraderReport; symbol: string }) {
   const { t } = useTranslation()
   const nav = useNavigate()
-  const digits = useDigits(a.symbol)
   const lang = useLangText()
-  const below = a.levels.filter((l) => l.price < a.price).sort((x, y) => y.price - x.price)[0]
-  const above = a.levels.filter((l) => l.price > a.price).sort((x, y) => x.price - y.price)[0]
-  const pattern = a.patterns[a.patterns.length - 1]
-  const rows: [string, string][] = [
-    [t('analysis.regime'), a.regime_label[lang] ?? a.regime],
-    [t('analysis.htfBias'), t(`analysis.${a.htf_bias}`, { defaultValue: a.htf_bias })],
-    [t('ai.structure'), t(`ai.structureValue.${a.structure}`, { defaultValue: a.structure })],
-    [t('ai.support'), below ? fmtPrice(below.price, digits) : '—'],
-    [t('ai.resistance'), above ? fmtPrice(above.price, digits) : '—'],
-    [t('ai.pattern'), pattern ? t(`ai.patternName.${pattern.name}`, { defaultValue: pattern.name.replace(/_/g, ' ') }) : '—'],
-  ]
   return (
     <Card>
-      <CardHeader icon={<ChartColumn />} title={t('ai.chartAnalysis')} subtitle={`${a.symbol} · ${a.timeframe}`} />
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-        {rows.map(([k, v]) => (
-          <div key={k} className="min-w-0">
-            <dt className="text-muted truncate text-[11px]">{k}</dt>
-            <dd className="tabular truncate text-sm font-semibold">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      {a.summary[lang]?.length > 0 && (
-        <ul className="text-muted mt-4 space-y-1 border-t border-[var(--hairline)] pt-3 text-xs">
-          {a.summary[lang].map((s) => (
-            <li key={s}>• {s}</li>
-          ))}
-        </ul>
-      )}
-      <Button className="mt-4 w-full" onClick={() => nav(`/chart/${a.symbol}`)}>
-        {t('ai.openChart')}
+      <CardHeader icon={<BookOpenText />} title={t('ai.report')} subtitle={t('ai.reportHint')} />
+      <p className="mb-4 text-[15px] leading-snug font-semibold">{r.headline[lang]?.[0]}</p>
+      <ol className="relative space-y-4 border-l border-[var(--hairline)] pl-5">
+        {r.sections.map((s) => {
+          const Icon = SECTION_ICON[s.key] ?? Activity
+          return (
+            <li key={s.key} className="relative">
+              <span className="bg-grad absolute top-0 -left-[31px] grid size-5 place-items-center rounded-full text-white ring-4 ring-[var(--surface)]">
+                <Icon className="size-3" />
+              </span>
+              <div className="text-accent text-[11px] font-bold tracking-wider uppercase">{t(`ai.section.${s.key}`, { defaultValue: s.key })}</div>
+              <ul className="mt-1 space-y-1">
+                {(s.lines[lang] ?? []).map((line) => (
+                  <li key={line} className={cn('text-[13px] leading-snug', s.key === 'plan' ? 'font-medium' : 'text-[color-mix(in_oklab,var(--fg)_82%,transparent)]')}>
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          )
+        })}
+      </ol>
+      <Button className="mt-5 w-full" onClick={() => nav(`/chart/${symbol}`)}>
+        {t('ai.openChart')} <ArrowRight className="size-4" />
       </Button>
+    </Card>
+  )
+}
+
+function AgentsCard({ council }: { council: Council | undefined }) {
+  const { t } = useTranslation()
+  const [all, setAll] = useState(false)
+  const votes = council?.votes ?? []
+  const shown = all ? votes : votes.slice(0, 6)
+  return (
+    <Card>
+      <CardHeader icon={<Layers />} title={t('ai.agentsTitle', { n: votes.length || 15 })} subtitle={t('ai.agentsHint')} />
+      {council ? (
+        <>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {shown.map((v) => (
+              <AgentTile key={v.agent} v={v} />
+            ))}
+          </div>
+          {votes.length > 6 && (
+            <button onClick={() => setAll((x) => !x)} className="text-muted mx-auto mt-3 flex items-center gap-1 text-sm font-semibold hover:text-[var(--fg)]">
+              {all ? t('ai.fewerAgents') : t('ai.allAgents', { n: votes.length })}
+              <ChevronDown className={cn('size-4 transition-transform', all && 'rotate-180')} />
+            </button>
+          )}
+        </>
+      ) : (
+        <Skeleton className="h-72" />
+      )}
     </Card>
   )
 }
@@ -271,91 +305,83 @@ export default function AiPage() {
     refetchInterval: 15_000,
   })
   const council = q.data?.council
-  const live = bot?.mode === 'auto' && bot.status === 'running'
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-4">
-        <AiOrb size={64} live={live} idle={bot?.mode === 'off'} />
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight">{t('ai.title')}</h1>
-          <p className="text-muted text-sm">{t('ai.subtitle', { n: council?.votes.length ?? 15 })}</p>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,380px)_1fr] lg:items-start">
+      <div className="space-y-4 lg:sticky lg:top-20">
+        <AiControl />
+        <div className="hidden lg:block">
+          <Markets rows={scan.data} symbol={symbol} onPick={setSymbol} />
         </div>
       </div>
 
-      <div className="bg-sunken flex rounded-2xl p-1" role="tablist">
-        {(['robot', 'mine', 'test'] as const).map((k) => (
-          <button
-            key={k}
-            role="tab"
-            aria-selected={tab === k}
-            onClick={() => setTab(k)}
-            className={cn(
-              'flex-1 rounded-xl px-2 py-2 text-[13px] font-semibold transition-colors',
-              tab === k ? 'bg-grad text-white shadow-[0_6px_18px_-8px_rgba(124,58,237,0.8)]' : 'text-muted hover:text-[var(--fg)]',
-            )}
-          >
-            {t(`ai.tab.${k}`)}
-          </button>
-        ))}
-      </div>
+      <div className="min-w-0 space-y-4">
+        <div className="bg-sunken flex rounded-2xl p-1" role="tablist">
+          {(['robot', 'mine', 'test'] as const).map((k) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={tab === k}
+              onClick={() => setTab(k)}
+              className={cn(
+                'flex-1 rounded-xl px-2 py-2 text-[13px] font-semibold transition-colors',
+                tab === k ? 'bg-grad text-white shadow-[0_6px_18px_-8px_rgba(124,58,237,0.8)]' : 'text-muted hover:text-[var(--fg)]',
+              )}
+            >
+              {t(`ai.tab.${k}`)}
+            </button>
+          ))}
+        </div>
 
-      {tab === 'robot' && (
-        <>
-          <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
-            {symbols.map((s) => (
-              <button
-                key={s}
-                onClick={() => setSymbol(s)}
-                className={cn(
-                  'shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors',
-                  s === symbol ? 'bg-grad text-white' : 'bg-sunken text-muted hover:text-[var(--fg)]',
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]">
-            <div className="space-y-4">
-              {q.data && council ? <Decision a={q.data} council={council} /> : q.isError ? <Card><Empty text={t('chart.noData')} /></Card> : <Skeleton className="h-64" />}
-              <Card>
-                <CardHeader icon={<Layers />} title={t('ai.agentsTitle', { n: council?.votes.length ?? 15 })} subtitle={t('ai.agentsHint')} />
-                {council ? (
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {council.votes.map((v) => (
-                      <AgentTile key={v.agent} v={v} />
-                    ))}
-                  </div>
-                ) : (
-                  <Skeleton className="h-72" />
-                )}
-              </Card>
+        {tab === 'robot' && (
+          <>
+            <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+              {symbols.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setSymbol(s)}
+                  className={cn(
+                    'shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors',
+                    s === symbol ? 'bg-grad text-white' : 'bg-sunken text-muted hover:text-[var(--fg)]',
+                  )}
+                >
+                  {s}
+                </button>
+              ))}
             </div>
-            <div className="space-y-4">
-              {q.data ? <ChartAnalysis a={q.data} /> : <Skeleton className="h-72" />}
+            {q.data && council ? (
+              <Decision a={q.data} council={council} />
+            ) : q.isError ? (
+              <Card>
+                <Empty text={t('chart.noData')} />
+              </Card>
+            ) : (
+              <Skeleton className="h-64" />
+            )}
+            {q.data?.report ? <ReportCard r={q.data.report} symbol={q.data.symbol} /> : q.isLoading && <Skeleton className="h-96" />}
+            <AgentsCard council={council} />
+            <div className="lg:hidden">
               <Markets rows={scan.data} symbol={symbol} onPick={setSymbol} />
             </div>
+          </>
+        )}
+
+        {tab === 'mine' && (
+          <div className="space-y-4">
+            <p className="text-muted text-sm">{t('ai.mineHint')}</p>
+            <Forecasts />
           </div>
-        </>
-      )}
+        )}
 
-      {tab === 'mine' && (
-        <div className="space-y-4">
-          <p className="text-muted text-sm">{t('ai.mineHint')}</p>
-          <Forecasts />
-        </div>
-      )}
+        {tab === 'test' && (
+          <div className="space-y-4">
+            <p className="text-muted text-sm">{t('ai.testHint')}</p>
+            <Backtest />
+          </div>
+        )}
 
-      {tab === 'test' && (
-        <div className="space-y-4">
-          <p className="text-muted text-sm">{t('ai.testHint')}</p>
-          <Backtest />
-        </div>
-      )}
-
-      <p className="text-muted text-center text-[11px]">{t('ai.disclaimer')}</p>
+        <p className="text-muted text-center text-[11px]">{t('ai.disclaimer')}</p>
+      </div>
     </div>
   )
 }

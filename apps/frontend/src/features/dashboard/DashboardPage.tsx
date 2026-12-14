@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { Activity, ArrowDownRight, ArrowUpRight, ChevronRight, History, Pause, Play, Radio, Sparkles } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Activity, ArrowDownRight, ArrowUpRight, ChevronRight, History, Pause, Sparkles, Zap } from 'lucide-react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { AiOrb } from '@/features/ai/AiPage'
-import { get, post, qs } from '@/lib/api'
+import { useAiMode } from '@/features/ai/control'
+import { AiOrb } from '@/features/ai/Orb'
+import { get, qs } from '@/lib/api'
 import { cn, fmtMoney, fmtNum, fmtPct, fmtTime, num, pnlClass } from '@/lib/format'
-import { errorText, useFlash, useIsTrader } from '@/lib/hooks'
-import { useLive, useToasts } from '@/lib/store'
-import type { BotMode, Candle, Paged, ScanRow, Stats, Trade } from '@/lib/types'
+import { useFlash, useIsTrader } from '@/lib/hooks'
+import { useLive } from '@/lib/store'
+import type { Candle, Paged, ScanRow, Stats, Trade } from '@/lib/types'
 import { Card, CardHeader } from '@/ui/Card'
 import { Button, Empty, ProgressBar, Skeleton } from '@/ui/controls'
 import { PositionRow } from '@/ui/PositionRow'
@@ -64,26 +65,13 @@ function BalanceHero() {
   )
 }
 
-function RobotHero() {
+function AiHero() {
   const { t } = useTranslation()
   const nav = useNavigate()
-  const bot = useLive((s) => s.bot)
   const isTrader = useIsTrader()
-  const [busy, setBusy] = useState(false)
+  const { bot, busy, request, sheet } = useAiMode()
   if (!bot) return <Skeleton className="h-[210px] rounded-[22px]" />
-
   const state = robotState(bot)
-  const setMode = async (mode: BotMode) => {
-    setBusy(true)
-    try {
-      const st = await post<typeof bot>('/bot/mode', { mode })
-      useLive.getState().apply('bot', st)
-    } catch (e) {
-      useToasts.getState().push({ level: 'error', title: errorText(e) })
-    } finally {
-      setBusy(false)
-    }
-  }
   const locked = !isTrader || busy || Boolean(bot.kill_switch)
   const trading = bot.mode === 'auto'
 
@@ -92,7 +80,7 @@ function RobotHero() {
       <div className="flex items-center gap-4">
         <AiOrb size={60} live={trading && bot.status === 'running'} idle={bot.mode === 'off'} />
         <div className="min-w-0 flex-1">
-          <div className="text-muted text-xs font-medium">{t('home.robot')}</div>
+          <div className="text-muted text-xs font-medium">{t('aiCtl.title')}</div>
           <div className="mt-0.5 flex items-center gap-2">
             <StatusDot tone={state.tone} />
             <span className="truncate text-lg font-bold tracking-tight">{t(state.key)}</span>
@@ -101,34 +89,24 @@ function RobotHero() {
             {t('home.robotLine', { agents: 15, risk: fmtNum(bot.config.risk_per_trade_pct, 1), n: bot.config.symbols.length })}
           </div>
         </div>
-        <button onClick={() => nav('/bot')} className="text-muted hover:text-[var(--fg)]" aria-label={t('bot.title')}>
+        <button onClick={() => nav('/ai')} className="text-muted hover:text-[var(--fg)]" aria-label={t('nav.ai')}>
           <ChevronRight className="size-5" />
         </button>
       </div>
       {bot.status === 'warming_up' && <p className="text-accent mt-3 text-xs">{t('bot.warmup', { s: bot.warmup_left })}</p>}
-      <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
+      <div className="mt-4">
         {trading ? (
-          <Button size="lg" className="w-full" icon={<Pause className="size-5" />} disabled={locked} loading={busy} onClick={() => setMode('off')}>
+          <Button size="lg" className="w-full" icon={<Pause className="size-5" />} disabled={locked} loading={busy} onClick={() => request('signals')}>
             {t('home.stop')}
           </Button>
         ) : (
-          <Button size="lg" variant="primary" className="w-full" icon={<Play className="size-5" />} disabled={locked} loading={busy} onClick={() => setMode('auto')}>
+          <Button size="lg" variant="primary" className="w-full" icon={<Zap className="size-5" />} disabled={locked} loading={busy} onClick={() => request('auto')}>
             {t('home.start')}
           </Button>
         )}
-        <Button
-          size="lg"
-          variant={bot.mode === 'signals' ? 'primary' : 'subtle'}
-          className="!px-3.5"
-          disabled={locked}
-          title={t('mode.signals')}
-          aria-label={t('mode.signals')}
-          onClick={() => setMode(bot.mode === 'signals' ? 'off' : 'signals')}
-        >
-          <Radio className="size-5" />
-        </Button>
       </div>
       <p className="text-muted mt-2.5 text-xs">{t(`mode.${bot.mode}Hint`)}</p>
+      {sheet}
     </Card>
   )
 }
@@ -244,7 +222,7 @@ export default function DashboardPage() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <BalanceHero />
-      <RobotHero />
+      <AiHero />
       <AiPick />
       <PositionsCard />
       <RecentTrades />

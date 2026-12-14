@@ -9,7 +9,7 @@ import { get, logout, patch, post } from '@/lib/api'
 import { resetDevice } from '@/lib/device/client'
 import { cn, fmtDate, fmtTime } from '@/lib/format'
 import { errorText } from '@/lib/hooks'
-import { isDeviceMode, isInsecure, isNativeApp, serverUrl } from '@/lib/server'
+import { isDeviceMode, isInsecure, isStandaloneUi, serverUrl } from '@/lib/server'
 import { useAuth, usePrefs, useToasts } from '@/lib/store'
 import type { AuditRow, Lang, Role, Tokens, User } from '@/lib/types'
 import { Badge, Button, Field, Segmented, Skeleton, Toggle } from '@/ui/controls'
@@ -361,7 +361,7 @@ export default function SettingsPage() {
 
         {device && <DeviceCard />}
 
-        {isNativeApp() && !device && (
+        {isStandaloneUi() && !device && (
           <Card>
             <CardHeader icon={<Server className="size-4" />} title={t('connect.server')} />
             <div className="flex items-center justify-between gap-3">
