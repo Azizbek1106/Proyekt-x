@@ -299,6 +299,136 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "ru": "Цена в зоне {zone}.",
         "en": "Price is in the {zone} zone.",
     },
+    "rp_headline": {
+        "uz": "{symbol}: AI xulosasi — {stance} (ishonch {confidence}%).",
+        "ru": "{symbol}: вывод ИИ — {stance} (уверенность {confidence}%).",
+        "en": "{symbol}: AI verdict — {stance} (confidence {confidence}%).",
+    },
+    "rp_htf": {
+        "uz": "Katta rasm: katta taymfreymda yo'nalish {bias}.",
+        "ru": "Общая картина: на старшем таймфрейме направление {bias}.",
+        "en": "Big picture: the higher timeframe is {bias}.",
+    },
+    "rp_regime": {
+        "uz": "Joriy taymfreym: {regime}; trend kuchi {strength} (ADX {adx}).",
+        "ru": "Текущий таймфрейм: {regime}; сила тренда {strength} (ADX {adx}).",
+        "en": "Current timeframe: {regime}; trend strength {strength} (ADX {adx}).",
+    },
+    "rp_ema200": {
+        "uz": "Narx EMA200 ({ema}) dan {pos} — uzoq muddatli fon shu tomonda.",
+        "ru": "Цена {pos} EMA200 ({ema}) — долгосрочный фон на этой стороне.",
+        "en": "Price is {pos} the EMA200 ({ema}) — the long-term backdrop leans that way.",
+    },
+    "rp_structure_up": {
+        "uz": "Tuzilma: yuqoriroq cho'qqilar va tublar (HH/HL) — xaridorlar nazoratda.",
+        "ru": "Структура: повышающиеся максимумы и минимумы (HH/HL) — контроль у покупателей.",
+        "en": "Structure: higher highs and higher lows (HH/HL) — buyers in control.",
+    },
+    "rp_structure_down": {
+        "uz": "Tuzilma: pastroq cho'qqilar va tublar (LH/LL) — sotuvchilar nazoratda.",
+        "ru": "Структура: понижающиеся максимумы и минимумы (LH/LL) — контроль у продавцов.",
+        "en": "Structure: lower highs and lower lows (LH/LL) — sellers in control.",
+    },
+    "rp_structure_range": {
+        "uz": "Tuzilma: aniq yo'nalish yo'q, narx diapazonda.",
+        "ru": "Структура: явного направления нет, цена в диапазоне.",
+        "en": "Structure: no clear direction, price is ranging.",
+    },
+    "rp_break": {
+        "uz": "Oxirgi tuzilma signali: {direction} {kind}, {level} darajasida.",
+        "ru": "Последний сигнал структуры: {direction} {kind} на уровне {level}.",
+        "en": "Last structure signal: {direction} {kind} at {level}.",
+    },
+    "rp_resistance": {
+        "uz": "Yaqin qarshilik: {price} (~{atr} ATR yuqorida).",
+        "ru": "Ближайшее сопротивление: {price} (~{atr} ATR выше).",
+        "en": "Nearest resistance: {price} (~{atr} ATR above).",
+    },
+    "rp_support": {
+        "uz": "Yaqin qo'llab-quvvatlash: {price} (~{atr} ATR pastda).",
+        "ru": "Ближайшая поддержка: {price} (~{atr} ATR ниже).",
+        "en": "Nearest support: {price} (~{atr} ATR below).",
+    },
+    "rp_no_levels": {
+        "uz": "Yaqin atrofda kuchli darajalar topilmadi.",
+        "ru": "Рядом нет сильных уровней.",
+        "en": "No strong levels nearby.",
+    },
+    "rp_zone": {
+        "uz": "Eng yaqin {direction} {type} zonasi: {bottom} – {top}.",
+        "ru": "Ближайшая {direction} зона {type}: {bottom} – {top}.",
+        "en": "Nearest {direction} {type} zone: {bottom} – {top}.",
+    },
+    "rp_rsi": {
+        "uz": "RSI {rsi}: {state}.",
+        "ru": "RSI {rsi}: {state}.",
+        "en": "RSI {rsi}: {state}.",
+    },
+    "rp_macd": {
+        "uz": "MACD gistogrammasi {direction} — momentum shu tomonda.",
+        "ru": "Гистограмма MACD {direction} — импульс на этой стороне.",
+        "en": "MACD histogram is {direction} — momentum leans that way.",
+    },
+    "rp_sweep_lows": {
+        "uz": "Likvidlik: {level} ostidagi stoplar yig'ib olindi — pastdan qaytish ehtimoli.",
+        "ru": "Ликвидность: стопы под {level} собраны — возможен разворот вверх.",
+        "en": "Liquidity: stops below {level} were swept — a bounce becomes possible.",
+    },
+    "rp_sweep_highs": {
+        "uz": "Likvidlik: {level} ustidagi stoplar yig'ib olindi — yuqoridan qaytish ehtimoli.",
+        "ru": "Ликвидность: стопы над {level} собраны — возможен разворот вниз.",
+        "en": "Liquidity: stops above {level} were swept — a rejection becomes possible.",
+    },
+    "rp_no_sweep": {
+        "uz": "Yaqinda likvidlik yig'ilishi (stop-ov) bo'lmadi.",
+        "ru": "Недавних сборов ликвидности (стопов) не было.",
+        "en": "No recent liquidity sweep.",
+    },
+    "rp_bull_case": {
+        "uz": "O'sish ssenariysi: {trigger} ustida yopilish → maqsad {target}. Bekor bo'ladi: {invalid} ostida.",
+        "ru": "Бычий сценарий: закрытие выше {trigger} → цель {target}. Отмена: ниже {invalid}.",
+        "en": "Bull case: a close above {trigger} → target {target}. Invalid below {invalid}.",
+    },
+    "rp_bear_case": {
+        "uz": "Tushish ssenariysi: {trigger} ostida yopilish → maqsad {target}. Bekor bo'ladi: {invalid} ustida.",
+        "ru": "Медвежий сценарий: закрытие ниже {trigger} → цель {target}. Отмена: выше {invalid}.",
+        "en": "Bear case: a close below {trigger} → target {target}. Invalid above {invalid}.",
+    },
+    "rp_favoured_bull": {
+        "uz": "Agentlar ko'proq o'sish ssenariysiga moyil.",
+        "ru": "Агенты больше склоняются к бычьему сценарию.",
+        "en": "The agents lean towards the bull case.",
+    },
+    "rp_favoured_bear": {
+        "uz": "Agentlar ko'proq tushish ssenariysiga moyil.",
+        "ru": "Агенты больше склоняются к медвежьему сценарию.",
+        "en": "The agents lean towards the bear case.",
+    },
+    "rp_favoured_none": {
+        "uz": "Agentlar hali biror ssenariyni tanlamadi — tasdiqni kutamiz.",
+        "ru": "Агенты пока не выбрали сценарий — ждём подтверждения.",
+        "en": "The agents have not picked a side yet — waiting for confirmation.",
+    },
+    "rp_plan": {
+        "uz": "Reja: {side} — kirish {entry}, stop-loss {sl}, take-profit {tp}, foyda:risk 1:{rr}.",
+        "ru": "План: {side} — вход {entry}, стоп-лосс {sl}, тейк-профит {tp}, прибыль:риск 1:{rr}.",
+        "en": "Plan: {side} — entry {entry}, stop-loss {sl}, take-profit {tp}, reward:risk 1:{rr}.",
+    },
+    "rp_risk_first": {
+        "uz": "Avval risk: stop-loss har doim qo'yiladi, bitimga risk kichik. Bu ehtimol, kafolat emas.",
+        "ru": "Сначала риск: стоп-лосс всегда, риск на сделку небольшой. Это вероятность, а не гарантия.",
+        "en": "Risk first: a stop-loss every time and a small risk per trade. This is a probability, not a guarantee.",
+    },
+    "rp_wait": {
+        "uz": "Hozir sifatli setup yo'q. Professional treyder bunday paytda kutadi — shartlar mos kelmaguncha savdo yo'q.",
+        "ru": "Качественного сетапа сейчас нет. Профессионал в такой момент ждёт — без совпадения условий сделки нет.",
+        "en": "No quality setup right now. A professional waits here — no trade until the conditions line up.",
+    },
+    "rp_wait_volatile": {
+        "uz": "Volatillik juda yuqori — kapitalni himoya qilish uchun kutamiz.",
+        "ru": "Волатильность слишком высокая — ждём, чтобы защитить капитал.",
+        "en": "Volatility is too high — waiting to protect the capital.",
+    },
 }
 
 TERMS: dict[str, dict[str, str]] = {
@@ -337,6 +467,22 @@ TERMS: dict[str, dict[str, str]] = {
     "triangle": {"uz": "Uchburchak", "ru": "Треугольник", "en": "Triangle"},
     "bull_flag": {"uz": "O'suvchi bayroq", "ru": "Бычий флаг", "en": "Bull flag"},
     "bear_flag": {"uz": "Pasayuvchi bayroq", "ru": "Медвежий флаг", "en": "Bear flag"},
+    "buy": {"uz": "sotib olish", "ru": "покупка", "en": "buy"},
+    "sell": {"uz": "sotish", "ru": "продажа", "en": "sell"},
+    "wait": {"uz": "kutish", "ru": "ожидание", "en": "wait"},
+    "above": {"uz": "yuqorida", "ru": "выше", "en": "above"},
+    "below": {"uz": "pastda", "ru": "ниже", "en": "below"},
+    "strong": {"uz": "kuchli", "ru": "сильная", "en": "strong"},
+    "moderate": {"uz": "o'rtacha", "ru": "умеренная", "en": "moderate"},
+    "weak": {"uz": "zaif", "ru": "слабая", "en": "weak"},
+    "overbought": {"uz": "haddan tashqari sotib olingan", "ru": "перекупленность", "en": "overbought"},
+    "oversold": {"uz": "haddan tashqari sotilgan", "ru": "перепроданность", "en": "oversold"},
+    "bos": {"uz": "BOS (tuzilma davomi)", "ru": "BOS (продолжение структуры)", "en": "BOS (continuation)"},
+    "choch": {
+        "uz": "CHoCH (xarakter o'zgarishi)",
+        "ru": "CHoCH (смена характера)",
+        "en": "CHoCH (change of character)",
+    },
 }
 
 

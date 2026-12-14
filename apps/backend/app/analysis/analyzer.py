@@ -13,6 +13,7 @@ from app.analysis.agents import CouncilDecision, convene
 from app.analysis.confluence import rsi_divergence, score
 from app.analysis.context import MarketContext
 from app.analysis.explain import render_all, term
+from app.analysis.report import trader_report
 from app.analysis.smc import premium_discount
 from app.analysis.strategies import REGISTRY, Strategy
 from app.domain.types import Reason, Signal
@@ -126,5 +127,6 @@ def analyze(ctx: MarketContext, strategies: list[Strategy] | None = None) -> Ana
             for s in signals
         ],
         "council": council.to_dict(),
+        "report": trader_report(ctx, signals, council),
     }
     return AnalysisResult(ctx.symbol, ctx.timeframe, payload["time"], signals, payload, council)
