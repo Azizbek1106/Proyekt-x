@@ -42,11 +42,11 @@ Serverni yaratishda **80 va 443 (TCP)** portlarini oching. Provayder sahifasida 
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-git clone https://github.com/Azizbek1106/super-trading-robot.git
+git clone -b claude/trading-platform-mvp https://github.com/Azizbek1106/Proyekt-x.git super-trading-robot
 cd super-trading-robot && sudo bash infra/install.sh
 ```
 
-Repo **private** bo'lsa, `git clone` login so'raydi:
+`Proyekt-x` ochiq (public) bo'lsa, login so'ralmaydi. Repo **private** bo'lsa, `git clone` login so'raydi:
 
 - **Username:** GitHub login.
 - **Password:** parol emas, **token**. Uni GitHub → Settings → Developer settings → Fine-grained tokens
