@@ -489,5 +489,35 @@
     "server": "Server",
     "change": "Change",
     "changeWarn": "Changing the server signs you out of the current one."
+  },
+  "device": {
+    "starting": "Starting the robot on this phone…",
+    "step": {
+      "python": "Loading Python",
+      "packages": "Loading analysis libraries",
+      "code": "Preparing the robot's code",
+      "start": "Starting the robot"
+    },
+    "firstStart": "The first start can take 10–40 seconds.",
+    "failed": "Could not start the robot on this phone",
+    "failedHint": "Try again. If it keeps happening, close and reopen the app, or connect to a server.",
+    "lostTitle": "Could not sign in to the robot on this phone",
+    "lostHint": "The robot has data, but the app lost its sign-in key. \"Start over\" deletes all demo data (trade history, settings).",
+    "reset": "Start over",
+    "useServer": "Connect to a server",
+    "title": "Run it on this phone",
+    "subtitle": "No server needed: the robot runs inside this app.",
+    "points": [
+      "Demo only — virtual money, no real-money trading",
+      "The robot works while the app is open; close it and it stops",
+      "Data stays on this phone only"
+    ],
+    "start": "Run on this phone",
+    "continue": "Continue on this phone",
+    "orServer": "Or connect to your own server: it runs 24/7, and real mode exists only on a server.",
+    "here": "On this phone (demo)",
+    "settingsHint": "The robot runs on this phone: demo only, while the app is open.",
+    "resetHint": "Delete all demo data and start the robot over.",
+    "resetHold": "Hold to delete"
   }
 }

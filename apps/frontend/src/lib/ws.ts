@@ -1,5 +1,6 @@
 import { wsUrl } from './server'
 import { useAuth, useLive } from './store'
+import { openSocket, type SocketLike } from './transport'
 
 /**
  * Resilient WebSocket client: exponential backoff with full jitter, heartbeat ping,
@@ -7,7 +8,7 @@ import { useAuth, useLive } from './store'
  * The token is sent as the first message, never in the URL (URLs end up in logs).
  */
 class LiveSocket {
-  private ws: WebSocket | null = null
+  private ws: SocketLike | null = null
   private attempt = 0
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   private pingTimer: ReturnType<typeof setInterval> | null = null
@@ -68,7 +69,7 @@ class LiveSocket {
   private connect(): void {
     const live = useLive.getState()
     live.setWs('connecting')
-    const ws = new WebSocket(wsUrl())
+    const ws = openSocket(wsUrl())
     this.ws = ws
 
     ws.onopen = () => {

@@ -4,8 +4,12 @@
  * In the browser the SPA is served by the backend itself (same origin) → base is ''.
  * In the Android app the UI is bundled inside the APK, so the user enters their server's address once
  * (e.g. https://1-2-3-4.sslip.io). Only the address is stored on the phone — never keys or passwords.
+ * Or the app runs the robot itself ("device" mode, demo only): the backend runs in a web worker and
+ * requests go to `device://robot/...` (see lib/device).
  */
 const KEY = 'str.server'
+export const DEVICE = 'device'
+export const DEVICE_ORIGIN = 'device://robot'
 
 interface CapacitorGlobal {
   isNativePlatform?: () => boolean
@@ -28,6 +32,11 @@ export function serverUrl(): string {
 export function setServerUrl(url: string | null): void {
   if (url) localStorage.setItem(KEY, url)
   else localStorage.removeItem(KEY)
+}
+
+/** The robot runs inside this app (demo only, no server). */
+export function isDeviceMode(): boolean {
+  return serverUrl() === DEVICE
 }
 
 /** The app can't work until it knows the server (browser builds always can). */
@@ -58,10 +67,11 @@ export function isInsecure(url: string): boolean {
 }
 
 export function apiBase(): string {
-  return `${serverUrl()}/api/v1`
+  return `${isDeviceMode() ? DEVICE_ORIGIN : serverUrl()}/api/v1`
 }
 
 export function wsUrl(): string {
+  if (isDeviceMode()) return `${DEVICE_ORIGIN}/ws`
   const s = serverUrl()
   if (s) return `${s.replace(/^http/, 'ws')}/ws`
   const proto = location.protocol === 'https:' ? 'wss' : 'ws'

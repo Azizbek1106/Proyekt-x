@@ -489,5 +489,35 @@
     "server": "Server",
     "change": "O'zgartirish",
     "changeWarn": "Server almashtirilsa, joriy serverdagi seansdan chiqasiz."
+  },
+  "device": {
+    "starting": "Robot telefonda ishga tushmoqda…",
+    "step": {
+      "python": "Python yuklanmoqda",
+      "packages": "Tahlil kutubxonalari yuklanmoqda",
+      "code": "Robot kodi tayyorlanmoqda",
+      "start": "Robot ishga tushirilmoqda"
+    },
+    "firstStart": "Birinchi ishga tushirish 10–40 soniya olishi mumkin.",
+    "failed": "Robotni telefonda ishga tushirib bo'lmadi",
+    "failedHint": "Qayta urinib ko'ring. Takrorlansa, ilovani yopib qayta oching yoki serverga ulaning.",
+    "lostTitle": "Telefondagi robotga kirib bo'lmadi",
+    "lostHint": "Robot ma'lumotlari bor, lekin ilova uning kirish kalitini yo'qotgan. \"Boshidan boshlash\" barcha demo ma'lumotlarni (savdolar tarixi, sozlamalar) o'chiradi.",
+    "reset": "Boshidan boshlash",
+    "useServer": "Serverga ulanish",
+    "title": "Telefonning o'zida ishga tushirish",
+    "subtitle": "Server kerak emas: robot shu ilovaning ichida ishlaydi.",
+    "points": [
+      "Faqat demo — virtual pul, haqiqiy pul bilan savdo yo'q",
+      "Robot ilova ochiq turganda ishlaydi; yopilsa to'xtaydi",
+      "Ma'lumotlar faqat shu telefonda saqlanadi"
+    ],
+    "start": "Telefonda ishga tushirish",
+    "continue": "Telefonda davom etish",
+    "orServer": "Yoki o'z serveringizga ulaning: u 24/7 ishlaydi, real rejim faqat serverda bor.",
+    "here": "Shu telefonda (demo)",
+    "settingsHint": "Robot shu telefonda ishlayapti: faqat demo, ilova ochiq turganda ishlaydi.",
+    "resetHint": "Barcha demo ma'lumotlarni o'chirib, robotni boshidan boshlash.",
+    "resetHold": "O'chirish uchun bosib turing"
   }
 }

@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { get, post } from '@/lib/api'
 import { cn, fmtMoney, fmtNum, fmtPct, fmtPrice, fmtTime, num, pnlClass, timeAgo } from '@/lib/format'
 import { errorText, notifText, useFlash, useIsTrader, useLangText, useSymbols } from '@/lib/hooks'
+import { isDeviceMode } from '@/lib/server'
 import { useAuth, useLive, useToasts } from '@/lib/store'
 import type { BotMode, ScanRow, Stats } from '@/lib/types'
 import { Badge, Empty, ProgressBar, Segmented, Skeleton, Stat } from '@/ui/controls'
@@ -340,7 +341,8 @@ export default function DashboardPage() {
     <div>
       <div className="mb-5">
         <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-[28px]">
-          {greeting(t)}, {email.split('@')[0]}
+          {greeting(t)}
+          {!isDeviceMode() && `, ${email.split('@')[0]}`}
         </h1>
         <p className="text-muted mt-1 text-sm">{t('app.tagline')}</p>
       </div>

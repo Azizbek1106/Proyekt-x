@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { apiBase, isInsecure, needsServer, normalizeServerUrl, setServerUrl, wsUrl } from '@/lib/server'
+import { apiBase, DEVICE, isDeviceMode, isInsecure, needsServer, normalizeServerUrl, setServerUrl, wsUrl } from '@/lib/server'
 
 const g = globalThis as { Capacitor?: unknown }
 
@@ -38,6 +38,15 @@ describe('base URLs', () => {
     expect(wsUrl()).toBe('wss://bot.example.com/ws')
     setServerUrl('http://1.2.3.4:8080')
     expect(wsUrl()).toBe('ws://1.2.3.4:8080/ws')
+  })
+
+  it('robot inside the app (device mode)', () => {
+    g.Capacitor = { isNativePlatform: () => true }
+    setServerUrl(DEVICE)
+    expect(isDeviceMode()).toBe(true)
+    expect(needsServer()).toBe(false)
+    expect(apiBase()).toBe('device://robot/api/v1')
+    expect(wsUrl()).toBe('device://robot/ws')
   })
 
   it('flags plain http except localhost', () => {

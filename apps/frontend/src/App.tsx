@@ -3,10 +3,11 @@ import type { ReactNode } from 'react'
 import { Component, lazy, Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { DeviceGate } from '@/features/device/DeviceGate'
 import i18n from '@/i18n'
 import { get } from '@/lib/api'
 import { initNative, setNativeTheme } from '@/lib/native'
-import { needsServer } from '@/lib/server'
+import { isDeviceMode, needsServer } from '@/lib/server'
 import { useAuth, useLive, usePrefs } from '@/lib/store'
 import type { BotStatus, User } from '@/lib/types'
 import { live } from '@/lib/ws'
@@ -123,7 +124,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!needsServer()) live.start() // the Android app connects only once it knows the server
+    // the Android app connects only once it knows the server; device mode starts it after boot (DeviceGate)
+    if (!needsServer() && !isDeviceMode()) live.start()
   }, [])
 
   useEffect(() => {
@@ -148,7 +150,7 @@ export default function App() {
       </Routes>
     )
 
-  return (
+  const app = (
     <>
       <Toaster />
       <StepUpModal />
@@ -197,4 +199,5 @@ export default function App() {
       </Routes>
     </>
   )
+  return isDeviceMode() ? <DeviceGate>{app}</DeviceGate> : app
 }

@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion'
-import { CheckCircle2, Server, ShieldAlert, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { Check, CheckCircle2, Server, ShieldAlert, Smartphone, TriangleAlert } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGS } from '@/i18n'
+import { deviceAvailable } from '@/lib/device/client'
 import { cn } from '@/lib/format'
-import { isInsecure, normalizeServerUrl, probeServer, serverUrl, setServerUrl, type ServerHealth } from '@/lib/server'
+import { DEVICE, isDeviceMode, isInsecure, normalizeServerUrl, probeServer, serverUrl, setServerUrl, type ServerHealth } from '@/lib/server'
 import { useAuth } from '@/lib/store'
 import { Badge, Button, Field, Segmented } from '@/ui/controls'
 import { Card } from '@/ui/Card'
@@ -12,13 +13,58 @@ import { Backdrop, Disclaimer } from '@/ui/Shell'
 
 type Probe = { url: string; health: ServerHealth } | { url: string; error: 'invalid' | 'unreachable' | 'notRobot' }
 
-/** First screen of the Android app: which server runs my robot? */
+/** The robot can also run inside the app itself (demo only) when this build carries the Python runtime. */
+function DeviceCard({ current }: { current: boolean }) {
+  const { t } = useTranslation()
+  const points = t('device.points', { returnObjects: true }) as string[]
+  const start = () => {
+    if (!current) {
+      useAuth.getState().clear() // tokens belong to the previous server
+      setServerUrl(DEVICE)
+    }
+    window.location.replace('/')
+  }
+  return (
+    <Card className="w-full max-w-md">
+      <div className="mb-3 flex items-start gap-3">
+        <div className="bg-accent/12 text-accent mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl">
+          <Smartphone className="size-5" />
+        </div>
+        <div className="min-w-0">
+          <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+            {t('device.title')} <Badge tone="info">{t('app.demo')}</Badge>
+          </h2>
+          <p className="text-muted text-sm">{t('device.subtitle')}</p>
+        </div>
+      </div>
+      <ul className="mb-4 space-y-1.5 text-sm">
+        {points.map((p) => (
+          <li key={p} className="flex items-start gap-2">
+            <Check className="text-accent mt-0.5 size-4 shrink-0" />
+            <span>{p}</span>
+          </li>
+        ))}
+      </ul>
+      <Button variant="primary" className="w-full" onClick={start}>
+        {current ? t('device.continue') : t('device.start')}
+      </Button>
+    </Card>
+  )
+}
+
+/** First screen of the Android app: run the robot here (demo), or which server runs my robot? */
 export default function ConnectPage() {
   const { t, i18n } = useTranslation()
-  const current = serverUrl()
+  const device = isDeviceMode()
+  const current = device ? '' : serverUrl()
   const [input, setInput] = useState(current.replace(/^https:\/\//, ''))
   const [busy, setBusy] = useState(false)
   const [probe, setProbe] = useState<Probe | null>(null)
+  const [canRunHere, setCanRunHere] = useState(device)
+
+  useEffect(() => {
+    void deviceAvailable().then((ok) => ok && setCanRunHere(true))
+  }, [])
 
   const check = async (e?: React.FormEvent) => {
     e?.preventDefault()
@@ -55,6 +101,13 @@ export default function ConnectPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Super Trading Robot</h1>
         </motion.div>
 
+        {canRunHere && (
+          <>
+            <DeviceCard current={device} />
+            <p className="text-muted my-4 max-w-md px-2 text-center text-sm">{t('device.orServer')}</p>
+          </>
+        )}
+
         <Card className="w-full max-w-md">
           <div className="mb-4 flex items-start gap-3">
             <div className="bg-accent/12 text-accent mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl">
@@ -80,7 +133,7 @@ export default function ConnectPage() {
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
-                autoFocus={!current}
+                autoFocus={!current && !canRunHere}
               />
             </Field>
 
@@ -129,7 +182,7 @@ export default function ConnectPage() {
             </div>
           </form>
 
-          <div className="border-hairline mt-5 border-t pt-4">
+          <div className={cn('border-hairline mt-5 border-t pt-4', canRunHere && 'hidden')}>
             <p className="text-sm font-semibold">{t('connect.noServer')}</p>
             <p className="text-muted mt-1 text-sm">{t('connect.noServerHint')}</p>
           </div>

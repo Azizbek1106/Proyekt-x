@@ -1,18 +1,20 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, KeyRound, LogOut, Palette, ScrollText, Server, Shield, ShieldCheck, ShieldOff, UserCog, Users } from 'lucide-react'
+import { Copy, KeyRound, LogOut, Palette, ScrollText, Server, Shield, ShieldCheck, ShieldOff, Smartphone, Trash2, UserCog, Users } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { LANGS } from '@/i18n'
 import { get, logout, patch, post } from '@/lib/api'
-import { fmtDate, fmtTime } from '@/lib/format'
+import { resetDevice } from '@/lib/device/client'
+import { cn, fmtDate, fmtTime } from '@/lib/format'
 import { errorText } from '@/lib/hooks'
-import { isInsecure, isNativeApp, serverUrl } from '@/lib/server'
+import { isDeviceMode, isInsecure, isNativeApp, serverUrl } from '@/lib/server'
 import { useAuth, usePrefs, useToasts } from '@/lib/store'
 import type { AuditRow, Lang, Role, Tokens, User } from '@/lib/types'
 import { Badge, Button, Field, Segmented, Skeleton, Toggle } from '@/ui/controls'
 import { Card, CardHeader, PageTitle } from '@/ui/Card'
+import { HoldButton } from '@/ui/HoldButton'
 import { Sheet } from '@/ui/Sheet'
 
 const toastErr = (e: unknown) => useToasts.getState().push({ level: 'error', title: errorText(e) })
@@ -237,9 +239,42 @@ function Admin() {
   )
 }
 
+/** Device mode: the robot runs inside the app, signed in automatically (no password, 2FA or logout here). */
+function DeviceCard() {
+  const { t } = useTranslation()
+  const nav = useNavigate()
+  return (
+    <Card>
+      <CardHeader icon={<Smartphone className="size-4" />} title={t('connect.server')} />
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+          {t('device.here')}
+        </span>
+        <Button size="sm" onClick={() => nav('/connect')}>
+          {t('connect.change')}
+        </Button>
+      </div>
+      <p className="text-muted mt-2 text-sm">{t('device.settingsHint')}</p>
+      <div className="border-hairline mt-4 border-t pt-4">
+        <p className="text-muted mb-3 text-sm">{t('device.resetHint')}</p>
+        <HoldButton
+          onConfirm={async () => {
+            useAuth.getState().clear()
+            await resetDevice()
+            window.location.replace('/')
+          }}
+        >
+          <Trash2 className="size-5" /> {t('device.resetHold')}
+        </HoldButton>
+      </div>
+    </Card>
+  )
+}
+
 export default function SettingsPage() {
   const { t, i18n } = useTranslation()
   const nav = useNavigate()
+  const device = isDeviceMode()
   const user = useAuth((s) => s.user)
   const prefs = usePrefs()
   const rules = t('settings.rules', { returnObjects: true }) as string[]
@@ -272,7 +307,7 @@ export default function SettingsPage() {
           <Field label={t('settings.language')}>
             <Segmented<Lang> value={(i18n.language as Lang) ?? 'uz'} onChange={setLang} className="w-full" options={LANGS.map((l) => ({ value: l.code, label: l.label }))} />
           </Field>
-          <div className="border-hairline mt-4 flex flex-wrap gap-2 border-t pt-4">
+          <div className={cn('border-hairline mt-4 flex flex-wrap gap-2 border-t pt-4', device && 'hidden')}>
             <Button
               variant="subtle"
               icon={<LogOut className="size-4" />}
@@ -318,7 +353,9 @@ export default function SettingsPage() {
           </div>
         </Card>
 
-        {isNativeApp() && (
+        {device && <DeviceCard />}
+
+        {isNativeApp() && !device && (
           <Card>
             <CardHeader icon={<Server className="size-4" />} title={t('connect.server')} />
             <div className="flex items-center justify-between gap-3">
@@ -331,15 +368,19 @@ export default function SettingsPage() {
           </Card>
         )}
 
-        <Card>
-          <CardHeader icon={<ShieldCheck className="size-4" />} title={t('settings.twofa')} />
-          <TwoFactor />
-        </Card>
+        {!device && (
+          <>
+            <Card>
+              <CardHeader icon={<ShieldCheck className="size-4" />} title={t('settings.twofa')} />
+              <TwoFactor />
+            </Card>
 
-        <Card>
-          <CardHeader icon={<KeyRound className="size-4" />} title={t('settings.changePassword')} />
-          <PasswordForm />
-        </Card>
+            <Card>
+              <CardHeader icon={<KeyRound className="size-4" />} title={t('settings.changePassword')} />
+              <PasswordForm />
+            </Card>
+          </>
+        )}
 
         <Card className="lg:col-span-2">
           <CardHeader icon={<Shield className="size-4" />} title={t('settings.about')} subtitle="Super Trading Robot v0.1.0" />

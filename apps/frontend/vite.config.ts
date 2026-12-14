@@ -16,5 +16,7 @@ export default defineConfig({
       '/ws': { target: backend.replace(/^http/, 'ws'), ws: true },
     },
   },
+  // the on-device robot's worker imports the Python runtime as an ES module (src/lib/device/worker.ts)
+  worker: { format: 'es' },
   build: { chunkSizeWarningLimit: 1200, sourcemap: false },
 })
