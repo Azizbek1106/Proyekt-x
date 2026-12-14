@@ -14,13 +14,13 @@ Bu ro'yxatda ✅ belgisi faqat haqiqatan ishlaydigan va tekshirilgan narsaga qo'
 emas**: eng katta bo'shliqlar pastda yozilgan.
 
 <!-- SUMMARY:START -->
-**Holat:** 259 / 500 bajarildi, 94 qisman, 125 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
+**Holat:** 266 / 500 bajarildi, 91 qisman, 121 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
 
 | # | Modul | ✅ | 🟡 | ⬜ | 🔒 | ⏸ |
 |---|---|---|---|---|---|---|
-| 1 | Arxitektura va talablar | 15 | 3 | 7 | 0 | 0 |
+| 1 | Arxitektura va talablar | 15 | 4 | 6 | 0 | 0 |
 | 2 | Android asosi (Capacitor; ADR-001) | 11 | 6 | 6 | 1 | 1 |
-| 3 | Premium UI/UX | 7 | 6 | 12 | 0 | 0 |
+| 3 | Premium UI/UX | 14 | 2 | 9 | 0 | 0 |
 | 4 | Autentifikatsiya va hisoblar | 17 | 2 | 6 | 0 | 0 |
 | 5 | Ma'lumotlar bazasi | 14 | 3 | 8 | 0 | 0 |
 | 6 | Market data (haqiqiy narxlar) | 0 | 5 | 19 | 1 | 0 |
@@ -38,7 +38,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 | 18 | Bildirishnomalar va tillar | 10 | 5 | 6 | 3 | 1 |
 | 19 | Xavfsizlik va testlar | 15 | 1 | 7 | 2 | 0 |
 | 20 | Deploy va production | 12 | 5 | 7 | 1 | 0 |
-| | **Jami** | **259** | **94** | **125** | **17** | **5** |
+| | **Jami** | **266** | **91** | **121** | **17** | **5** |
 <!-- SUMMARY:END -->
 
 ## Eng katta bo'shliqlar (halol)
@@ -93,7 +93,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 - ✅ **1.10** Bepul market data manbalari jadvali: kripto, forex, oltin, indekslar, aksiyalar — [market-data-sources.md](market-data-sources.md)
 - ⬜ **1.11** Broker imkoniyatlari jadvali: IBKR, Bybit, Binance, MT5, Exness (bozor, demo, min order, komissiya, order turlari)
 - ⬜ **1.12** Bepul hosting, DB, Redis, monitoring jadvali: limitlar, uxlash, narx
-- ⬜ **1.13** Fail-safe talablari: server uxlasa, ma'lumot eskirsa, broker uzilsa
+- 🟡 **1.13** Fail-safe talablari: server uxlasa, ma'lumot eskirsa, broker uzilsa — Safe Mode (ADR-011): ma'lumot eskirsa / broker uzilsa / 3 xato ketma-ket; server uxlashi hali yo'q
 - 🟡 **1.14** Order hayot sikli spetsifikatsiyasi (execution ID, timeout, noma'lum holat) — kodda qisman, hujjat yo'q
 - ✅ **1.15** Risk limitlari va standart qiymatlar — `core/config.py`, CLAUDE.md
 - 🟡 **1.16** Robot Stop va Kill switch siyosati hujjati — kodda bor (`mode=off`, `close_on_kill`)
@@ -140,15 +140,15 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backendda.
 
 - ⬜ **3.01** Yangi dizayn tokenlari: AMOLED qora fon, ko'k/binafsha aksent
-- ⬜ **3.02** Pastki navigatsiya: Home, Chart, AI, Robot, History
-- ⬜ **3.03** Settings — yuqoridagi ikonka orqali alohida sahifa
-- ⬜ **3.04** Laboratoriyani AI bo'limiga ko'chirish
-- 🟡 **3.05** Home: balans va bugungi sof P&L — bor, qayta dizayn kerak
-- 🟡 **3.06** Home: robot holati va Start/Stop 1–2 harakatda — rejim tanlagich bor
+- ✅ **3.02** Pastki navigatsiya: Home, Chart, AI, History, Settings — Robot AI ichiga qo'shildi (siz so'radingiz, 2026-12-14)
+- ✅ **3.03** Settings — alohida sahifa; o'zgardi: endi pastki menyuda (Robot bo'limi olib tashlangach)
+- ✅ **3.04** Laboratoriyani AI bo'limiga ko'chirish — AI sahifasida "Sinov" (backtest) tabi
+- ✅ **3.05** Home: balans va bugungi sof P&L — `BalanceHero`
+- ✅ **3.06** Home: AI holati va Start/Stop 1–2 harakatda — bitta katta tugma + rozilik oynasi
 - ✅ **3.07** DEMO/REAL belgisi har ekranda
 - ⬜ **3.08** Home: kichik jonli grafik
-- 🟡 **3.09** Home: oxirgi savdolar — ochiq pozitsiyalar bor, yopilganlar yo'q
-- 🟡 **3.10** Home: eng muhim AI imkoniyati — skaner bor
+- ✅ **3.09** Home: oxirgi savdolar — ochiq pozitsiyalar va yopilgan savdolar
+- ✅ **3.10** Home: eng muhim AI imkoniyati — "AI tanlovi" kartasi
 - ⬜ **3.11** Home'dagi ortiqcha statistikani kamaytirish
 - 🟡 **3.12** Yengil glass effektlari — bor, yangi palitraga moslash kerak
 - ✅ **3.13** Yengil 3D elementlar — 3D shamlar (canvas)
@@ -652,3 +652,9 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 | 2026-12-14 | 11.03 kichik hisob riski 0.1% | `core/config.py`, `.env.example`, `tests/risk/test_officer.py`, `docs/risk-policy.md`, ADR-007 | ruff ✓, mypy ✓, risk testlari 33/33; $10/$100/$1000 hisoblar `RiskOfficer` bilan sinaldi |
 | 2026-12-14 | ADR-010 oddiy ilova, aqlli backend; 2.13 APK ≤ 200 MB | `DECISIONS.md`, `.github/workflows/android.yml`, CLAUDE.md | Android build 5: "APK size budget" qadami ✓ (27 MB) |
 | 2026-12-14 | 1.10 bepul market data manbalari | `docs/ciber-trade/market-data-sources.md` | Rasmiy hujjatlar va sahifalar bilan solishtirildi (havolalar faylda) |
+| 2026-12-14 | Yangi dizayn (qora + ko'k→binafsha), logo, Android ikonka/splash; 3.02–3.06, 3.09, 3.10 | `index.css`, `Shell.tsx`, `DashboardPage.tsx`, `features/ai/*`, `public/favicon.svg`, `android/app/src/main/res` | `make check` ✓; telefon o'lchamida skrinshotlar |
+| 2026-12-14 | Demo/real hisob yo'riqnomasi | `GET /bot/account-setup`, `AccountCard.tsx` | pytest (api) ✓, skrinshot |
+| 2026-12-14 | Professional treyder tahlili (top-down, struktura, darajalar, ssenariylar, reja) | `app/analysis/report.py`, `explain.py`, `analyzer.py` | `tests/analysis/test_report.py` 6/6 |
+| 2026-12-14 | Robot AI'ga qo'shildi: ruxsat rejimlari, bitimni tasdiqlash | `features/ai/control.tsx`, `AiPage.tsx`, `settings.tsx`, `App.tsx` (`/bot`, `/lab` → `/ai`) | `make check` ✓ (133 pytest, 37 vitest) |
+| 2026-12-14 | Flight Deck: holatlar mashinasi, 3 agent, Safe Mode, audit, avtonomiya slayderi, favqulodda to'xtatish; 1.13 qisman | `app/execution/deck.py`, `engine.py`, `api/bot.py`, `features/ai/deck.tsx`, ADR-011 | `test_deck.py` 10/10, `test_engine.py` +3, `make check` ✓; brauzerda slayder + rozilik oqimi sinovi |
+| 2026-12-14 | Bepul veb-ilova (GitHub Pages), AI brauzerda (faqat DEMO) | `.github/workflows/pages.yml`, `vite.config.ts`, `lib/server.ts` | Pages nusxasida sinov: ishga tushish ~11 s, `/Proyekt-x/ai` havolasi ochildi |
