@@ -613,5 +613,34 @@
     "recent": "So'nggi savdolar",
     "all": "Hammasi",
     "noTrades": "Hali yopilgan savdo yo'q"
+  },
+  "acct": {
+    "title": "Hisob",
+    "active": "FAOL",
+    "demo": "Demo hisob",
+    "real": "Real hisob",
+    "demoLine": "Virtual pul · {{amount}}",
+    "realLine": "{{broker}} · haqiqiy pul",
+    "realProgress": "{{done}}/{{total}} qadam tayyor",
+    "demoNote": "Demo — virtual pul bilan to'liq ishlaydigan hisob: robot, AI agentlar va savdolar haqiqiydek ishlaydi. Narxlar hozircha simulyatordan.",
+    "deviceNote": "Robot shu telefonning o'zida ishlayapti: faqat demo va faqat ilova ochiq turganda. Real savdo uchun robot o'z serveringizda 24/7 ishlashi kerak.",
+    "stepsTitle": "Real hisob uchun qadamlar",
+    "step": {
+      "server": "O'z serveringizda ishga tushirish",
+      "broker": "Broker tanlash (Binance, Bybit yoki MT5)",
+      "keys": "Faqat savdo ruxsatli API kalitlari",
+      "connected": "Broker ulandi",
+      "twofa": "2FA yoqilgan",
+      "real": "DEMO_MODE=false (qo'lda)"
+    },
+    "how": {
+      "server": "Telefondagi rejim faqat demo. Serverni o'rnatish: docs/deployment.md.",
+      "broker": ".env faylida BROKER=binance (yoki bybit, mt5) deb yozing.",
+      "keys": "Kalitlarni .env ga faqat o'zingiz yozing. Pul yechish ruxsatini o'chiring. Kalitni hech kimga yubormang.",
+      "connected": "Avval testnet bilan sinang (*_TESTNET=true), keyin real.",
+      "twofa": "Shu sahifadagi \"Ikki bosqichli autentifikatsiya\" bo'limida yoqing.",
+      "real": "Server egasi .env da DEMO_MODE=false ni o'zi yozib, qayta ishga tushiradi. Ilova buni xavfsizlik uchun o'zi yoqmaydi."
+    },
+    "safety": "Real savdoda pul yo'qotish mumkin, foyda kafolatlanmaydi. Har savdoda stop-loss majburiy; kunlik zarar 5% ga yetsa robot o'zi to'xtaydi."
   }
 }

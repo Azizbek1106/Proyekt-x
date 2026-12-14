@@ -613,5 +613,34 @@
     "recent": "Recent trades",
     "all": "All",
     "noTrades": "No closed trades yet"
+  },
+  "acct": {
+    "title": "Account",
+    "active": "ACTIVE",
+    "demo": "Demo account",
+    "real": "Real account",
+    "demoLine": "Virtual money · {{amount}}",
+    "realLine": "{{broker}} · real money",
+    "realProgress": "{{done}}/{{total}} steps done",
+    "demoNote": "Demo is a fully working account with virtual money: the robot, the AI agents and trades work like the real thing. Prices come from the simulator for now.",
+    "deviceNote": "The robot is running on this phone: demo only, and only while the app is open. Real trading needs the robot running 24/7 on your own server.",
+    "stepsTitle": "Steps for a real account",
+    "step": {
+      "server": "Run on your own server",
+      "broker": "Pick a broker (Binance, Bybit or MT5)",
+      "keys": "Trade-only API keys",
+      "connected": "Broker connected",
+      "twofa": "2FA turned on",
+      "real": "DEMO_MODE=false (by hand)"
+    },
+    "how": {
+      "server": "Phone mode is demo only. Server setup: docs/deployment.md.",
+      "broker": "In the .env file set BROKER=binance (or bybit, mt5).",
+      "keys": "Write the keys into .env yourself. Turn off withdrawal permission. Never send keys to anyone.",
+      "connected": "Test on the testnet first (*_TESTNET=true), then real.",
+      "twofa": "Turn it on in \"Two-factor authentication\" on this page.",
+      "real": "The server owner writes DEMO_MODE=false in .env and restarts. For safety the app never does this itself."
+    },
+    "safety": "Real trading can lose money; profit is not guaranteed. Every trade must have a stop-loss; at a 5% daily loss the robot stops itself."
   }
 }

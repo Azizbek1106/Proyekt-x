@@ -168,14 +168,16 @@ function TopBar() {
           </span>
         </button>
         {bot && (
-          <span
+          <button
+            onClick={() => nav('/settings#account')}
+            title={t('acct.title')}
             className={cn(
               'rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider',
               bot.demo ? 'bg-grad-soft text-accent' : 'bg-bear/15 text-bear',
             )}
           >
             {bot.demo ? t('app.demo') : t('app.real')}
-          </span>
+          </button>
         )}
         <TopNav />
         <div className="flex-1" />

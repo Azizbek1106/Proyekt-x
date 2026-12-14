@@ -3,7 +3,7 @@ import { Copy, KeyRound, LogOut, Palette, ScrollText, Server, Shield, ShieldChec
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { LANGS } from '@/i18n'
 import { get, logout, patch, post } from '@/lib/api'
 import { resetDevice } from '@/lib/device/client'
@@ -16,6 +16,7 @@ import { Badge, Button, Field, Segmented, Skeleton, Toggle } from '@/ui/controls
 import { Card, CardHeader, PageTitle } from '@/ui/Card'
 import { HoldButton } from '@/ui/HoldButton'
 import { Sheet } from '@/ui/Sheet'
+import { AccountCard } from './AccountCard'
 
 const toastErr = (e: unknown) => useToasts.getState().push({ level: 'error', title: errorText(e) })
 
@@ -278,6 +279,10 @@ export default function SettingsPage() {
   const user = useAuth((s) => s.user)
   const prefs = usePrefs()
   const rules = t('settings.rules', { returnObjects: true }) as string[]
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [hash])
 
   const setLang = async (l: Lang) => {
     await i18n.changeLanguage(l)
@@ -292,6 +297,7 @@ export default function SettingsPage() {
     <div>
       <PageTitle title={t('settings.title')} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <AccountCard />
         <Card>
           <CardHeader icon={<UserCog className="size-4" />} title={t('settings.profile')} />
           <div className="mb-4 flex items-center gap-3">
