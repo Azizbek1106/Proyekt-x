@@ -26,6 +26,10 @@ jobs:
       - run: ruff format --check .
       - run: mypy app
       - run: pytest -q --cov=app.risk --cov=app.execution --cov-fail-under=70
+      - name: pytest in the thread-free mode used by the on-device (Pyodide) build
+        run: pytest -q -o addopts=""
+        env:
+          TEST_DB_DRIVER: sqlite
 
   frontend:
     runs-on: ubuntu-latest

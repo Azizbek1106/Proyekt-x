@@ -21,6 +21,7 @@ check: check-backend check-frontend   ## everything CI runs
 
 check-backend:
 	cd $(BACKEND) && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy app && .venv/bin/pytest -q
+	cd $(BACKEND) && TEST_DB_DRIVER=sqlite .venv/bin/pytest -q -o addopts=""   # thread-free mode (on-device build)
 
 check-frontend:
 	cd $(FRONTEND) && npm run typecheck && npm test && npm run build

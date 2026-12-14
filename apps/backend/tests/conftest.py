@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -18,7 +19,8 @@ def settings(tmp_path: Path) -> Settings:
         _env_file=None,  # type: ignore[call-arg]
         APP_ENV="test",
         DATA_DIR=tmp_path,
-        DATABASE_URL=f"sqlite+aiosqlite:///{tmp_path / 'test.db'}",
+        # TEST_DB_DRIVER=sqlite runs the suite in the thread-free mode used by the on-device build
+        DATABASE_URL=f"{os.environ.get('TEST_DB_DRIVER', 'sqlite+aiosqlite')}:///{tmp_path / 'test.db'}",
         SECRET_KEY="test-secret-key-that-is-long-enough-123456",
         SYMBOLS="EURUSD,GBPUSD,USDJPY,BTCUSDT",
         WARMUP_SECONDS=0,

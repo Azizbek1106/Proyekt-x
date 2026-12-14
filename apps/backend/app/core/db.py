@@ -7,9 +7,21 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import JSON, BigInteger, ForeignKey, Index, Integer, Numeric, String, Text, text
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Engine,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    create_engine,
+    text,
+)
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 from sqlalchemy.types import DateTime, TypeDecorator
 
 MONEY = Numeric(28, 10)
@@ -151,20 +163,103 @@ class KeyValue(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
 
+class _SyncSession:
+    """`AsyncSession` look-alike over a plain `Session`.
+
+    Used where threads and greenlets are unavailable (the on-device build runs Python in WebAssembly).
+    It covers exactly the session API this codebase uses; SQLite calls are fast and local there.
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    async def __aenter__(self) -> _SyncSession:
+        return self
+
+    async def __aexit__(self, *exc: object) -> None:
+        self._s.close()
+
+    async def execute(self, *args: Any, **kw: Any) -> Any:
+        return self._s.execute(*args, **kw)
+
+    async def scalar(self, *args: Any, **kw: Any) -> Any:
+        return self._s.scalar(*args, **kw)
+
+    async def scalars(self, *args: Any, **kw: Any) -> Any:
+        return self._s.scalars(*args, **kw)
+
+    async def get(self, *args: Any, **kw: Any) -> Any:
+        return self._s.get(*args, **kw)
+
+    def add(self, obj: Any) -> None:
+        self._s.add(obj)
+
+    def add_all(self, objs: Any) -> None:
+        self._s.add_all(objs)
+
+    async def delete(self, obj: Any) -> None:
+        self._s.delete(obj)
+
+    async def flush(self, *args: Any) -> None:
+        self._s.flush(*args)
+
+    async def refresh(self, *args: Any, **kw: Any) -> None:
+        self._s.refresh(*args, **kw)
+
+    async def commit(self) -> None:
+        self._s.commit()
+
+    async def rollback(self) -> None:
+        self._s.rollback()
+
+    async def close(self) -> None:
+        self._s.close()
+
+
+class _SyncSessionMaker:
+    def __init__(self, engine: Engine) -> None:
+        self._make = sessionmaker(engine, expire_on_commit=False)
+
+    def __call__(self) -> _SyncSession:
+        return _SyncSession(self._make())
+
+
 class Database:
+    """Async engine for `sqlite+aiosqlite://` / `postgresql+asyncpg://` URLs.
+
+    A plain `sqlite:///` URL selects the thread-free mode: a sync engine behind the same async API.
+    """
+
     def __init__(self, url: str) -> None:
         kwargs: dict[str, Any] = {"future": True}
         if url.startswith("sqlite"):
             kwargs["connect_args"] = {"timeout": 30}
-        self.engine: AsyncEngine = create_async_engine(url, **kwargs)
-        self.sessionmaker = async_sessionmaker(self.engine, expire_on_commit=False)
+        self.sync_mode = url.startswith("sqlite:")
+        self.sync_engine: Engine | None = None
+        self.engine: AsyncEngine | None = None
+        self.sessionmaker: Any
+        if self.sync_mode:
+            self.sync_engine = create_engine(url, **kwargs)
+            self.sessionmaker = _SyncSessionMaker(self.sync_engine)
+        else:
+            self.engine = create_async_engine(url, **kwargs)
+            self.sessionmaker = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def create_all(self) -> None:
+        if self.sync_engine is not None:
+            Base.metadata.create_all(self.sync_engine)
+            return
+        assert self.engine is not None
         async with self.engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
     async def ping(self) -> bool:
         try:
+            if self.sync_engine is not None:
+                with self.sync_engine.connect() as sconn:
+                    sconn.execute(text("SELECT 1"))
+                return True
+            assert self.engine is not None
             async with self.engine.connect() as conn:
                 await conn.execute(text("SELECT 1"))
             return True
@@ -176,4 +271,7 @@ class Database:
             yield s
 
     async def dispose(self) -> None:
-        await self.engine.dispose()
+        if self.sync_engine is not None:
+            self.sync_engine.dispose()
+        elif self.engine is not None:
+            await self.engine.dispose()
