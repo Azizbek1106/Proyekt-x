@@ -25,6 +25,7 @@ async def scan(engine: EngineDep, p: PrincipalDep) -> list[dict[str, Any]]:
     out = []
     for sym, a in engine.analysis.items():
         best = a["signals"][0] if a["signals"] else None
+        council = a.get("council")
         out.append(
             {
                 "symbol": sym,
@@ -34,9 +35,18 @@ async def scan(engine: EngineDep, p: PrincipalDep) -> list[dict[str, Any]]:
                 "regime_label": a["regime_label"],
                 "htf_bias": a["htf_bias"],
                 "signal": best,
+                "council": {k: council[k] for k in ("stance", "score", "confidence", "agreement", "vetoed")}
+                if council
+                else None,
             }
         )
-    return sorted(out, key=lambda x: -(x["signal"]["confidence"] if x["signal"] else -1))
+    return sorted(
+        out,
+        key=lambda x: (
+            -(x["signal"]["confidence"] if x["signal"] else -1),
+            -(x["council"]["confidence"] if x["council"] else 0),
+        ),
+    )
 
 
 @router.get("/analysis/{symbol}", dependencies=[rate_limit(60, 60, "analysis")])

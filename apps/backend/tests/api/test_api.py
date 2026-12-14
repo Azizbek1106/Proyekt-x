@@ -162,6 +162,14 @@ async def test_forecast_and_analysis(app_client) -> None:  # type: ignore[no-unt
     tok = (await register(client, "f@example.com"))["access_token"]
     a = await client.get("/api/v1/analysis/EURUSD", headers=auth(tok))
     assert a.status_code == 200 and "signals" in a.json()
+    council = a.json()["council"]
+    assert council["stance"] in ("buy", "sell", "wait") and len(council["votes"]) >= 14
+    assert all(v["reason"]["uz"] for v in council["votes"])
+    eng = app.state.engine
+    eng.analysis["EURUSD"] = a.json()  # the robot's last analysis feeds the scanner
+    scan = (await client.get("/api/v1/analysis/scan", headers=auth(tok))).json()
+    row = next(r for r in scan if r["symbol"] == "EURUSD")
+    assert row["council"]["stance"] == council["stance"] and "votes" not in row["council"]
     mid = float(app.state.engine.broker.sim.tick("EURUSD").mid)
     r = await client.post(
         "/api/v1/forecasts",
