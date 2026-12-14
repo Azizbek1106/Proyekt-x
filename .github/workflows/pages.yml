@@ -1,0 +1,65 @@
+name: Web app (GitHub Pages)
+
+# Builds the web app for free static hosting on GitHub Pages: https://<owner>.github.io/<repo>/
+# The page has no server behind it — "run here" starts the AI inside the browser (DEMO only, see
+# docs/architecture.md, on-device mode). Published to the gh-pages branch; enable it once in the
+# repository: Settings → Pages → Deploy from a branch → gh-pages / (root).
+on:
+  push:
+    paths:
+      - "apps/frontend/**"
+      - "apps/backend/app/**" # bundled into the page for the in-browser AI
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the gh-pages branch
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+
+      # Python runtime (Pyodide) for the AI that runs in the browser — pinned and sha256-checked
+      - uses: actions/cache@v4
+        with:
+          path: apps/frontend/.cache/device
+          key: device-${{ hashFiles('apps/frontend/scripts/device-assets.mjs') }}
+
+      - name: Build the static web app
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_STATIC: "1"
+        run: |
+          npm ci
+          npm run device-assets
+          npm run build
+          cp dist/index.html dist/404.html   # deep links (e.g. /ai) open the app
+          touch dist/.nojekyll
+
+      - name: Publish to the gh-pages branch
+        working-directory: apps/frontend/dist
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "web app ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "Published: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
