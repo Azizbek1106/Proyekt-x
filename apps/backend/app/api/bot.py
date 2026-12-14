@@ -63,6 +63,7 @@ class ConfigIn(BaseModel):
     trailing: bool | None = None
     max_hold_bars: int | None = Field(None, ge=4, le=1000)
     exit_on_opposite_signal: bool | None = None
+    use_council: bool | None = None
 
 
 @router.put("/config")

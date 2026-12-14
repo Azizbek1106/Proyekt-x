@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from app.analysis import indicators as ind
+from app.analysis.agents import convene
 from app.analysis.analyzer import generate_signals
 from app.analysis.context import build_context
 from app.analysis.strategies import REGISTRY
@@ -54,6 +55,7 @@ class BacktestConfig:
     manage: ManageConfig = field(default_factory=ManageConfig)
     max_daily_loss_pct: Decimal = Decimal(5)
     max_weekly_loss_pct: Decimal = Decimal(10)
+    use_council: bool = True  # same gate as the live robot: the agent council must agree
 
 
 @dataclass(slots=True)
@@ -245,6 +247,9 @@ def run_backtest(
             )
             if ctx is not None:
                 sigs = [s for s in generate_signals(ctx, strategies) if s.confidence >= cfg.min_confidence]
+                if sigs and cfg.use_council:
+                    council = convene(ctx)
+                    sigs = [s for s in sigs if council.agrees(s.side.value)]
                 if sigs:
                     sig = sigs[0]
                     assert sig.candle_time <= t, "lookahead detected"
@@ -296,6 +301,7 @@ def run_backtest(
             "start_equity": str(cfg.start_equity),
             "risk_pct": str(cfg.risk_pct),
             "min_confidence": cfg.min_confidence,
+            "use_council": cfg.use_council,
             "bars": n - start,
             "from": int(times[start].timestamp()) if n > start else None,
             "to": int(times[-1].timestamp()),

@@ -9,6 +9,7 @@ from typing import Any
 import pandas as pd
 
 from app.analysis import levels as lv
+from app.analysis.agents import CouncilDecision, convene
 from app.analysis.confluence import rsi_divergence, score
 from app.analysis.context import MarketContext
 from app.analysis.explain import render_all, term
@@ -24,6 +25,7 @@ class AnalysisResult:
     time: int
     signals: list[Signal] = field(default_factory=list)
     payload: dict[str, Any] = field(default_factory=dict)
+    council: CouncilDecision | None = None
 
     @property
     def best(self) -> Signal | None:
@@ -54,6 +56,7 @@ def _f(x: Any) -> float | None:
 
 def analyze(ctx: MarketContext, strategies: list[Strategy] | None = None) -> AnalysisResult:
     signals = generate_signals(ctx, strategies)
+    council = convene(ctx)
     df = ctx.df
     idx = pd.DatetimeIndex(df.index)
     r = ctx.last
@@ -114,6 +117,14 @@ def analyze(ctx: MarketContext, strategies: list[Strategy] | None = None) -> Ana
         "premium_discount": pd_zone,
         "volume_profile": lv.volume_profile(df.iloc[-200:]),
         "summary": render_all(summary_reasons),
-        "signals": [{**s.to_dict(), "explanation": render_all(s.reasons)} for s in signals],
+        "signals": [
+            {
+                **s.to_dict(),
+                "explanation": render_all(s.reasons),
+                "council_agrees": council.agrees(s.side.value),
+            }
+            for s in signals
+        ],
+        "council": council.to_dict(),
     }
-    return AnalysisResult(ctx.symbol, ctx.timeframe, payload["time"], signals, payload)
+    return AnalysisResult(ctx.symbol, ctx.timeframe, payload["time"], signals, payload, council)

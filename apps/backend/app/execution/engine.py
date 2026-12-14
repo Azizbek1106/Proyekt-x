@@ -73,6 +73,7 @@ class BotConfig:
     trailing: bool = True
     max_hold_bars: int = 96
     exit_on_opposite_signal: bool = True
+    use_council: bool = True  # trade only when the AI agent council agrees with the strategy's direction
 
     @classmethod
     def default(cls, s: Settings) -> BotConfig:
@@ -407,12 +408,20 @@ class TradingEngine:
                     "time": payload["time"],
                 },
             )
-            strong = [s for s in res.signals if s.confidence >= self.cfg.min_confidence]
+            strong = [
+                s
+                for s in res.signals
+                if s.confidence >= self.cfg.min_confidence
+                and (not self.cfg.use_council or res.council is None or res.council.agrees(s.side.value))
+            ]
             if self.cfg.mode == "off":  # "off" means the robot stays silent: analysis only, no alerts/actions
                 continue
             for sig in strong[:1]:
+                council = res.council.to_dict() if res.council else None
                 await self.journal.log(
-                    "signal", {**sig.to_dict(), "explanation": render_all(sig.reasons)}, sym
+                    "signal",
+                    {**sig.to_dict(), "explanation": render_all(sig.reasons), "council": council},
+                    sym,
                 )
                 await self.notify(
                     "signal",

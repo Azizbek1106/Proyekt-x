@@ -114,6 +114,186 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "ru": "Стоп-лосс {sl}, тейк-профит {tp}, риск/прибыль 1:{rr}.",
         "en": "Stop-loss {sl}, take-profit {tp}, risk/reward 1:{rr}.",
     },
+    "agent_trend_up": {
+        "uz": "Narx EMA21 va EMA50 ustida — trend yuqoriga (ADX {adx}).",
+        "ru": "Цена выше EMA21 и EMA50 — тренд вверх (ADX {adx}).",
+        "en": "Price is above EMA21 and EMA50 — uptrend (ADX {adx}).",
+    },
+    "agent_trend_down": {
+        "uz": "Narx EMA21 va EMA50 ostida — trend pastga (ADX {adx}).",
+        "ru": "Цена ниже EMA21 и EMA50 — тренд вниз (ADX {adx}).",
+        "en": "Price is below EMA21 and EMA50 — downtrend (ADX {adx}).",
+    },
+    "agent_trend_mixed": {
+        "uz": "O'rtacha chiziqlar aralash — aniq trend yo'q (ADX {adx}).",
+        "ru": "Скользящие средние смешаны — явного тренда нет (ADX {adx}).",
+        "en": "Moving averages are mixed — no clear trend (ADX {adx}).",
+    },
+    "agent_htf": {
+        "uz": "Katta taymfreym: {bias}.",
+        "ru": "Старший таймфрейм: {bias}.",
+        "en": "Higher timeframe: {bias}.",
+    },
+    "agent_choch": {
+        "uz": "Bozor xarakteri o'zgardi (CHoCH): {direction}.",
+        "ru": "Смена характера рынка (CHoCH): {direction}.",
+        "en": "Change of character (CHoCH): {direction}.",
+    },
+    "agent_structure_bos": {
+        "uz": "Struktura {direction}, oxirgi BOS buni tasdiqladi.",
+        "ru": "Структура {direction}, последний BOS это подтвердил.",
+        "en": "Structure is {direction}, confirmed by the last BOS.",
+    },
+    "agent_structure": {
+        "uz": "Struktura: {direction} (cho'qqi va chuqurlar).",
+        "ru": "Структура: {direction} (максимумы и минимумы).",
+        "en": "Structure: {direction} (highs and lows).",
+    },
+    "agent_structure_range": {
+        "uz": "Struktura diapazonda — yo'nalish yo'q.",
+        "ru": "Структура в диапазоне — направления нет.",
+        "en": "Structure is ranging — no direction.",
+    },
+    "agent_no_data": {
+        "uz": "Ma'lumot yetarli emas.",
+        "ru": "Недостаточно данных.",
+        "en": "Not enough data.",
+    },
+    "agent_rsi_stretched": {
+        "uz": "RSI {value} — haddan tashqari cho'zilgan, hozir kirish xavfli.",
+        "ru": "RSI {value} — рынок перерастянут, входить сейчас рискованно.",
+        "en": "RSI {value} — stretched, entering now is risky.",
+    },
+    "agent_rsi_bull": {
+        "uz": "RSI {value} — xaridorlar kuchli.",
+        "ru": "RSI {value} — покупатели сильнее.",
+        "en": "RSI {value} — buyers are stronger.",
+    },
+    "agent_rsi_bear": {
+        "uz": "RSI {value} — sotuvchilar kuchli.",
+        "ru": "RSI {value} — продавцы сильнее.",
+        "en": "RSI {value} — sellers are stronger.",
+    },
+    "agent_rsi_neutral": {
+        "uz": "RSI {value} — neytral.",
+        "ru": "RSI {value} — нейтрально.",
+        "en": "RSI {value} — neutral.",
+    },
+    "agent_macd": {
+        "uz": "MACD gistogrammasi: {direction}.",
+        "ru": "Гистограмма MACD: {direction}.",
+        "en": "MACD histogram: {direction}.",
+    },
+    "agent_stoch_up": {
+        "uz": "Stochastic yuqoriga kesib o'tdi ({k}).",
+        "ru": "Стохастик пересёк вверх ({k}).",
+        "en": "Stochastic crossed up ({k}).",
+    },
+    "agent_stoch_down": {
+        "uz": "Stochastic pastga kesib o'tdi ({k}).",
+        "ru": "Стохастик пересёк вниз ({k}).",
+        "en": "Stochastic crossed down ({k}).",
+    },
+    "agent_stoch_flat": {
+        "uz": "Stochastic aniq signal bermayapti ({k}).",
+        "ru": "Стохастик не даёт сигнала ({k}).",
+        "en": "Stochastic gives no signal ({k}).",
+    },
+    "agent_no_divergence": {
+        "uz": "RSI divergensiyasi yo'q.",
+        "ru": "Дивергенции RSI нет.",
+        "en": "No RSI divergence.",
+    },
+    "agent_reversion_off": {
+        "uz": "Bozor holati: {regime} — diapazondan qaytish usuli bu yerda ishlamaydi.",
+        "ru": "Режим: {regime} — возврат в диапазон здесь не работает.",
+        "en": "Regime: {regime} — range reversion does not apply.",
+    },
+    "agent_reversion_mid": {
+        "uz": "Narx diapazon o'rtasida — chegaradan qaytish yo'q.",
+        "ru": "Цена в середине диапазона — отбоя от границы нет.",
+        "en": "Price is mid-range — no bounce from a band.",
+    },
+    "agent_breakout_up": {
+        "uz": "{level} darajasi yuqoriga yorildi, hajm {ratio}×.",
+        "ru": "Уровень {level} пробит вверх, объём {ratio}×.",
+        "en": "Level {level} broken upwards, volume {ratio}×.",
+    },
+    "agent_breakout_down": {
+        "uz": "{level} darajasi pastga yorildi, hajm {ratio}×.",
+        "ru": "Уровень {level} пробит вниз, объём {ratio}×.",
+        "en": "Level {level} broken downwards, volume {ratio}×.",
+    },
+    "agent_inside_range": {
+        "uz": "Narx so'nggi 20 sham diapazoni ichida.",
+        "ru": "Цена внутри диапазона последних 20 свечей.",
+        "en": "Price is inside the last 20-candle range.",
+    },
+    "agent_at_support": {
+        "uz": "Narx {price} qo'llab-quvvatlash darajasi yonida ({touches} marta tegilgan).",
+        "ru": "Цена у поддержки {price} ({touches} касаний).",
+        "en": "Price is at support {price} ({touches} touches).",
+    },
+    "agent_at_resistance": {
+        "uz": "Narx {price} qarshilik darajasi yonida ({touches} marta tegilgan).",
+        "ru": "Цена у сопротивления {price} ({touches} касаний).",
+        "en": "Price is at resistance {price} ({touches} touches).",
+    },
+    "agent_between_levels": {
+        "uz": "Narx kuchli darajalardan uzoqda.",
+        "ru": "Цена далеко от сильных уровней.",
+        "en": "Price is away from strong levels.",
+    },
+    "agent_in_zone": {
+        "uz": "Narx {direction} {zone} zonasi ichida.",
+        "ru": "Цена внутри зоны {zone} ({direction}).",
+        "en": "Price is inside a {direction} {zone}.",
+    },
+    "agent_no_zone": {
+        "uz": "Faol SMC zonasi yo'q.",
+        "ru": "Активных зон SMC нет.",
+        "en": "No active SMC zone.",
+    },
+    "agent_chart_pattern": {
+        "uz": "Grafik shakli tasdiqlandi: {name}.",
+        "ru": "Фигура подтверждена: {name}.",
+        "en": "Chart pattern confirmed: {name}.",
+    },
+    "agent_no_pattern": {
+        "uz": "Tasdiqlovchi shakl yo'q.",
+        "ru": "Подтверждающей фигуры нет.",
+        "en": "No confirming pattern.",
+    },
+    "agent_obv": {
+        "uz": "Hajm oqimi (OBV): {direction}, joriy hajm {ratio}×.",
+        "ru": "Поток объёма (OBV): {direction}, текущий объём {ratio}×.",
+        "en": "Volume flow (OBV): {direction}, current volume {ratio}×.",
+    },
+    "agent_above_vwap": {
+        "uz": "Narx VWAP ({vwap}) ustida.",
+        "ru": "Цена выше VWAP ({vwap}).",
+        "en": "Price is above VWAP ({vwap}).",
+    },
+    "agent_below_vwap": {
+        "uz": "Narx VWAP ({vwap}) ostida.",
+        "ru": "Цена ниже VWAP ({vwap}).",
+        "en": "Price is below VWAP ({vwap}).",
+    },
+    "agent_at_vwap": {
+        "uz": "Narx VWAP ({vwap}) da.",
+        "ru": "Цена на VWAP ({vwap}).",
+        "en": "Price is at VWAP ({vwap}).",
+    },
+    "agent_vol_extreme": {
+        "uz": "Volatillik juda yuqori (ATR {rank}-persentil) — yangi savdo ochilmaydi.",
+        "ru": "Волатильность экстремальная (ATR {rank}-й перцентиль) — новые сделки не открываются.",
+        "en": "Volatility is extreme (ATR {rank}th percentile) — no new trades.",
+    },
+    "agent_vol_ok": {
+        "uz": "Volatillik me'yorida (ATR {rank}-persentil).",
+        "ru": "Волатильность в норме (ATR {rank}-й перцентиль).",
+        "en": "Volatility is normal (ATR {rank}th percentile).",
+    },
     "premium_discount": {
         "uz": "Narx {zone} hududida.",
         "ru": "Цена в зоне {zone}.",
@@ -146,6 +326,17 @@ TERMS: dict[str, dict[str, str]] = {
     "bearish_engulfing": {"uz": "Pasayuvchi yutish", "ru": "Медвежье поглощение", "en": "Bearish engulfing"},
     "pin_bar": {"uz": "Pin bar", "ru": "Пин-бар", "en": "Pin bar"},
     "inside_bar": {"uz": "Ichki bar", "ru": "Внутренний бар", "en": "Inside bar"},
+    "double_top": {"uz": "Ikki cho'qqi", "ru": "Двойная вершина", "en": "Double top"},
+    "double_bottom": {"uz": "Ikki tub", "ru": "Двойное дно", "en": "Double bottom"},
+    "head_shoulders": {"uz": "Bosh va yelkalar", "ru": "Голова и плечи", "en": "Head and shoulders"},
+    "inv_head_shoulders": {
+        "uz": "Teskari bosh va yelkalar",
+        "ru": "Перевёрнутая голова и плечи",
+        "en": "Inverse head and shoulders",
+    },
+    "triangle": {"uz": "Uchburchak", "ru": "Треугольник", "en": "Triangle"},
+    "bull_flag": {"uz": "O'suvchi bayroq", "ru": "Бычий флаг", "en": "Bull flag"},
+    "bear_flag": {"uz": "Pasayuvchi bayroq", "ru": "Медвежий флаг", "en": "Bear flag"},
 }
 
 
