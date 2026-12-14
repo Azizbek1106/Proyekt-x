@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Super Trading Robot — one-command setup for a fresh Ubuntu 22.04/24.04 cloud server.
+# CIBER TRADE — one-command setup for a fresh Ubuntu 22.04/24.04 cloud server.
 #
 #   git clone https://github.com/<you>/super-trading-robot.git
 #   cd super-trading-robot && sudo bash infra/install.sh

@@ -383,7 +383,7 @@ export default function SettingsPage() {
         )}
 
         <Card className="lg:col-span-2">
-          <CardHeader icon={<Shield className="size-4" />} title={t('settings.about')} subtitle="Super Trading Robot v0.1.0" />
+          <CardHeader icon={<Shield className="size-4" />} title={t('settings.about')} subtitle="CIBER TRADE v0.1.0" />
           <ul className="grid gap-2 text-sm sm:grid-cols-2">
             {rules.map((r, i) => (
               <li key={i} className="flex gap-2 rounded-2xl bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] p-3">

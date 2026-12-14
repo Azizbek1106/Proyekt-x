@@ -81,7 +81,7 @@ def new_totp_secret() -> str:
 
 
 def totp_uri(secret: str, email: str) -> str:
-    return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name="Super Trading Robot")
+    return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name="CIBER TRADE")
 
 
 def verify_totp(secret: str, code: str) -> bool:

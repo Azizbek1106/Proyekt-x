@@ -1,4 +1,6 @@
-# Super Trading Robot
+# CIBER TRADE
+
+_(formerly Super Trading Robot)_
 
 Self-hosted, **demo-first, risk-first** algorithmic trading platform: a FastAPI trading engine with a
 risk officer that can veto any order, and a dark glass trading-terminal web app (React + TradingView
@@ -94,12 +96,14 @@ cd apps/frontend && npm run typecheck && npm test && npm run build
 - [Deployment](docs/deployment.md) — Docker, TLS, backups, operations
 - [i18n](docs/i18n.md) — adding/translating languages
 - [Android app](docs/android.md) — phone-only setup: cloud server + APK
+- [CIBER TRADE roadmap](docs/ciber-trade/ROADMAP.md) — 500 tasks with honest status (Uzbek)
+- [CIBER TRADE decisions](docs/ciber-trade/DECISIONS.md) — architecture decisions (Uzbek)
 
 ---
 
 ## O'zbekcha
 
-**Super Trading Robot** — o'z serveringizda ishlaydigan, **avval demo, avval risk** tamoyilidagi
+**CIBER TRADE** (oldingi nomi Super Trading Robot) — o'z serveringizda ishlaydigan, **avval demo, avval risk** tamoyilidagi
 avtomatik savdo platformasi. Backend (FastAPI) bozorni tahlil qiladi, har bir buyruqni **Risk
 Officer** tekshiradi, frontend esa qorong'i "shisha" savdo terminali ko'rinishida
 (3D shamlar, kuzatuv ro'yxati, buyurtmalar kitobi; qorong'i/yorug' mavzu) grafiklar, signallar va

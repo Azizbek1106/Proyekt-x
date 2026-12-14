@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Super Trading Robot",
+    "name": "CIBER TRADE",
     "tagline": "Intizomli, tushunarli, avval demo — keyin real.",
     "disclaimer": "Savdo katta yo'qotish xavfi bilan bog'liq. Bu yerdagi hech narsa moliyaviy maslahat emas va hech qanday natija kafolatlanmaydi. O'tgan natijalar kelajakdagi foydani kafolatlamaydi.",
     "demo": "DEMO",
@@ -483,7 +483,7 @@
     "insecure": "Diqqat: http:// shifrlanmagan — parol va tokenlar ochiq holda yuboriladi. Faqat qisqa sinov uchun ishlating; doimiy foydalanishda https:// kerak.",
     "invalid": "Bu server manziliga o'xshamaydi",
     "unreachable": "Serverga ulanib bo'lmadi. Manzilni, internetni va server ishlayotganini tekshiring.",
-    "notRobot": "Bu manzilda Super Trading Robot topilmadi.",
+    "notRobot": "Bu manzilda CIBER TRADE serveri topilmadi.",
     "noServer": "Serveringiz hali yo'qmi?",
     "noServerHint": "Savdo robotiga hech qachon o'chmaydigan kompyuter kerak. Kichik bulutli serverni ijaraga olib, uni butunlay telefondan sozlash mumkin — loyihadagi docs/android.md qo'llanmasiga qarang.",
     "server": "Server",

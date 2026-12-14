@@ -1,4 +1,4 @@
-# Super Trading Robot — self-hosted stack.
+# CIBER TRADE — self-hosted stack.
 #
 #   cp .env.example .env        # then edit .env YOURSELF (secrets never go to anyone else)
 #   docker compose -f infra/docker-compose.yml --env-file .env up -d --build

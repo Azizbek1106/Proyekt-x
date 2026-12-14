@@ -56,7 +56,7 @@ export function DeviceGate({ children }: { children: ReactNode }) {
       <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-4 py-10">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="mb-7 flex flex-col items-center text-center">
           <img src="/favicon.svg" alt="" className="mb-4 size-12 rounded-xl" />
-          <h1 className="text-2xl font-semibold tracking-tight">Super Trading Robot</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">CIBER TRADE</h1>
         </motion.div>
 
         <Card className="w-full max-w-md">

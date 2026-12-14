@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None, start_engine: bool = True) -> F
             await db.dispose()
 
     app = FastAPI(
-        title="Super Trading Robot",
+        title="CIBER TRADE",
         version="0.1.0",
         description="Demo-first, risk-first algorithmic trading platform. "
         "Trading involves risk of loss; nothing here guarantees profit.",

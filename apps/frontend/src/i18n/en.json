@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Super Trading Robot",
+    "name": "CIBER TRADE",
     "tagline": "Disciplined, explainable, demo-first trading.",
     "disclaimer": "Trading involves substantial risk of loss. Nothing here is financial advice and no result is guaranteed. Past performance does not guarantee future results.",
     "demo": "DEMO",
@@ -483,7 +483,7 @@
     "insecure": "Warning: http:// is not encrypted — your password and tokens travel in plain text. Use it only for a quick test; use https:// for everyday use.",
     "invalid": "This does not look like a server address",
     "unreachable": "Could not reach the server. Check the address, your internet and that the server is running.",
-    "notRobot": "No Super Trading Robot found at this address.",
+    "notRobot": "No CIBER TRADE server found at this address.",
     "noServer": "Don't have a server yet?",
     "noServerHint": "A trading robot needs a computer that never sleeps. You can rent a small cloud server and set it up entirely from your phone — see the guide docs/android.md in the project.",
     "server": "Server",
