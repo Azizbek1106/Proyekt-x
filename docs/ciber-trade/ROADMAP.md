@@ -14,12 +14,12 @@ Bu ro'yxatda ✅ belgisi faqat haqiqatan ishlaydigan va tekshirilgan narsaga qo'
 emas**: eng katta bo'shliqlar pastda yozilgan.
 
 <!-- SUMMARY:START -->
-**Holat:** 258 / 500 bajarildi, 95 qisman, 125 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
+**Holat:** 259 / 500 bajarildi, 94 qisman, 125 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
 
 | # | Modul | ✅ | 🟡 | ⬜ | 🔒 | ⏸ |
 |---|---|---|---|---|---|---|
 | 1 | Arxitektura va talablar | 15 | 3 | 7 | 0 | 0 |
-| 2 | Android asosi (Capacitor; ADR-001) | 10 | 7 | 6 | 1 | 1 |
+| 2 | Android asosi (Capacitor; ADR-001) | 11 | 6 | 6 | 1 | 1 |
 | 3 | Premium UI/UX | 7 | 6 | 12 | 0 | 0 |
 | 4 | Autentifikatsiya va hisoblar | 17 | 2 | 6 | 0 | 0 |
 | 5 | Ma'lumotlar bazasi | 14 | 3 | 8 | 0 | 0 |
@@ -38,7 +38,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 | 18 | Bildirishnomalar va tillar | 10 | 5 | 6 | 3 | 1 |
 | 19 | Xavfsizlik va testlar | 15 | 1 | 7 | 2 | 0 |
 | 20 | Deploy va production | 12 | 5 | 7 | 1 | 0 |
-| | **Jami** | **258** | **95** | **125** | **17** | **5** |
+| | **Jami** | **259** | **94** | **125** | **17** | **5** |
 <!-- SUMMARY:END -->
 
 ## Eng katta bo'shliqlar (halol)
@@ -121,7 +121,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 - 🟡 **2.10** Aloqa yo'q holati — banner bor, to'liq sinov yo'q
 - ⬜ **2.11** Minimal Android/WebView versiyasi va moslik ro'yxati
 - 🟡 **2.12** Release build — versionCode bor; release imzo yo'q (debug imzo)
-- 🟡 **2.13** APK hajmi ≤ 200 MB (ADR-010; hozir 27 MB) — CI tekshiruvi qo'shildi, birinchi buildi kutilmoqda
+- ✅ **2.13** APK hajmi ≤ 200 MB (ADR-010; hozir 27 MB) — CI tekshiruvi, build 5'da o'tdi
 - ⬜ **2.14** Telefonda birinchi ishga tushishni tezlashtirish (brauzerda ~12 s)
 - 🟡 **2.15** Ilova yopilganda robot to'xtashini foydalanuvchiga ko'rsatish — hujjatda bor, ilovada qisman
 - ⬜ **2.16** Bildirishnomadan kerakli sahifani ochish (deep link)
@@ -650,5 +650,5 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 | 2026-12-14 | 1.01–1.09, 1.15, 1.19, 1.21–1.23 | `docs/ciber-trade/ROADMAP.md`, `DECISIONS.md`, `roadmap.py` (20×25 tekshiruvi, `make check`'da) | `roadmap.py --check` ✓; statuslar kodga qarab tekshirildi |
 | 2026-12-14 | 1.03 nom CIBER TRADE | `index.html`, `capacitor.config.json`, `manifest.webmanifest`, Android `strings.xml`, i18n uz/ru/en, Login/Connect/DeviceGate/Settings sahifalari, backend `main.py` (API sarlavhasi), `security.py` (2FA issuer), infra izohlari, README | `make check`: ruff ✓, mypy ✓, pytest 103/103 (ikki DB rejimida), tsc ✓, vitest 37/37, build ✓ |
 | 2026-12-14 | 11.03 kichik hisob riski 0.1% | `core/config.py`, `.env.example`, `tests/risk/test_officer.py`, `docs/risk-policy.md`, ADR-007 | ruff ✓, mypy ✓, risk testlari 33/33; $10/$100/$1000 hisoblar `RiskOfficer` bilan sinaldi |
-| 2026-12-14 | ADR-010 oddiy ilova, aqlli backend; 2.13 APK ≤ 200 MB | `DECISIONS.md`, `.github/workflows/android.yml`, CLAUDE.md | CI build kutilmoqda |
+| 2026-12-14 | ADR-010 oddiy ilova, aqlli backend; 2.13 APK ≤ 200 MB | `DECISIONS.md`, `.github/workflows/android.yml`, CLAUDE.md | Android build 5: "APK size budget" qadami ✓ (27 MB) |
 | 2026-12-14 | 1.10 bepul market data manbalari | `docs/ciber-trade/market-data-sources.md` | Rasmiy hujjatlar va sahifalar bilan solishtirildi (havolalar faylda) |
