@@ -212,3 +212,20 @@ async def test_android_app_origin_is_allowed(app_client) -> None:  # type: ignor
     assert r.headers.get("access-control-allow-origin") == "https://localhost"
     r = await client.options("/api/v1/auth/login", headers={**pre, "Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in r.headers
+
+
+async def test_account_setup_reports_demo_and_missing_real_steps(app_client) -> None:  # type: ignore[no-untyped-def]
+    limiter.hits.clear()
+    _, client = app_client
+    tok = (await register(client, "acct@example.com"))["access_token"]
+    r = await client.get("/api/v1/bot/account-setup", headers=auth(tok))
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["demo_mode"] is True and d["broker"] == "paper" and d["broker_demo"] is True
+    assert d["real_ready"] is False
+    steps = {s["id"]: s["done"] for s in d["steps"]}
+    assert list(steps) == ["server", "broker", "keys", "connected", "twofa", "real"]
+    assert steps["broker"] is False and steps["keys"] is False and steps["real"] is False
+    # never leaks any key material
+    assert "KEY" not in r.text and "SECRET" not in r.text and "PASSWORD" not in r.text
+    assert (await client.get("/api/v1/bot/account-setup")).status_code == 401

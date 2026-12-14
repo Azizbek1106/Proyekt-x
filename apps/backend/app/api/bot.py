@@ -212,3 +212,47 @@ async def risk(engine: EngineDep, p: PrincipalDep) -> dict[str, Any]:
             "reliable": k.reliable,
         },
     }
+
+
+def _keys_configured(s: Any) -> bool:
+    """Only whether keys are present — never their values (safety rule 7)."""
+    if s.BROKER == "binance":
+        return bool(s.BINANCE_API_KEY and s.BINANCE_API_SECRET)
+    if s.BROKER == "bybit":
+        return bool(s.BYBIT_API_KEY and s.BYBIT_API_SECRET)
+    if s.BROKER == "mt5":
+        return bool(s.MT5_LOGIN and s.MT5_PASSWORD and s.MT5_SERVER)
+    return False
+
+
+@router.get("/account-setup")
+async def account_setup(engine: EngineDep, settings: SettingsDep, p: PrincipalDep) -> dict[str, Any]:
+    """What the demo account is, and which steps are still missing before real trading.
+
+    Real trading can't be switched on from the app: the owner sets `DEMO_MODE=false` in `.env` by hand
+    (safety rule 2). This endpoint only reports the checklist; it changes nothing.
+    """
+    import sys
+
+    on_device = sys.platform == "emscripten"
+    broker = settings.BROKER
+    testnet = {"binance": settings.BINANCE_TESTNET, "bybit": settings.BYBIT_TESTNET}.get(broker)
+    steps = [
+        {"id": "server", "done": not on_device},
+        {"id": "broker", "done": broker != "paper"},
+        {"id": "keys", "done": _keys_configured(settings)},
+        {"id": "connected", "done": broker != "paper" and engine.connected},
+        {"id": "twofa", "done": bool(p.user.totp_enabled)},
+        {"id": "real", "done": not settings.DEMO_MODE},
+    ]
+    return {
+        "demo_mode": settings.DEMO_MODE,
+        "on_device": on_device,
+        "broker": broker,
+        "broker_demo": engine.broker.is_demo,
+        "connected": engine.connected,
+        "testnet": testnet,
+        "paper_start_balance": str(settings.PAPER_START_BALANCE),
+        "steps": steps,
+        "real_ready": all(x["done"] for x in steps),
+    }
