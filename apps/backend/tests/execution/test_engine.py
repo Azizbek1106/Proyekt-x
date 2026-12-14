@@ -149,3 +149,35 @@ async def test_restart_marks_vanished_positions_orphaned(engine: TradingEngine, 
     assert n["level"] == "critical" and n["params"] == {"count": 1, "symbols": "EURUSD"}
     await fresh._reconcile()  # idempotent: nothing new to report
     assert sum(n["code"] == "orphaned_positions" for n in fresh.notifications) == 1
+
+
+async def test_paper_account_survives_engine_restart(settings) -> None:  # type: ignore[no-untyped-def]
+    """Phone app closed and reopened: same balance, the open trade continues (not orphaned)."""
+    db = Database(settings.database_url)
+    await db.create_all()
+
+    def new_engine() -> TradingEngine:
+        sim = MarketSimulator(["EURUSD", "GBPUSD", "BTCUSDT"], seed=5, history_minutes=2 * 24 * 60)
+        return TradingEngine(settings, PaperBroker(sim, D(1000), 100, max_slippage_ticks=0), EventBus(), db)
+
+    first = new_engine()
+    await first.start()
+    _, pos = await first.manual_order(manual(first), 1)
+    assert pos is not None
+    first.broker.sim.states["EURUSD"].price = float(pos.entry_price) + 0.0004  # type: ignore[attr-defined]
+    balance = first.broker.balance  # type: ignore[attr-defined]
+    await first.stop()
+
+    second = new_engine()
+    await second.start()
+    try:
+        assert second.broker.balance == balance  # type: ignore[attr-defined]
+        assert [p.id for p in second.positions] == [pos.id]
+        assert second.broker.sim.states["EURUSD"].price == float(pos.entry_price) + 0.0004  # type: ignore[attr-defined]
+        async with db.sessionmaker() as s:
+            t = (await s.execute(select(Trade))).scalars().one()
+        assert t.status == "open"
+        assert not [n for n in second.notifications if n["code"] == "orphaned_positions"]
+    finally:
+        await second.stop()
+        await db.dispose()

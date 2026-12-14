@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import random
 import uuid
+from dataclasses import fields
 from datetime import datetime
 from decimal import Decimal
+from enum import Enum
+from typing import Any, TypeVar, get_args, get_type_hints
 
 from app.brokers.base import BrokerAdapter
 from app.domain.types import (
@@ -30,6 +33,42 @@ from app.market.specs import DEFAULT_SPECS
 from app.risk.sizing import margin_required, quote_to_account_rate
 
 ZERO = Decimal(0)
+SNAPSHOT_VERSION = 1
+HISTORY_KEEP = 500  # closed deals kept in a snapshot (the trade journal in the DB keeps everything)
+T = TypeVar("T")
+
+
+def _dump(obj: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for f in fields(obj):
+        v = getattr(obj, f.name)
+        if isinstance(v, datetime):
+            v = v.isoformat()
+        elif isinstance(v, Enum):
+            v = v.value
+        elif isinstance(v, Decimal):
+            v = str(v)
+        out[f.name] = v
+    return out
+
+
+def _load(cls: type[T], data: dict[str, Any]) -> T:
+    hints = get_type_hints(cls)
+    kw: dict[str, Any] = {}
+    for f in fields(cls):  # type: ignore[arg-type]
+        if f.name not in data:
+            continue
+        v = data[f.name]
+        if v is not None:
+            t = next(a for a in get_args(hints[f.name]) or (hints[f.name],) if a is not type(None))
+            if t is Decimal:
+                v = Decimal(v)
+            elif t is datetime:
+                v = datetime.fromisoformat(v)
+            elif isinstance(t, type) and issubclass(t, Enum):
+                v = t(v)
+        kw[f.name] = v
+    return cls(**kw)
 
 
 class PaperBroker(BrokerAdapter):
@@ -286,3 +325,31 @@ class PaperBroker(BrokerAdapter):
 
     def deposit(self, amount: Decimal) -> None:
         self.balance += amount
+
+    # ── persistence: the demo account survives restarts (phone app, server updates) ──
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "version": SNAPSHOT_VERSION,
+            "balance": str(self.balance),
+            "positions": [_dump(p) for p in self.positions.values()],
+            "history": [_dump(d) for d in self.history[-HISTORY_KEEP:]],
+            "pending": [_dump(d) for d in self._closed_queue],  # closed but not journaled yet
+            "prices": {sym: st.price for sym, st in self.sim.states.items()},
+        }
+
+    def restore(self, snap: dict[str, Any]) -> None:
+        """Load a snapshot (before the engine reconciles). Positions on symbols no longer traded are left
+        out, so the journal marks them orphaned. The market continues from the saved prices."""
+        if snap.get("version") != SNAPSHOT_VERSION:
+            return
+        positions = [_load(Position, d) for d in snap.get("positions", [])]
+        history = [_load(ClosedDeal, d) for d in snap.get("history", [])]
+        pending = [_load(ClosedDeal, d) for d in snap.get("pending", [])]
+        self.sim.rebase({sym: float(p) for sym, p in snap.get("prices", {}).items()})
+        self.balance = Decimal(snap["balance"])
+        self.positions = {p.id: p for p in positions if p.symbol in self._specs}
+        self.history = history
+        self._closed_queue = pending
+        self._seen_coids = {p.client_order_id for p in positions} | {
+            d.client_order_id for d in history + pending
+        }

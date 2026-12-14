@@ -196,6 +196,24 @@ class MarketSimulator:
                     closed.append(st.symbol)
         return closed
 
+    def rebase(self, prices: dict[str, float]) -> None:
+        """Continue from prices saved before a restart.
+
+        The history is regenerated from the seed on every start, so each symbol's path is scaled to end
+        at its saved price: open positions see no jump (the synthetic past just shifts with it).
+        """
+        for sym, price in prices.items():
+            st = self.states.get(sym)
+            if st is None or not price > 0 or not st.price > 0:
+                continue
+            k = price / st.price
+            for arr in (st.o, st.h, st.l, st.c):
+                arr[:] = [x * k for x in arr]
+            st.anchor *= k
+            st.cur_o, st.cur_h, st.cur_l = st.cur_o * k, st.cur_h * k, st.cur_l * k
+            st.price = price
+        self._agg_cache.clear()
+
     # ── queries ──────────────────────────────────────
     @property
     def now(self) -> datetime:

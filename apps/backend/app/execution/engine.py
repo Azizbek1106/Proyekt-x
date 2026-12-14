@@ -50,6 +50,7 @@ from app.risk.sizing import RateUnavailable, money_at_risk, quote_to_account_rat
 from app.services.kv import kv_get, kv_set
 
 log = get_logger(__name__)
+PAPER_KEY = "paper_account"
 ZERO = Decimal(0)
 MODES = ("off", "signals", "auto")
 
@@ -152,6 +153,13 @@ class TradingEngine:
             await self.broker.disconnect()
             raise RuntimeError("DEMO_MODE=true but the broker account is REAL — refusing to start")
         self.connected = True
+        if isinstance(self.broker, PaperBroker):
+            paper = await kv_get(self.db.sessionmaker, PAPER_KEY)
+            if paper:
+                try:
+                    self.broker.restore(paper)
+                except Exception as e:  # a bad snapshot must not keep the robot from starting
+                    log.warning("paper account not restored", extra={"err": str(e)})
         saved = await kv_get(self.db.sessionmaker, "bot_config")
         if saved:
             known = {k: v for k, v in saved.items() if k in BotConfig.__dataclass_fields__}
@@ -189,10 +197,16 @@ class TradingEngine:
                 await t
         self._tasks.clear()
         with contextlib.suppress(Exception):
-            await kv_set(self.db.sessionmaker, "guardian", self.guardian.snapshot())
+            await self._persist()
         with contextlib.suppress(Exception):
             await self.broker.disconnect()
         self.status = "stopped"
+
+    async def _persist(self) -> None:
+        """State that must survive a restart (the journal itself is written as things happen)."""
+        await kv_set(self.db.sessionmaker, "guardian", self.guardian.snapshot())
+        if isinstance(self.broker, PaperBroker):
+            await kv_set(self.db.sessionmaker, PAPER_KEY, self.broker.snapshot())
 
     def _apply_cfg(self) -> None:
         self.officer.limits = RiskLimits.from_settings(
@@ -329,7 +343,7 @@ class TradingEngine:
         self.last_cycle = time.time()
         if time.monotonic() - self._last_persist > 10:
             self._last_persist = time.monotonic()
-            await kv_set(self.db.sessionmaker, "guardian", self.guardian.snapshot())
+            await self._persist()
         if time.monotonic() - self._last_forecast_check > 15:
             self._last_forecast_check = time.monotonic()
             from app.services.forecasts import resolve_due

@@ -152,3 +152,49 @@ async def test_paper_order_book_is_simulated_and_well_formed(broker: PaperBroker
     # stable within the same second (no flicker between polls)
     again = await broker.get_order_book("EURUSD", depth=10)
     assert again.to_dict() == book.to_dict()
+
+
+async def test_snapshot_survives_restart(broker: PaperBroker) -> None:
+    """The demo account outlives the process (phone app closed, server updated)."""
+    keep = await broker.place_order(req(broker, coid="keep"))
+    gone = await broker.place_order(req(broker, coid="gone"))
+    await broker.close_position(gone.id)
+    broker.sim.states["EURUSD"].price = float(keep.entry_price) + 0.0007
+    snap = broker.snapshot()
+
+    fresh = PaperBroker(MarketSimulator(["EURUSD", "BTCUSDT"], seed=3, history_minutes=900), D(1000), 100)
+    fresh.restore(snap)
+    assert fresh.balance == broker.balance and fresh.balance != D(1000)
+    [pos] = fresh.positions.values()
+    assert (pos.id, pos.entry_price, pos.sl, pos.tp, pos.side, pos.open_time) == (
+        keep.id,
+        keep.entry_price,
+        keep.sl,
+        keep.tp,
+        keep.side,
+        keep.open_time,
+    )
+    assert [d.position_id for d in fresh.history] == [gone.id]
+    # the market continues where it was: no jump for the open position, history ends at that price
+    st = fresh.sim.states["EURUSD"]
+    assert st.price == float(keep.entry_price) + 0.0007
+    assert abs(st.c[-1] - st.price) / st.price < 0.01
+    with pytest.raises(OrderRejected):
+        await fresh.place_order(req(fresh, coid="keep"))  # idempotency survives too
+    fresh.sim.states["EURUSD"].price = float(pos.sl) - 0.0005
+    assert [d.reason for d in fresh.process_protection()] == ["sl"]
+
+
+def test_restore_ignores_unknown_versions_and_symbols(broker: PaperBroker) -> None:
+    broker.restore({"version": 99, "balance": "5"})
+    assert broker.balance == D(1000)
+    snap = broker.snapshot()
+    snap["positions"] = [{**_dump_pos(), "symbol": "DOGEUSD"}]
+    broker.restore(snap)
+    assert not broker.positions
+
+
+def _dump_pos() -> dict[str, object]:
+    from app.brokers.paper import _dump
+
+    return _dump(_pos())
