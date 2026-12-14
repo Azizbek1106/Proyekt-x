@@ -82,6 +82,14 @@ ok "Address: $DOMAIN"
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   ufw allow 80/tcp >/dev/null && ufw allow 443/tcp >/dev/null && ok "Firewall: ports 80 and 443 opened"
 fi
+# Oracle Cloud's Ubuntu images reject everything but SSH with their own iptables rules
+if command -v iptables >/dev/null && iptables -S INPUT 2>/dev/null | grep -q -- "-j REJECT"; then
+  for port in 80 443; do
+    iptables -C INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -p tcp --dport "$port" -j ACCEPT
+  done
+  command -v netfilter-persistent >/dev/null && netfilter-persistent save >/dev/null 2>&1
+  ok "Firewall (iptables): ports 80 and 443 opened"
+fi
 
 # ── 5. Start ────────────────────────────────────────────────
 say "Building and starting (first time takes 5–15 minutes on a small server)…"

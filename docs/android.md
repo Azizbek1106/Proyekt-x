@@ -59,6 +59,11 @@ Ubuntu 22.04 yoki 24.04, kamida **1 GB RAM** (2 GB yaxshiroq), ochiq IP manzil.
 
 Bepul tariflar shartlari o'zgarib turadi — provayder saytida tekshiring.
 
+Oracle'da server yaratishda **"Always Free-eligible"** belgili variantni tanlang: rasm (image) —
+**Canonical Ubuntu 22.04/24.04**, shakl (shape) — **VM.Standard.E2.1.Micro** (1 GB) yoki joy bo'lsa
+**VM.Standard.A1.Flex** (ARM, 1–4 OCPU). Oracle Ubuntu'sidagi ichki firewall'ni `install.sh` o'zi ochadi;
+"Security list"da 80 va 443 portlarini ochish esa sizning qadamingiz.
+
 Serverni yaratishda **80 va 443 (TCP)** portlarini oching. Provayder sahifasida bu bo'lim "Firewall",
 "Security list" yoki "Security group" deb ataladi.
 
