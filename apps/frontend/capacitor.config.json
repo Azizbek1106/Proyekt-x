@@ -2,14 +2,14 @@
   "appId": "com.supertradingrobot.app",
   "appName": "CIBER TRADE",
   "webDir": "dist",
-  "backgroundColor": "#090b10",
+  "backgroundColor": "#000000",
   "server": {
     "androidScheme": "https",
     "cleartext": true
   },
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#090b10",
+    "backgroundColor": "#000000",
     "webContentsDebuggingEnabled": false
   },
   "plugins": {

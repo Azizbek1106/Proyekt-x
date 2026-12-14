@@ -27,7 +27,7 @@ export function Card({ children, className, tone = null, onClick, delay = 0, id 
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, delay, ease: [0.2, 0, 0, 1] }}
       className={cn(
-        'surface relative min-w-0 rounded-2xl p-4 sm:p-5',
+        'surface relative min-w-0 rounded-[22px] p-4 sm:p-5',
         tone && TONE[tone],
         onClick && 'cursor-pointer transition-colors hover:border-[color-mix(in_oklab,var(--fg)_16%,transparent)]',
         className,

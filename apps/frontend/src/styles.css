@@ -19,54 +19,54 @@
   --color-info: var(--info);
 }
 
-/* ——— Dark glass terminal: midnight background, frosted matte panels, teal / emerald / amber ——— */
+/* ——— CIBER TRADE: AMOLED black, blue → violet accent, quiet glass panels ——— */
 :root {
-  --bg: #eef1f5;
-  --surface: rgba(255, 255, 255, 0.72);
-  --surface-2: rgba(255, 255, 255, 0.94);
-  --sunken: rgba(15, 23, 42, 0.045);
-  --fg: #0f141c;
-  --fg-muted: #5b6472;
-  --border: rgba(15, 23, 42, 0.09);
-  --hairline: rgba(15, 23, 42, 0.065);
-  --accent: #0d9488;
-  --accent-solid: #0d9488;
+  --bg: #f4f5fb;
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-2: rgba(255, 255, 255, 0.97);
+  --sunken: rgba(20, 24, 56, 0.045);
+  --fg: #0d1020;
+  --fg-muted: #626a85;
+  --border: rgba(20, 24, 56, 0.09);
+  --hairline: rgba(20, 24, 56, 0.06);
+  --accent: #4f46e5;
+  --accent-solid: #4f46e5;
   --accent-ink: #ffffff;
-  --info: #0369a1;
-  --glow-a: rgba(13, 148, 136, 0.1);
-  --glow-b: rgba(245, 181, 74, 0.1);
-  --grid-line: rgba(15, 23, 42, 0.045);
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 24px -12px rgba(15, 23, 42, 0.18),
-    0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 48px -16px rgba(15, 23, 42, 0.25);
+  --info: #2563eb;
+  --grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  --grad-soft: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1));
+  --glow-a: rgba(37, 99, 235, 0.12);
+  --glow-b: rgba(124, 58, 237, 0.1);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px -16px rgba(30, 34, 80, 0.25),
+    0 1px 3px rgba(30, 34, 80, 0.06);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 28px 56px -20px rgba(30, 34, 80, 0.3);
   --chart-bg: transparent;
-  --chart-grid: rgba(15, 23, 42, 0.05);
-  --chart-text: #5b6472;
+  --chart-grid: rgba(20, 24, 56, 0.05);
+  --chart-text: #626a85;
 }
 
 .dark {
-  --bg: #090b10;
-  --surface: rgba(17, 21, 30, 0.6);
-  --surface-2: rgba(20, 25, 35, 0.9);
-  --sunken: rgba(255, 255, 255, 0.035);
-  --fg: #e6e9ef;
-  --fg-muted: #7d8696;
+  --bg: #000000;
+  --surface: rgba(16, 17, 26, 0.78);
+  --surface-2: rgba(20, 21, 32, 0.97);
+  --sunken: rgba(255, 255, 255, 0.045);
+  --fg: #f3f4f8;
+  --fg-muted: #8b90a7;
   --border: rgba(255, 255, 255, 0.075);
   --hairline: rgba(255, 255, 255, 0.055);
-  --accent: #2dd4bf;
-  --accent-solid: #2dd4bf;
-  --accent-ink: #042f2b;
-  --info: #7dd3fc;
-  --glow-a: rgba(45, 212, 191, 0.09);
-  --glow-b: rgba(245, 181, 74, 0.055);
-  --grid-line: rgba(255, 255, 255, 0.028);
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 32px -14px rgba(0, 0, 0, 0.75),
-    0 2px 6px -2px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 32px 64px -20px rgba(0, 0, 0, 0.85),
-    0 2px 10px rgba(0, 0, 0, 0.45);
+  --accent: #8b93ff;
+  --accent-solid: #6366f1;
+  --accent-ink: #ffffff;
+  --info: #7cb4ff;
+  --grad: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  --grad-soft: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.16));
+  --glow-a: rgba(59, 130, 246, 0.18);
+  --glow-b: rgba(139, 92, 246, 0.16);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 40px -18px rgba(0, 0, 0, 0.9);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 32px 64px -20px rgba(0, 0, 0, 0.95);
   --chart-bg: transparent;
   --chart-grid: rgba(255, 255, 255, 0.035);
-  --chart-text: #7d8696;
+  --chart-text: #8b90a7;
 }
 
 html,
@@ -122,25 +122,83 @@ body {
   text-shadow: 0 0 18px color-mix(in oklab, currentColor 45%, transparent);
 }
 
-/* midnight backdrop: two faint light pools + a fine coordinate grid fading towards the edges */
+/* backdrop: pure black with a soft blue/violet aurora behind the header */
 .app-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(60vmax 45vmax at 12% -10%, var(--glow-a), transparent 60%),
-    radial-gradient(55vmax 40vmax at 100% 105%, var(--glow-b), transparent 60%);
+    radial-gradient(70vmax 38vmax at 18% -12%, var(--glow-a), transparent 62%),
+    radial-gradient(60vmax 34vmax at 92% -8%, var(--glow-b), transparent 60%);
 }
-.app-bg::after {
+
+/* gradient fill / text / hairline border in the brand colours */
+@utility bg-grad {
+  background-image: var(--grad);
+}
+@utility bg-grad-soft {
+  background-image: var(--grad-soft);
+}
+@utility text-grad {
+  background-image: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility border-grad {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--grad);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+/* the AI orb: a slowly turning blue/violet sphere; "live" makes it breathe */
+.ai-orb {
+  position: relative;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55), transparent 32%),
+    conic-gradient(from 0deg, #3b82f6, #8b5cf6, #d946ef, #6366f1, #3b82f6);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 10px 40px -8px rgba(124, 58, 237, 0.55),
+    0 0 60px -10px rgba(59, 130, 246, 0.45);
+  animation: orb-spin 14s linear infinite;
+}
+.ai-orb::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 36px 36px;
-  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, #000 40%, transparent 100%);
-  mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, #000 40%, transparent 100%);
+  inset: 18%;
+  border-radius: inherit;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.35), rgba(10, 10, 30, 0.15) 60%);
+  filter: blur(2px);
+}
+.ai-orb.is-idle {
+  filter: saturate(0.6) brightness(0.85);
+  animation-duration: 40s;
+}
+.ai-orb.is-live {
+  animation: orb-spin 6s linear infinite, orb-breathe 2.4s ease-in-out infinite;
+}
+@keyframes orb-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes orb-breathe {
+  50% {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 14px 60px -6px rgba(124, 58, 237, 0.8),
+      0 0 90px -6px rgba(59, 130, 246, 0.65);
+  }
 }
 
 @utility text-muted {

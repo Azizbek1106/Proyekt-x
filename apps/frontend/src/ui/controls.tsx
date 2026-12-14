@@ -7,7 +7,7 @@ import { cn } from '@/lib/format'
 type Variant = 'primary' | 'ghost' | 'subtle' | 'danger' | 'bull' | 'bear'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'btn-3d bg-accent-solid text-[var(--accent-ink)] [--btn-glow:color-mix(in_oklab,var(--accent)_55%,transparent)] hover:brightness-110',
+  primary: 'btn-3d bg-grad text-white [--btn-glow:rgba(124,58,237,0.55)] hover:brightness-110',
   ghost: 'bg-transparent hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]',
   subtle:
     'bg-sunken border border-[var(--border)] hover:bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]',
@@ -81,7 +81,7 @@ export function Segmented<T extends string>({
       {options.map((o) => {
         const active = o.value === value
         const tone =
-          o.tone === 'bull' ? 'btn-3d bg-bull' : o.tone === 'bear' ? 'btn-3d bg-bear' : o.tone === 'accent' ? 'btn-3d bg-accent-solid' : 'bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[var(--border)]'
+          o.tone === 'bull' ? 'btn-3d bg-bull' : o.tone === 'bear' ? 'btn-3d bg-bear' : o.tone === 'accent' ? 'btn-3d bg-grad' : 'bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-[var(--border)]'
         return (
           <button
             key={o.value}
@@ -91,7 +91,7 @@ export function Segmented<T extends string>({
             className={cn(
               'relative z-10 min-w-0 flex-auto truncate rounded-[7px] font-medium whitespace-nowrap transition-colors duration-200',
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-sm',
-              active ? (o.tone === 'accent' ? 'text-[var(--accent-ink)]' : o.tone ? 'text-white' : 'text-[var(--fg)]') : 'text-muted hover:text-[var(--fg)]',
+              active ? (o.tone === 'accent' ? 'text-white' : o.tone ? 'text-white' : 'text-[var(--fg)]') : 'text-muted hover:text-[var(--fg)]',
             )}
           >
             {active && (
@@ -287,7 +287,7 @@ export function Collapse({ open, children }: { open: boolean; children: ReactNod
 
 export function ProgressBar({ value, tone = 'accent', className }: { value: number; tone?: 'accent' | 'bull' | 'bear' | 'warn'; className?: string }) {
   const pct = Math.max(0, Math.min(100, value))
-  const bg = { accent: 'bg-accent', bull: 'bg-bull', bear: 'bg-bear', warn: 'bg-amber-400' }[tone]
+  const bg = { accent: 'bg-grad', bull: 'bg-bull', bear: 'bg-bear', warn: 'bg-amber-400' }[tone]
   return (
     <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--fg)_10%,transparent)]', className)}>
       <motion.div className={cn('h-full rounded-full', bg)} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }} />
