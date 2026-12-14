@@ -241,8 +241,8 @@ export const usePrefs = create<PrefsState>()(
         ema: true,
         bb: false,
         levels: true,
-        zones: true,
-        structure: true,
+        zones: false,
+        structure: false,
         positions: true,
         signals: true,
         volume: true,
@@ -253,6 +253,12 @@ export const usePrefs = create<PrefsState>()(
     }),
     {
       name: 'str.prefs',
+      // v2 (calmer chart): reset chart layers once so zones/structure start hidden
+      version: 2,
+      migrate: (saved, version) => {
+        const p = (saved ?? {}) as Partial<PrefsState>
+        return (version < 2 ? { ...p, layers: undefined } : p) as PrefsState
+      },
       // new chart layers get their defaults even when older saved prefs lack them
       merge: (saved, current) => {
         const p = (saved ?? {}) as Partial<PrefsState>

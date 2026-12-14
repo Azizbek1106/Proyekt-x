@@ -36,8 +36,8 @@
     "chart": "Grafik",
     "bot": "Robot",
     "history": "Tarix",
-    "lab": "Laboratoriya",
-    "settings": "Sozlamalar"
+    "settings": "Sozlamalar",
+    "ai": "AI"
   },
   "auth": {
     "login": "Kirish",
@@ -214,10 +214,10 @@
     "portfolio_risk": "Korrelyatsiyali portfel riski limitda"
   },
   "bot": {
-    "title": "Robotni boshqarish",
+    "title": "Robot",
     "mode": "Rejim",
     "kill": "Avariya to'xtatgichi",
-    "killHold": "Hammasini to'xtatish uchun bosib turing",
+    "killHold": "Bosib turing — hammasi to'xtaydi",
     "killDesc": "Robotni darhol to'xtatadi{{close}}. Tahlil qotib qolsa ham ishlaydi.",
     "killCloses": " va uning pozitsiyalarini yopadi",
     "killEngaged": "Avariya to'xtatgichi YOQILGAN",
@@ -251,7 +251,13 @@
     "kellyNote": "Kelly kamida 30 ta savdodan keyin ma'noga ega; biz uni faqat yuqori chegara sifatida ishlatamiz.",
     "correlations": "Korrelyatsiyalar",
     "realLocked": "Real savdo sozlamalarini o'zgartirish uchun yangi 2FA tekshiruvi kerak.",
-    "capsNote": "Server qat'iy limitlari: bitimga risk ≤ 2%, kunlik zarar ≤ 5%. Ularni interfeysdan oshirib bo'lmaydi."
+    "capsNote": "Server qat'iy limitlari: bitimga risk ≤ 2%, kunlik zarar ≤ 5%. Ularni interfeysdan oshirib bo'lmaydi.",
+    "council": "15 AI agent maslahati",
+    "councilHint": "Robot faqat agentlar ko'pchiligi strategiya bilan bir yo'nalishda bo'lsa savdo ochadi. Bu savdolar sonini kamaytiradi, foydani kafolatlamaydi.",
+    "councilSee": "Agentlarni ko'rish",
+    "advanced": "Kengaytirilgan sozlamalar",
+    "filters": "Signal filtrlari",
+    "unsaved": "O'zgarishlar saqlanmagan"
   },
   "history": {
     "title": "Tarix va statistika",
@@ -519,5 +525,93 @@
     "settingsHint": "Robot shu telefonda ishlayapti: faqat demo, ilova ochiq turganda ishlaydi.",
     "resetHint": "Barcha demo ma'lumotlarni o'chirib, robotni boshidan boshlash.",
     "resetHold": "O'chirish uchun bosib turing"
+  },
+  "ai": {
+    "title": "Sun'iy intellekt",
+    "subtitle": "{{n}} ta AI agent bozorni tahlil qilmoqda",
+    "tab": {
+      "robot": "AI tahlili",
+      "mine": "Mening tahlilim",
+      "test": "Sinov"
+    },
+    "decision": "AI qarori",
+    "stance": {
+      "buy": "Sotib olish",
+      "sell": "Sotish",
+      "wait": "Kutish"
+    },
+    "veto": "To'xtatadi",
+    "agreement": "{{n}} / {{total}} agent rozi",
+    "agentsVoted": "{{total}} agentdan {{n}} tasi tomon tanladi — kelishuv yetarli emas",
+    "plan": "Robot rejasi",
+    "noPlanWait": "Hozir kirish uchun yaxshi vaqt emas — robot kutadi.",
+    "noPlanSide": "Agentlar «{{side}}» tarafda, lekin aniq kirish nuqtasi hali yo'q — robot kutadi.",
+    "vetoed": "Volatillik juda yuqori — robot yangi savdo ochmaydi.",
+    "source": "Manba",
+    "simulated": "SIMULYATSIYA",
+    "simulatedHint": "Demo rejimida narxlar hozircha simulyatordan olinadi — bu haqiqiy bozor emas.",
+    "openChart": "Grafikni ochish",
+    "agentsTitle": "Agentlar kengashi · {{n}}",
+    "agentsHint": "Har bir agent o'z sohasini tahlil qiladi. Robot faqat ular rozi bo'lganda savdo qiladi.",
+    "chartAnalysis": "Grafik tahlili",
+    "structure": "Struktura",
+    "structureValue": {
+      "up": "Yuqoriga",
+      "down": "Pastga",
+      "range": "Diapazon"
+    },
+    "support": "Qo'llab-quvvatlash",
+    "resistance": "Qarshilik",
+    "pattern": "Shakl",
+    "markets": "Barcha bozorlar",
+    "marketsHint": "AI xulosasi har bir instrument bo'yicha",
+    "marketsEmpty": "Robot birinchi tahlilni qilmoqda…",
+    "mineHint": "G'oyangizni kiriting: AI uni o'z tahlili bilan solishtiradi, keyin haqiqiy natijani ko'rsatadi.",
+    "testHint": "Strategiyani o'tgan narxlarda sinab ko'ring. O'tgan natija kelajakni kafolatlamaydi.",
+    "disclaimer": "AI tahlili ehtimollikka asoslangan. Foyda kafolatlanmaydi.",
+    "agents": {
+      "trend": "Trend",
+      "htf": "Katta taymfreym",
+      "structure": "Bozor strukturasi",
+      "rsi": "RSI",
+      "macd": "MACD",
+      "stochastic": "Stochastic",
+      "divergence": "Divergensiya",
+      "reversion": "Diapazondan qaytish",
+      "breakout": "Yorib o'tish",
+      "levels": "Darajalar",
+      "smc": "Smart Money",
+      "patterns": "Shakllar",
+      "volume": "Hajm (OBV)",
+      "vwap": "VWAP",
+      "volatility": "Volatillik qo'riqchisi"
+    },
+    "patternName": {
+      "double_top": "Ikki cho'qqi",
+      "double_bottom": "Ikki tub",
+      "head_shoulders": "Bosh va yelkalar",
+      "inv_head_shoulders": "Teskari bosh va yelkalar",
+      "triangle": "Uchburchak",
+      "bull_flag": "O'suvchi bayroq",
+      "bear_flag": "Pasayuvchi bayroq"
+    }
+  },
+  "robot": {
+    "off": "To'xtatilgan",
+    "trading": "Savdo qilmoqda",
+    "watching": "Kuzatmoqda"
+  },
+  "home": {
+    "balance": "Balans",
+    "today": "bugun",
+    "robot": "Robot",
+    "robotLine": "{{agents}} ta AI agent · risk {{risk}}% · {{n}} bozor",
+    "start": "Robotni ishga tushirish",
+    "stop": "To'xtatish",
+    "aiPick": "AI tanlovi",
+    "aiPickHint": "Agentlar eng ko'p kelishgan bozor",
+    "recent": "So'nggi savdolar",
+    "all": "Hammasi",
+    "noTrades": "Hali yopilgan savdo yo'q"
   }
 }

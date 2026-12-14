@@ -36,8 +36,8 @@
     "chart": "Chart",
     "bot": "Robot",
     "history": "History",
-    "lab": "Lab",
-    "settings": "Settings"
+    "settings": "Settings",
+    "ai": "AI"
   },
   "auth": {
     "login": "Sign in",
@@ -214,7 +214,7 @@
     "portfolio_risk": "Correlated portfolio risk under cap"
   },
   "bot": {
-    "title": "Robot control",
+    "title": "Robot",
     "mode": "Mode",
     "kill": "Kill switch",
     "killHold": "Hold to stop everything",
@@ -251,7 +251,13 @@
     "kellyNote": "Kelly needs ≥30 trades to mean anything; we only use it as an upper bound.",
     "correlations": "Correlations",
     "realLocked": "Real trading changes need a fresh 2FA check.",
-    "capsNote": "Server hard caps: risk ≤ 2% per trade, daily loss ≤ 5%. They cannot be raised from the UI."
+    "capsNote": "Server hard caps: risk ≤ 2% per trade, daily loss ≤ 5%. They cannot be raised from the UI.",
+    "council": "15-agent AI council",
+    "councilHint": "The robot opens a trade only when most agents agree with the strategy's direction. This cuts the number of trades; it does not guarantee profit.",
+    "councilSee": "See the agents",
+    "advanced": "Advanced settings",
+    "filters": "Signal filters",
+    "unsaved": "Unsaved changes"
   },
   "history": {
     "title": "History & stats",
@@ -519,5 +525,93 @@
     "settingsHint": "The robot runs on this phone: demo only, while the app is open.",
     "resetHint": "Delete all demo data and start the robot over.",
     "resetHold": "Hold to delete"
+  },
+  "ai": {
+    "title": "Artificial intelligence",
+    "subtitle": "{{n}} AI agents are analysing the market",
+    "tab": {
+      "robot": "AI analysis",
+      "mine": "My analysis",
+      "test": "Backtest"
+    },
+    "decision": "AI decision",
+    "stance": {
+      "buy": "Buy",
+      "sell": "Sell",
+      "wait": "Wait"
+    },
+    "veto": "Blocks",
+    "agreement": "{{n}} of {{total}} agents agree",
+    "agentsVoted": "{{n}} of {{total}} agents took a side — not enough agreement",
+    "plan": "Robot's plan",
+    "noPlanWait": "Not a good moment to enter — the robot waits.",
+    "noPlanSide": "Agents lean «{{side}}», but there is no entry point yet — the robot waits.",
+    "vetoed": "Volatility is too high — the robot opens no trades.",
+    "source": "Source",
+    "simulated": "SIMULATION",
+    "simulatedHint": "In demo mode prices currently come from a simulator — this is not the real market.",
+    "openChart": "Open chart",
+    "agentsTitle": "Agent council · {{n}}",
+    "agentsHint": "Each agent analyses its own area. The robot trades only when they agree.",
+    "chartAnalysis": "Chart analysis",
+    "structure": "Structure",
+    "structureValue": {
+      "up": "Up",
+      "down": "Down",
+      "range": "Range"
+    },
+    "support": "Support",
+    "resistance": "Resistance",
+    "pattern": "Pattern",
+    "markets": "All markets",
+    "marketsHint": "The AI's view on each instrument",
+    "marketsEmpty": "The robot is running its first analysis…",
+    "mineHint": "Enter your idea: the AI compares it with its own analysis and later shows the real outcome.",
+    "testHint": "Test a strategy on past prices. Past results do not guarantee the future.",
+    "disclaimer": "AI analysis is probabilistic. Profit is not guaranteed.",
+    "agents": {
+      "trend": "Trend",
+      "htf": "Higher timeframe",
+      "structure": "Market structure",
+      "rsi": "RSI",
+      "macd": "MACD",
+      "stochastic": "Stochastic",
+      "divergence": "Divergence",
+      "reversion": "Mean reversion",
+      "breakout": "Breakout",
+      "levels": "Levels",
+      "smc": "Smart Money",
+      "patterns": "Patterns",
+      "volume": "Volume (OBV)",
+      "vwap": "VWAP",
+      "volatility": "Volatility guard"
+    },
+    "patternName": {
+      "double_top": "Double top",
+      "double_bottom": "Double bottom",
+      "head_shoulders": "Head and shoulders",
+      "inv_head_shoulders": "Inverse head and shoulders",
+      "triangle": "Triangle",
+      "bull_flag": "Bull flag",
+      "bear_flag": "Bear flag"
+    }
+  },
+  "robot": {
+    "off": "Stopped",
+    "trading": "Trading",
+    "watching": "Watching"
+  },
+  "home": {
+    "balance": "Balance",
+    "today": "today",
+    "robot": "Robot",
+    "robotLine": "{{agents}} AI agents · risk {{risk}}% · {{n}} markets",
+    "start": "Start the robot",
+    "stop": "Stop",
+    "aiPick": "AI pick",
+    "aiPickHint": "Market where the agents agree most",
+    "recent": "Recent trades",
+    "all": "All",
+    "noTrades": "No closed trades yet"
   }
 }

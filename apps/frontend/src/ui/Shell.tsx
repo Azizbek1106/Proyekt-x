@@ -1,22 +1,9 @@
 import { motion } from 'framer-motion'
-import {
-  Bell,
-  Bot,
-  CandlestickChart,
-  FlaskConical,
-  History,
-  House,
-  LogIn,
-  Power,
-  Settings,
-  Wifi,
-  WifiOff,
-} from 'lucide-react'
+import { Bell, Bot, CandlestickChart, History, House, LogIn, Power, Settings, Sparkles, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { LANGS } from '@/i18n'
 import { post } from '@/lib/api'
 import { cn, timeAgo } from '@/lib/format'
 import { errorText, notifText, useIsTrader } from '@/lib/hooks'
@@ -28,26 +15,43 @@ import { Sheet } from './Sheet'
 const NAV = [
   { to: '/', icon: House, key: 'dashboard', auth: true },
   { to: '/chart', icon: CandlestickChart, key: 'chart', auth: false },
+  { to: '/ai', icon: Sparkles, key: 'ai', auth: true },
   { to: '/bot', icon: Bot, key: 'bot', auth: true },
   { to: '/history', icon: History, key: 'history', auth: true },
-  { to: '/lab', icon: FlaskConical, key: 'lab', auth: true },
-  { to: '/settings', icon: Settings, key: 'settings', auth: true },
 ] as const
 
-export function StatusDot({ status }: { status: string }) {
-  const color =
-    status === 'running'
-      ? 'bg-bull'
+export type StateTone = 'bull' | 'accent' | 'warn' | 'bear' | 'idle'
+
+/** What the robot is doing, in one phrase: the mode decides, the engine state can override it. */
+export function robotState(bot: { status: string; mode: string; kill_switch?: unknown } | null | undefined): {
+  key: string
+  tone: StateTone
+} {
+  if (!bot) return { key: 'robot.off', tone: 'idle' }
+  if (bot.kill_switch || bot.status === 'killed') return { key: 'status.killed', tone: 'bear' }
+  if (bot.status === 'error') return { key: 'status.error', tone: 'bear' }
+  if (bot.status === 'paused') return { key: 'status.paused', tone: 'warn' }
+  if (bot.mode === 'off' || bot.status === 'stopped') return { key: 'robot.off', tone: 'idle' }
+  if (bot.status === 'warming_up') return { key: 'status.warming_up', tone: 'accent' }
+  return bot.mode === 'auto' ? { key: 'robot.trading', tone: 'bull' } : { key: 'robot.watching', tone: 'accent' }
+}
+
+export function StatusDot({ status, tone }: { status?: string; tone?: StateTone }) {
+  const t: StateTone =
+    tone ??
+    (status === 'running'
+      ? 'bull'
       : status === 'warming_up'
-        ? 'bg-accent'
+        ? 'accent'
         : status === 'paused'
-          ? 'bg-amber-400'
+          ? 'warn'
           : status === 'killed' || status === 'error'
-            ? 'bg-bear'
-            : 'bg-slate-400'
+            ? 'bear'
+            : 'idle')
+  const color = { bull: 'bg-bull', accent: 'bg-accent', warn: 'bg-amber-400', bear: 'bg-bear', idle: 'bg-slate-500' }[t]
   return (
     <span className="relative flex size-2.5">
-      {status === 'running' && <span className={cn('absolute inline-flex size-full animate-ping rounded-full opacity-40 [animation-duration:2s]', color)} />}
+      {(t === 'bull' || t === 'accent') && <span className={cn('absolute inline-flex size-full animate-ping rounded-full opacity-40 [animation-duration:2s]', color)} />}
       <span className={cn('relative inline-flex size-2.5 rounded-full', color)} />
     </span>
   )
@@ -139,61 +143,53 @@ function NotificationsSheet({ open, onClose }: { open: boolean; onClose: () => v
 }
 
 function TopBar() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const nav = useNavigate()
   const user = useAuth((s) => s.user)
   const bot = useLive((s) => s.bot)
   const ws = useLive((s) => s.wsState)
-  const rtt = useLive((s) => s.rtt)
   const notifCount = useLive((s) => s.notifications.length)
   const isTrader = useIsTrader()
   const [killOpen, setKillOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [seen, setSeen] = useState(0)
   const unread = Math.max(0, notifCount - seen)
-  const status = bot?.status ?? 'stopped'
-  const lang = LANGS.find((l) => l.code === i18n.language) ?? LANGS[0]
-  const nextLang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]
+  const state = robotState(bot)
+  const iconBtn =
+    'text-muted relative grid size-9 place-items-center rounded-xl transition-colors hover:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] hover:text-[var(--fg)]'
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--bg)_70%,transparent)] pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 bg-[color-mix(in_oklab,var(--bg)_72%,transparent)] pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-5">
-        <button onClick={() => nav('/')} className="flex min-w-0 items-center gap-2.5" aria-label="home">
-          <img src="/favicon.svg" alt="" className="size-7 rounded-lg" />
-          <span className="hidden truncate text-[15px] font-semibold lg:block">{t('app.name')}</span>
+        <button onClick={() => nav('/')} className="flex min-w-0 items-center gap-2" aria-label="home">
+          <img src="/favicon.svg" alt="" className="size-8 rounded-[10px]" />
+          <span className="truncate text-[15px] font-bold tracking-tight">
+            CIBER <span className="text-grad">TRADE</span>
+          </span>
         </button>
         {bot && (
-          <Badge tone={bot.demo ? 'info' : 'bear'} className="!text-[10px] tracking-wide">
+          <span
+            className={cn(
+              'rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider',
+              bot.demo ? 'bg-grad-soft text-accent' : 'bg-bear/15 text-bear',
+            )}
+          >
             {bot.demo ? t('app.demo') : t('app.real')}
-          </Badge>
+          </span>
         )}
         <TopNav />
         <div className="flex-1" />
         {user && bot && (
-          <button
-            onClick={() => nav('/bot')}
-            className="hidden items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] sm:flex"
-          >
-            <StatusDot status={status} />
-            {t(`status.${status}`, { defaultValue: status })}
-            <span className="text-muted">· {t(`mode.${bot.mode}`)}</span>
+          <button onClick={() => nav('/bot')} className="bg-sunken hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium sm:flex">
+            <StatusDot tone={state.tone} />
+            {t(state.key)}
           </button>
         )}
-        <span
-          className={cn('flex items-center gap-1 text-xs', ws === 'open' ? 'text-muted' : 'text-amber-500 dark:text-amber-400')}
-          title={ws === 'open' ? t('status.connected') : t('app.offline')}
-        >
-          {ws === 'open' ? <Wifi className="size-4" /> : <WifiOff className="size-4 animate-pulse" />}
-          {ws === 'open' && rtt !== null && <span className="tabular hidden sm:inline">{rtt}ms</span>}
-        </span>
-        <button
-          onClick={() => void i18n.changeLanguage(nextLang.code)}
-          className="text-muted rounded-lg px-1.5 py-1 text-xs font-semibold hover:text-[var(--fg)]"
-          title={nextLang.label}
-          aria-label="language"
-        >
-          {lang.short}
-        </button>
+        {ws !== 'open' && (
+          <span className="flex items-center text-amber-400" title={t('app.offline')}>
+            <WifiOff className="size-4 animate-pulse" />
+          </span>
+        )}
         {user ? (
           <>
             <button
@@ -201,22 +197,30 @@ function TopBar() {
                 setNotifOpen(true)
                 setSeen(notifCount)
               }}
-              className="text-muted relative grid size-9 place-items-center rounded-lg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-[var(--fg)]"
+              className={iconBtn}
               aria-label={t('dashboard.feed')}
             >
               <Bell className="size-[18px]" />
               {unread > 0 && (
-                <span className="bg-bear absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold text-white">
+                <span className="bg-grad absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold text-white">
                   {unread > 9 ? '9+' : unread}
                 </span>
               )}
             </button>
+            <NavLink
+              to="/settings"
+              className={({ isActive }) => cn(iconBtn, isActive && 'text-[var(--fg)]')}
+              aria-label={t('nav.settings')}
+              title={t('nav.settings')}
+            >
+              <Settings className="size-[18px]" />
+            </NavLink>
             {isTrader && (
               <button
                 onClick={() => setKillOpen(true)}
                 className={cn(
-                  'grid size-9 place-items-center rounded-lg transition-colors',
-                  bot?.kill_switch ? 'bg-bear text-white' : 'bg-bear/12 text-bear hover:bg-bear hover:text-white',
+                  'grid size-9 place-items-center rounded-xl transition-colors',
+                  bot?.kill_switch ? 'bg-bear text-white' : 'text-bear hover:bg-bear/15',
                 )}
                 aria-label={t('bot.kill')}
                 title={t('bot.kill')}
@@ -252,9 +256,7 @@ function TopNav() {
           className={({ isActive }) =>
             cn(
               'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150',
-              isActive
-                ? 'bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] text-[var(--fg)]'
-                : 'text-muted hover:text-[var(--fg)]',
+              isActive ? 'bg-grad-soft text-[var(--fg)]' : 'text-muted hover:text-[var(--fg)]',
             )
           }
         >
@@ -265,30 +267,52 @@ function TopNav() {
   )
 }
 
-/** Phones: a plain bottom tab bar. */
+/** Phones: five tabs; the AI sits in the middle as a raised gradient button. */
 function Dock() {
   const { t } = useTranslation()
   const user = useAuth((s) => s.user)
   const items = NAV.filter((n) => user || !n.auth)
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--hairline)] bg-[color-mix(in_oklab,var(--bg)_78%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--hairline)] bg-[color-mix(in_oklab,var(--bg)_82%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
       <div className="mx-auto flex max-w-lg items-stretch justify-around">
-        {items.map(({ to, icon: Icon, key }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            className={({ isActive }) =>
-              cn(
-                'flex min-w-0 flex-1 flex-col items-center gap-1 pt-2 pb-1.5 text-[10px] font-medium transition-colors duration-150',
-                isActive ? 'text-accent' : 'text-muted',
-              )
-            }
-          >
-            <Icon className="size-[22px]" strokeWidth={1.75} />
-            <span className="max-w-full truncate px-0.5">{t(`nav.${key}`)}</span>
-          </NavLink>
-        ))}
+        {items.map(({ to, icon: Icon, key }) =>
+          key === 'ai' ? (
+            <NavLink key={to} to={to} className="flex min-w-0 flex-1 flex-col items-center gap-1 pb-1.5" aria-label={t(`nav.${key}`)}>
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={cn(
+                      'bg-grad -mt-5 grid size-14 place-items-center rounded-full text-white ring-4 ring-[var(--bg)] transition-transform duration-200',
+                      isActive ? 'scale-105 shadow-[0_10px_30px_-6px_rgba(124,58,237,0.85)]' : 'shadow-[0_8px_24px_-8px_rgba(124,58,237,0.6)]',
+                    )}
+                  >
+                    <Icon className="size-6" strokeWidth={2} />
+                  </span>
+                  <span className={cn('text-[10px] font-semibold', isActive ? 'text-grad' : 'text-muted')}>{t(`nav.${key}`)}</span>
+                </>
+              )}
+            </NavLink>
+          ) : (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className={({ isActive }) =>
+                cn(
+                  'flex min-w-0 flex-1 flex-col items-center gap-1 pt-2.5 pb-1.5 text-[10px] font-medium transition-colors duration-150',
+                  isActive ? 'text-[var(--fg)]' : 'text-muted',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon className={cn('size-[22px]', isActive && 'text-accent')} strokeWidth={isActive ? 2.1 : 1.75} />
+                  <span className="max-w-full truncate px-0.5">{t(`nav.${key}`)}</span>
+                </>
+              )}
+            </NavLink>
+          ),
+        )}
       </div>
     </nav>
   )

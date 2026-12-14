@@ -1,37 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  Activity,
-  ArrowDownRight,
-  ArrowUpRight,
-  Bot,
-  ChevronRight,
-  Gauge,
-  Radar,
-  ShieldAlert,
-  ShieldCheck,
-  Wallet,
-} from 'lucide-react'
+import { Activity, ArrowDownRight, ArrowUpRight, ChevronRight, History, Pause, Play, Radio, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { get, post } from '@/lib/api'
-import { cn, fmtMoney, fmtNum, fmtPct, fmtPrice, fmtTime, num, pnlClass, timeAgo } from '@/lib/format'
-import { errorText, notifText, useFlash, useIsTrader, useLangText, useSymbols } from '@/lib/hooks'
-import { isDeviceMode } from '@/lib/server'
-import { useAuth, useLive, useToasts } from '@/lib/store'
-import type { BotMode, ScanRow, Stats } from '@/lib/types'
-import { Badge, Empty, ProgressBar, Segmented, Skeleton, Stat } from '@/ui/controls'
+import { AiOrb } from '@/features/ai/AiPage'
+import { get, post, qs } from '@/lib/api'
+import { cn, fmtMoney, fmtNum, fmtPct, fmtTime, num, pnlClass } from '@/lib/format'
+import { errorText, useFlash, useIsTrader } from '@/lib/hooks'
+import { useLive, useToasts } from '@/lib/store'
+import type { BotMode, Candle, Paged, ScanRow, Stats, Trade } from '@/lib/types'
 import { Card, CardHeader } from '@/ui/Card'
-import { Ring, Sparkline } from '@/ui/Ring'
+import { Button, Empty, ProgressBar, Skeleton } from '@/ui/controls'
 import { PositionRow } from '@/ui/PositionRow'
-import { StatusDot } from '@/ui/Shell'
+import { Sparkline } from '@/ui/Ring'
+import { robotState, StatusDot } from '@/ui/Shell'
 
-function greeting(t: (k: string) => string) {
-  const h = new Date().getHours()
-  return h < 12 ? t('dashboard.goodMorning') : h < 18 ? t('dashboard.goodAfternoon') : t('dashboard.goodEvening')
-}
-
-function EquityHero() {
+function BalanceHero() {
   const { t } = useTranslation()
   const account = useLive((s) => s.account)
   const stats = useQuery({ queryKey: ['stats', 'dash'], queryFn: () => get<Stats>('/trades/stats'), staleTime: 30_000 })
@@ -41,49 +25,54 @@ function EquityHero() {
     return account ? [...pts, num(account.equity)] : pts
   }, [stats.data, account])
 
-  if (!account?.equity) return <Skeleton className="h-[188px] rounded-2xl md:col-span-2" />
-  const riskUsed = num(account.risk_cap) > 0 ? (num(account.open_risk) / num(account.risk_cap)) * 100 : 0
+  const hasMoved = curve.length > 2 && Math.max(...curve) - Math.min(...curve) > 1e-9
+  if (!account?.equity) return <Skeleton className="h-[210px] rounded-[22px]" />
   const cur = account.currency || 'USD'
+  const riskUsed = num(account.risk_cap) > 0 ? (num(account.open_risk) / num(account.risk_cap)) * 100 : 0
+  const up = num(account.day_pnl) >= 0
   return (
-    <Card className="md:col-span-2">
-      <CardHeader icon={<Wallet className="size-4" />} title={t('dashboard.equity')} subtitle={`${account.broker} · 1:${account.leverage}`} right={<Badge tone={account.is_demo ? 'info' : 'bear'}>{account.is_demo ? t('app.demo') : t('app.real')}</Badge>} />
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className={cn('tabular text-4xl font-semibold tracking-tight sm:text-[44px]', flash === 'up' && 'flash-up', flash === 'down' && 'flash-down')}>
-            {fmtMoney(account.equity, cur)}
-          </div>
-          <div className={cn('tabular mt-1 flex items-center gap-1 text-sm font-semibold', pnlClass(account.day_pnl))}>
-            {num(account.day_pnl) >= 0 ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
-            {fmtMoney(account.day_pnl, cur, { sign: true })} ({fmtPct(account.day_pnl_pct)}) <span className="text-muted font-normal">· {t('dashboard.dayPnl')}</span>
-          </div>
+    <Card className="border-grad overflow-hidden">
+      <div className="bg-grad-soft pointer-events-none absolute inset-0 opacity-70" />
+      <div className="relative">
+        <div className="text-muted text-xs font-medium">{t('home.balance')}</div>
+        <div className={cn('tabular mt-1.5 text-[40px] leading-none font-bold tracking-tight', flash === 'up' && 'flash-up', flash === 'down' && 'flash-down')}>
+          {fmtMoney(account.equity, cur)}
         </div>
-        <Sparkline values={curve} width={220} height={64} className="max-w-full shrink" />
-      </div>
-      <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Stat label={t('dashboard.balance')} value={fmtMoney(account.balance, cur)} />
-        <Stat label={t('dashboard.freeMargin')} value={fmtMoney(account.free_margin, cur)} />
-        <div className="col-span-2">
-          <div className="text-muted mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs">
-            <span>{t('dashboard.openRisk')}</span>
-            <span className="tabular normal-case">
-              {fmtMoney(account.open_risk, cur)} {t('dashboard.riskCap', { cap: fmtMoney(account.risk_cap, cur) })}
-            </span>
+        <div className="mt-2.5 flex items-center gap-2">
+          <span className={cn('tabular inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold', up ? 'bg-bull/15 text-bull' : 'bg-bear/15 text-bear')}>
+            {up ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
+            {fmtMoney(account.day_pnl, cur, { sign: true })} · {fmtPct(account.day_pnl_pct)}
+          </span>
+          <span className="text-muted text-xs">{t('home.today')}</span>
+        </div>
+        {hasMoved && <Sparkline values={curve} width={600} height={56} className="mt-4 h-14 w-full" />}
+        <div className="mt-4 grid grid-cols-2 gap-4">
+          <div>
+            <div className="text-muted text-[11px]">{t('dashboard.freeMargin')}</div>
+            <div className="tabular text-sm font-semibold">{fmtMoney(account.free_margin, cur)}</div>
           </div>
-          <ProgressBar value={riskUsed} tone={riskUsed > 80 ? 'bear' : riskUsed > 50 ? 'warn' : 'bull'} className="mt-2" />
+          <div>
+            <div className="text-muted flex justify-between text-[11px]">
+              <span>{t('dashboard.openRisk')}</span>
+              <span className="tabular">{fmtNum(riskUsed, 0)}%</span>
+            </div>
+            <ProgressBar value={riskUsed} tone={riskUsed > 80 ? 'bear' : riskUsed > 50 ? 'warn' : 'accent'} className="mt-2" />
+          </div>
         </div>
       </div>
     </Card>
   )
 }
 
-function RobotCard() {
+function RobotHero() {
   const { t } = useTranslation()
   const nav = useNavigate()
   const bot = useLive((s) => s.bot)
   const isTrader = useIsTrader()
   const [busy, setBusy] = useState(false)
-  if (!bot) return <Skeleton className="h-[188px] rounded-2xl" />
+  if (!bot) return <Skeleton className="h-[210px] rounded-[22px]" />
 
+  const state = robotState(bot)
   const setMode = async (mode: BotMode) => {
     setBusy(true)
     try {
@@ -95,82 +84,92 @@ function RobotCard() {
       setBusy(false)
     }
   }
+  const locked = !isTrader || busy || Boolean(bot.kill_switch)
+  const trading = bot.mode === 'auto'
 
   return (
-    <Card tone={bot.status === 'killed' ? 'bear' : null}>
-      <CardHeader
-        icon={<Bot className="size-4" />}
-        title={t('dashboard.robot')}
-        subtitle={`${bot.broker} · ${bot.timeframe}/${bot.htf}`}
-        right={
-          <button onClick={() => nav('/bot')} className="text-muted hover:text-[var(--fg)]" aria-label={t('bot.title')}>
-            <ChevronRight className="size-5" />
-          </button>
-        }
-      />
-      <div className="mb-4 flex items-center gap-2.5">
-        <StatusDot status={bot.status} />
-        <span className="text-lg font-semibold tracking-tight">{t(`status.${bot.status}`, { defaultValue: bot.status })}</span>
-        {bot.status === 'warming_up' && <Badge tone="accent">{t('bot.warmup', { s: bot.warmup_left })}</Badge>}
-      </div>
-      <Segmented<BotMode>
-        value={bot.mode}
-        onChange={setMode}
-        disabled={!isTrader || busy || Boolean(bot.kill_switch)}
-        className="w-full"
-        options={[
-          { value: 'off', label: t('mode.off') },
-          { value: 'signals', label: t('mode.signals'), tone: 'accent' },
-          { value: 'auto', label: t('mode.auto'), tone: 'bull' },
-        ]}
-      />
-      <p className="text-muted mt-2.5 text-xs">{t(`mode.${bot.mode}Hint`)}</p>
-      <div className="text-muted mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <span>
-          {t('bot.lastCycle')}: {bot.last_cycle ? timeAgo(bot.last_cycle) : '—'}
-        </span>
-        {bot.latency_ms !== null && <span>{t('app.latency', { ms: Math.round(bot.latency_ms) })}</span>}
-        {bot.errors > 0 && <span className="text-bear">{t('bot.errors')}: {bot.errors}</span>}
-      </div>
-    </Card>
-  )
-}
-
-function GuardianCard() {
-  const { t } = useTranslation()
-  const g = useLive((s) => s.bot?.guardian)
-  if (!g) return <Skeleton className="h-[188px] rounded-2xl" />
-  const used = num(g.daily_loss_used_pct)
-  const limit = num(g.daily_loss_limit_pct)
-  const pct = limit > 0 ? (used / limit) * 100 : 0
-  const ok = g.state === 'active'
-  return (
-    <Card tone={ok ? null : 'bear'}>
-      <CardHeader icon={ok ? <ShieldCheck className="text-bull size-4" /> : <ShieldAlert className="text-bear size-4" />} title={t('dashboard.guardian')} subtitle={t(`guardian.${g.state}`)} />
+    <Card tone={bot.kill_switch ? 'bear' : null}>
       <div className="flex items-center gap-4">
-        <Ring value={pct} size={86} stroke={8} color={pct > 70 ? '#ef4444' : pct > 40 ? '#f5b54a' : '#10b981'} label={t('dashboard.dailyLossUsed')}>
-          <div>
-            <div className="tabular text-sm font-bold">{fmtNum(used, 1)}%</div>
-            <div className="text-muted text-[10px]">/ {fmtNum(limit, 0)}%</div>
+        <AiOrb size={60} live={trading && bot.status === 'running'} idle={bot.mode === 'off'} />
+        <div className="min-w-0 flex-1">
+          <div className="text-muted text-xs font-medium">{t('home.robot')}</div>
+          <div className="mt-0.5 flex items-center gap-2">
+            <StatusDot tone={state.tone} />
+            <span className="truncate text-lg font-bold tracking-tight">{t(state.key)}</span>
           </div>
-        </Ring>
-        <div className="grid flex-1 grid-cols-1 gap-2 text-sm">
-          <Row k={t('dashboard.lossStreak')} v={String(g.consecutive_losses)} tone={g.consecutive_losses >= 3 ? 'text-bear' : undefined} />
-          <Row k={t('dashboard.riskMultiplier')} v={`×${fmtNum(g.risk_multiplier, 2)}`} tone={num(g.risk_multiplier) < 1 ? 'text-amber-400' : undefined} />
-          <Row k={t('dashboard.tradesToday')} v={`${g.trades_today} / ${g.max_trades_per_day}`} />
+          <div className="text-muted mt-0.5 truncate text-xs">
+            {t('home.robotLine', { agents: 15, risk: fmtNum(bot.config.risk_per_trade_pct, 1), n: bot.config.symbols.length })}
+          </div>
         </div>
+        <button onClick={() => nav('/bot')} className="text-muted hover:text-[var(--fg)]" aria-label={t('bot.title')}>
+          <ChevronRight className="size-5" />
+        </button>
       </div>
-      {g.paused_until && <p className="text-bear mt-3 text-xs">{t('dashboard.pausedUntil', { time: new Date(g.paused_until).toLocaleString() })}</p>}
+      {bot.status === 'warming_up' && <p className="text-accent mt-3 text-xs">{t('bot.warmup', { s: bot.warmup_left })}</p>}
+      <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
+        {trading ? (
+          <Button size="lg" className="w-full" icon={<Pause className="size-5" />} disabled={locked} loading={busy} onClick={() => setMode('off')}>
+            {t('home.stop')}
+          </Button>
+        ) : (
+          <Button size="lg" variant="primary" className="w-full" icon={<Play className="size-5" />} disabled={locked} loading={busy} onClick={() => setMode('auto')}>
+            {t('home.start')}
+          </Button>
+        )}
+        <Button
+          size="lg"
+          variant={bot.mode === 'signals' ? 'primary' : 'subtle'}
+          className="!px-3.5"
+          disabled={locked}
+          title={t('mode.signals')}
+          aria-label={t('mode.signals')}
+          onClick={() => setMode(bot.mode === 'signals' ? 'off' : 'signals')}
+        >
+          <Radio className="size-5" />
+        </Button>
+      </div>
+      <p className="text-muted mt-2.5 text-xs">{t(`mode.${bot.mode}Hint`)}</p>
     </Card>
   )
 }
 
-function Row({ k, v, tone }: { k: string; v: string; tone?: string }) {
+function AiPick() {
+  const { t } = useTranslation()
+  const nav = useNavigate()
+  const scan = useQuery({ queryKey: ['scan'], queryFn: () => get<ScanRow[]>('/analysis/scan'), refetchInterval: 20_000 })
+  const pick = useMemo(() => {
+    const rows = scan.data ?? []
+    const sided = rows.filter((r) => r.council && r.council.stance !== 'wait')
+    return [...sided].sort((a, b) => (b.council?.confidence ?? 0) - (a.council?.confidence ?? 0))[0] ?? rows[0]
+  }, [scan.data])
+  const candles = useQuery({
+    queryKey: ['spark', pick?.symbol],
+    queryFn: () => get<{ candles: Candle[] }>(`/market/candles${qs({ symbol: pick?.symbol ?? '', tf: '15m', limit: 80 })}`),
+    enabled: Boolean(pick?.symbol),
+    refetchInterval: 30_000,
+  })
+  const closes = candles.data?.candles.map((c) => c.close) ?? []
+  const stance = pick?.council?.stance ?? 'wait'
+
   return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="text-muted text-xs">{k}</span>
-      <span className={cn('tabular font-semibold', tone)}>{v}</span>
-    </div>
+    <Card onClick={() => nav('/ai')}>
+      <CardHeader icon={<Sparkles />} title={t('home.aiPick')} right={<ChevronRight className="text-muted size-5" />} />
+      {!pick ? (
+        scan.isLoading ? <Skeleton className="h-20" /> : <Empty text={t('ai.marketsEmpty')} />
+      ) : (
+        <div className="flex items-center gap-4">
+          <div className="min-w-0">
+            <div className="text-lg font-bold">{pick.symbol}</div>
+            <div className={cn('text-sm font-semibold', stance === 'buy' ? 'text-bull' : stance === 'sell' ? 'text-bear' : 'text-muted')}>
+              {t(`ai.stance.${stance}`)}
+              {pick.council && stance !== 'wait' && <span className="text-muted font-normal"> · {pick.council.confidence}%</span>}
+            </div>
+            <div className="text-muted mt-0.5 text-[11px]">{t('home.aiPickHint')}</div>
+          </div>
+          <Sparkline values={closes} width={160} height={52} className="ml-auto h-[52px] w-[45%] max-w-[200px]" />
+        </div>
+      )}
+    </Card>
   )
 }
 
@@ -179,14 +178,14 @@ function PositionsCard() {
   const positions = useLive((s) => s.positions)
   const total = positions.reduce((a, p) => a + num(p.unrealized_pnl), 0)
   return (
-    <Card className="md:col-span-2" delay={0.05}>
+    <Card>
       <CardHeader
-        icon={<Activity className="size-4" />}
+        icon={<Activity />}
         title={t('dashboard.positions')}
         right={positions.length > 0 && <span className={cn('tabular text-sm font-bold', pnlClass(total))}>{fmtNum(total, 2, { sign: true })}</span>}
       />
       {positions.length === 0 ? (
-        <Empty text={t('dashboard.noPositions')} />
+        <p className="text-muted py-2 text-sm">{t('dashboard.noPositions')}</p>
       ) : (
         <ul className="divide-y divide-[var(--hairline)]">
           {positions.map((p) => (
@@ -198,134 +197,41 @@ function PositionsCard() {
   )
 }
 
-function Opportunities() {
+function RecentTrades() {
   const { t } = useTranslation()
-  const lang = useLangText()
   const nav = useNavigate()
-  const live = useLive((s) => s.analysis)
-  const q = useQuery({ queryKey: ['scan'], queryFn: () => get<ScanRow[]>('/analysis/scan'), refetchInterval: 15_000 })
-  const rows = useMemo(() => {
-    const base = q.data ?? []
-    // merge live analysis pings (fresher than the last poll)
-    return base
-      .map((r) => {
-        const l = live[r.symbol]
-        return l && l.time >= r.time ? { ...r, regime: l.regime, signal: l.signals[0] ?? null, time: l.time } : r
-      })
-      .sort((a, b) => (b.signal?.confidence ?? -1) - (a.signal?.confidence ?? -1))
-  }, [q.data, live])
-
+  const q = useQuery({
+    queryKey: ['trades', 'recent'],
+    queryFn: () => get<Paged<Trade>>(`/trades${qs({ status: 'closed', page: 1, page_size: 4 })}`),
+    staleTime: 15_000,
+  })
   return (
-    <Card delay={0.08}>
-      <CardHeader icon={<Radar className="size-4" />} title={t('dashboard.opportunities')} />
-      {q.isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-12" />
-          <Skeleton className="h-12" />
-        </div>
-      ) : rows.length === 0 ? (
-        <Empty text={t('dashboard.noOpportunities')} />
+    <Card>
+      <CardHeader
+        icon={<History />}
+        title={t('home.recent')}
+        right={
+          <button onClick={() => nav('/history')} className="text-muted text-xs font-medium hover:text-[var(--fg)]">
+            {t('home.all')}
+          </button>
+        }
+      />
+      {!q.data ? (
+        <Skeleton className="h-24" />
+      ) : q.data.items.length === 0 ? (
+        <p className="text-muted py-2 text-sm">{t('home.noTrades')}</p>
       ) : (
-        <ul className="space-y-1.5">
-          {rows.map((r) => (
-            <li key={r.symbol}>
-              <button
-                onClick={() => nav(`/chart/${r.symbol}`)}
-                className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left transition hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]"
-              >
-                {r.signal ? (
-                  <Ring value={r.signal.confidence} size={40} stroke={4} />
-                ) : (
-                  <div className="text-muted grid size-10 place-items-center rounded-full ring-1 ring-[var(--hairline)]">
-                    <Gauge className="size-4" />
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-sm font-semibold">
-                    {r.symbol}
-                    {r.signal && (
-                      <Badge tone={r.signal.side === 'buy' ? 'bull' : 'bear'}>
-                        {t(`order.${r.signal.side}`)} · R:R {fmtNum(r.signal.rr, 1)}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="text-muted truncate text-xs">
-                    {r.regime_label?.[lang] ?? r.regime} · {t(`analysis.${r.htf_bias}`, { defaultValue: r.htf_bias })}
-                    {r.signal && ` · ${r.signal.strategy.replace(/_/g, ' ')}`}
-                  </div>
+        <ul className="divide-y divide-[var(--hairline)]">
+          {q.data.items.map((tr) => (
+            <li key={tr.id} className="flex items-center justify-between gap-3 py-2.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  {tr.symbol}
+                  <span className={cn('text-[11px] font-medium', tr.side === 'buy' ? 'text-bull' : 'text-bear')}>{t(`order.${tr.side}`)}</span>
                 </div>
-                <ChevronRight className="text-muted size-4" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  )
-}
-
-function Markets() {
-  const { t } = useTranslation()
-  const nav = useNavigate()
-  const tickers = useLive((s) => s.tickers)
-  const prev = useLive((s) => s.prevMid)
-  const { data: symbols } = useSymbols()
-  return (
-    <Card delay={0.1}>
-      <CardHeader icon={<Activity className="size-4" />} title={t('dashboard.markets')} />
-      <ul className="space-y-0.5">
-        {(symbols ?? []).map((s) => {
-          const tk = tickers[s.symbol]
-          const dir = tk && prev[s.symbol] ? Math.sign(num(tk.mid) - num(prev[s.symbol])) : 0
-          return (
-            <li key={s.symbol}>
-              <button onClick={() => nav(`/chart/${s.symbol}`)} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm transition hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]">
-                <span className="font-semibold">{s.symbol}</span>
-                <span className="flex items-center gap-3">
-                  <span key={tk?.mid} className={cn('tabular', dir > 0 && 'flash-up', dir < 0 && 'flash-down')}>
-                    {tk ? fmtPrice(tk.mid, s.digits) : '—'}
-                  </span>
-                  <span className={cn('tabular w-16 text-right text-xs font-semibold', pnlClass(tk?.change_pct))}>{tk ? fmtPct(tk.change_pct) : ''}</span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-    </Card>
-  )
-}
-
-function Feed() {
-  const { t } = useTranslation()
-  const items = useLive((s) => s.notifications).slice(0, 8)
-  const vetoes = useLive((s) => s.vetoes).slice(0, 4)
-  return (
-    <Card delay={0.12}>
-      <CardHeader icon={<Activity className="size-4" />} title={t('dashboard.feed')} right={<Badge tone="bull">● {t('app.live')}</Badge>} />
-      {items.length === 0 && vetoes.length === 0 ? (
-        <Empty text={t('app.empty')} />
-      ) : (
-        <ul className="space-y-2.5">
-          {vetoes.map((v) => (
-            <li key={`v${v.ts}${v.symbol}`} className="flex gap-2 text-xs">
-              <ShieldAlert className="text-amber-400 mt-0.5 size-3.5 shrink-0" />
-              <span className="min-w-0 flex-1">
-                <b>{v.symbol}</b> · {v.strategy.replace(/_/g, ' ')} — {v.rejection ? t(`checks.${v.rejection.code}`, { defaultValue: v.rejection.code }) : ''} ✗
-              </span>
-              <span className="text-muted">{fmtTime(v.ts)}</span>
-            </li>
-          ))}
-          {items.map((n) => (
-            <li key={n.id} className="flex gap-2 text-xs">
-              <span
-                className={cn(
-                  'mt-1 size-1.5 shrink-0 rounded-full',
-                  n.level === 'trade' ? 'bg-bull' : n.level === 'signal' ? 'bg-accent' : n.level === 'warning' ? 'bg-amber-400' : n.level === 'info' ? 'bg-info' : 'bg-bear',
-                )}
-              />
-              <span className="min-w-0 flex-1">{notifText(n)}</span>
-              <span className="text-muted shrink-0">{timeAgo(n.ts)}</span>
+                <div className="text-muted text-[11px]">{tr.close_time ? fmtTime(tr.close_time * 1000, true) : ''}</div>
+              </div>
+              <span className={cn('tabular text-sm font-bold', pnlClass(tr.profit))}>{fmtNum(tr.profit, 2, { sign: true })}</span>
             </li>
           ))}
         </ul>
@@ -335,26 +241,13 @@ function Feed() {
 }
 
 export default function DashboardPage() {
-  const { t } = useTranslation()
-  const email = useAuth((s) => s.user?.email ?? '')
   return (
-    <div>
-      <div className="mb-5">
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-[28px]">
-          {greeting(t)}
-          {!isDeviceMode() && `, ${email.split('@')[0]}`}
-        </h1>
-        <p className="text-muted mt-1 text-sm">{t('app.tagline')}</p>
-      </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <EquityHero />
-        <RobotCard />
-        <PositionsCard />
-        <GuardianCard />
-        <Opportunities />
-        <Markets />
-        <Feed />
-      </div>
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <BalanceHero />
+      <RobotHero />
+      <AiPick />
+      <PositionsCard />
+      <RecentTrades />
     </div>
   )
 }

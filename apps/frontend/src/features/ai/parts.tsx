@@ -8,9 +8,9 @@ import { cn, fmtNum, fmtPct, fmtTime, num, pnlClass } from '@/lib/format'
 import { errorText, useSymbols } from '@/lib/hooks'
 import { useToasts } from '@/lib/store'
 import type { BacktestJob, Forecast, ForecastStats, StrategyInfo } from '@/lib/types'
-import { Badge, Button, Empty, Field, ProgressBar, Segmented, Skeleton, Slider, Stat } from '@/ui/controls'
+import { Badge, Button, Empty, Field, ProgressBar, Skeleton, Slider, Stat } from '@/ui/controls'
 import { EquityChart } from '@/ui/EquityChart'
-import { Card, CardHeader, PageTitle } from '@/ui/Card'
+import { Card, CardHeader } from '@/ui/Card'
 import { Ring } from '@/ui/Ring'
 import { ForecastForm } from './ForecastForm'
 
@@ -49,7 +49,7 @@ function VersusCard({ stats }: { stats: ForecastStats }) {
   )
 }
 
-function Forecasts() {
+export function Forecasts() {
   const { t } = useTranslation()
   const q = useQuery({ queryKey: ['forecasts'], queryFn: () => get<{ items: Forecast[]; stats: ForecastStats }>('/forecasts'), refetchInterval: 30_000 })
   return (
@@ -103,7 +103,7 @@ function Forecasts() {
   )
 }
 
-function Backtest() {
+export function Backtest() {
   const { t } = useTranslation()
   const { data: symbols } = useSymbols()
   const strategies = useQuery({ queryKey: ['strategies'], queryFn: () => get<StrategyInfo[]>('/bot/strategies') })
@@ -258,29 +258,6 @@ function Backtest() {
           </>
         )}
       </div>
-    </div>
-  )
-}
-
-export default function LabPage() {
-  const { t } = useTranslation()
-  const [tab, setTab] = useState<'versus' | 'backtest'>('versus')
-  return (
-    <div>
-      <PageTitle
-        title={t('lab.title')}
-        right={
-          <Segmented
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: 'versus', label: t('lab.forecasts') },
-              { value: 'backtest', label: t('lab.backtest') },
-            ]}
-          />
-        }
-      />
-      {tab === 'versus' ? <Forecasts /> : <Backtest />}
     </div>
   )
 }

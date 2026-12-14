@@ -33,7 +33,7 @@ const BULL = '#10b981'
 const BEAR = '#ef4444'
 const BULL_A = (a: number) => `rgba(16,185,129,${a})`
 const BEAR_A = (a: number) => `rgba(239,68,68,${a})`
-const EMA_FAST = '#2dd4bf'
+const EMA_FAST = '#8b93ff'
 const EMA_SLOW = '#f5b54a'
 const TZ_SHIFT = -new Date().getTimezoneOffset() * 60 // show local time on the axis
 const ct = (t: number) => (t + TZ_SHIFT) as UTCTimestamp

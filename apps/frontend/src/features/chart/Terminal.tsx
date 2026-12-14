@@ -130,7 +130,7 @@ export function MarketStats({ stats, digits, atr, price }: { stats: DayStats | n
   ]
   const tile = 'bg-sunken min-w-0 rounded-xl border border-[var(--hairline)] px-2.5 py-1.5'
   return (
-    <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
+    <div className="hidden grid-cols-3 gap-2 sm:grid md:grid-cols-6">
       {tiles.map((x) => (
         <div key={x.k} className={tile}>
           <div className="text-muted truncate text-[11px]" title={t(`chart.${x.k}`)}>

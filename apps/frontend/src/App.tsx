@@ -22,7 +22,7 @@ const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
 const ChartPage = lazy(() => import('@/features/chart/ChartPage'))
 const BotPage = lazy(() => import('@/features/bot/BotPage'))
 const HistoryPage = lazy(() => import('@/features/history/HistoryPage'))
-const LabPage = lazy(() => import('@/features/lab/LabPage'))
+const AiPage = lazy(() => import('@/features/ai/AiPage'))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -115,7 +115,7 @@ export default function App() {
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#07070b' : '#eef0f6')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#f4f5fb')
     void setNativeTheme(theme)
   }, [theme])
 
@@ -187,7 +187,8 @@ export default function App() {
                     <Route path="/chart/:symbol" element={<ChartPage />} />
                     <Route path="/bot" element={<RequireAuth><BotPage /></RequireAuth>} />
                     <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
-                    <Route path="/lab" element={<RequireAuth><LabPage /></RequireAuth>} />
+                    <Route path="/ai" element={<RequireAuth><AiPage /></RequireAuth>} />
+                    <Route path="/lab" element={<Navigate to="/ai" replace />} />
                     <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>

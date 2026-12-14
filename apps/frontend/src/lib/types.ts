@@ -127,6 +127,7 @@ export interface BotConfig {
   trailing: boolean
   max_hold_bars: number
   exit_on_opposite_signal: boolean
+  use_council?: boolean
 }
 
 export interface BotStatus {
@@ -170,6 +171,7 @@ export interface Signal {
   reasons: Reason[]
   score_breakdown: Record<string, number>
   explanation?: Localized<string[]>
+  council_agrees?: boolean
 }
 
 export interface Level {
@@ -225,6 +227,28 @@ export interface Analysis {
   volume_profile: { bins: { price: number; volume: number }[]; poc: number | null }
   summary: Localized<string[]>
   signals: Signal[]
+  council?: Council
+}
+
+export type Stance = 'buy' | 'sell' | 'wait'
+
+export interface Vote {
+  agent: string
+  family: string
+  stance: Stance
+  strength: number
+  veto: boolean
+  reason: Localized
+}
+
+export interface Council {
+  stance: Stance
+  score: number
+  confidence: number
+  agreement: number
+  vetoed: boolean
+  families: Record<string, number>
+  votes: Vote[]
 }
 
 export interface ScanRow {
@@ -235,6 +259,7 @@ export interface ScanRow {
   regime_label: Localized
   htf_bias: string
   signal: Signal | null
+  council: Omit<Council, 'votes' | 'families'> | null
 }
 
 export interface Notification {
