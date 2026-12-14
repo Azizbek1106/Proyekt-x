@@ -32,6 +32,7 @@ import { Card, CardHeader } from '@/ui/Card'
 import { Badge, Button, Empty, Skeleton } from '@/ui/controls'
 import { Ring } from '@/ui/Ring'
 import { AiControl, ApproveTrade } from './control'
+import { AuditLog, LiveChart, StrategyCardButton, useDeck } from './deck'
 import { Backtest, Forecasts } from './parts'
 
 const ICONS: Record<string, LucideIcon> = {
@@ -116,6 +117,11 @@ function Decision({ a, council }: { a: Analysis; council: Council }) {
                   </div>
                 ))}
               </div>
+              {a.report?.plan && (
+                <div className="mt-2 flex justify-end">
+                  <StrategyCardButton a={a} plan={a.report.plan} />
+                </div>
+              )}
               {bot?.mode === 'signals' && a.report?.plan && !bot.kill_switch && <ApproveTrade symbol={a.symbol} plan={a.report.plan} />}
               {bot?.mode === 'auto' && <p className="text-accent mt-3 text-xs font-medium">{t('aiCtl.autoNote')}</p>}
             </>
@@ -128,7 +134,7 @@ function Decision({ a, council }: { a: Analysis; council: Council }) {
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
           <span className="text-muted">
-            {t('ai.source')}: {bot?.broker ?? '—'} · {a.timeframe} · {fmtTime(a.time * 1000)}
+            {t('ai.source')}: {bot?.broker ?? '—'} · {a.timeframe} · {fmtTime(a.time)}
           </span>
           {simulated && (
             <Badge tone="warn" className="!text-[10px]">
@@ -305,6 +311,7 @@ export default function AiPage() {
     refetchInterval: 15_000,
   })
   const council = q.data?.council
+  const deck = useDeck()
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,380px)_1fr] lg:items-start">
@@ -358,8 +365,10 @@ export default function AiPage() {
             ) : (
               <Skeleton className="h-64" />
             )}
+            {symbol && <LiveChart symbol={symbol} analysis={q.data} />}
             {q.data?.report ? <ReportCard r={q.data.report} symbol={q.data.symbol} /> : q.isLoading && <Skeleton className="h-96" />}
             <AgentsCard council={council} />
+            <AuditLog deck={deck} />
             <div className="lg:hidden">
               <Markets rows={scan.data} symbol={symbol} onPick={setSymbol} />
             </div>

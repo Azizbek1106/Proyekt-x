@@ -210,7 +210,8 @@
     "risk_per_trade": "Bitimdagi risk limit ichida",
     "position_size": "Hajm broker minimumidan katta",
     "free_margin": "Yetarli bo'sh marja qoladi",
-    "portfolio_risk": "Korrelyatsiyali portfel riski limitda"
+    "portfolio_risk": "Korrelyatsiyali portfel riski limitda",
+    "safe_mode": "Xavfsiz rejim yoki favqulodda to'xtatish faol"
   },
   "bot": {
     "title": "AI",
@@ -432,7 +433,9 @@
     "engine_error": "Dvigatel xatosi: {{error}}",
     "connection_lost": "Broker bilan aloqa uzildi",
     "connection_restored": "Broker bilan aloqa tiklandi",
-    "orphaned_positions": "⚠️ Qayta ishga tushgandan keyin {{count}} ta pozitsiya kuzatilmayapti ({{symbols}}). AI ularni HIMOYA QILMAYAPTI — brokeringizni hozir tekshiring."
+    "orphaned_positions": "⚠️ Qayta ishga tushgandan keyin {{count}} ta pozitsiya kuzatilmayapti ({{symbols}}). AI ularni HIMOYA QILMAYAPTI — brokeringizni hozir tekshiring.",
+    "safe_mode_on": "⚠️ Xavfsiz rejim: yangi savdolar to'xtatildi ({{reason}})",
+    "safe_mode_off": "Xavfsiz rejimdan chiqildi"
   },
   "errors": {
     "network": "Tarmoq xatosi — ulanishni tekshiring",
@@ -676,5 +679,81 @@
     "volume": "Hajm (lot)",
     "riskAmount": "Risk",
     "autoNote": "Ruxsat berilgan: shartlar mos kelsa, AI bu savdoni o'zi ochadi."
+  },
+  "deck": {
+    "autonomy": "Avtonomiya",
+    "level": {
+      "0": "Tahlil",
+      "1": "Ruxsat bilan",
+      "2": "Avtonom"
+    },
+    "stateLabel": "Holat:",
+    "state": {
+      "boot": "Ishga tushmoqda",
+      "standby": "Faqat tahlil",
+      "scanning": "Bozorni kuzatmoqda",
+      "proposing": "Setup topildi",
+      "awaiting_approval": "Ruxsatingizni kutmoqda",
+      "risk_review": "Xavf tekshiruvi",
+      "executing": "Order yuborilmoqda",
+      "monitoring": "Pozitsiyalarni boshqarmoqda",
+      "safe_mode": "Xavfsiz rejim",
+      "halted": "To'xtatilgan"
+    },
+    "agentName": {
+      "analysis": "Analiz",
+      "risk": "Xavf",
+      "execution": "Ijro"
+    },
+    "agent": {
+      "waiting": "Kutmoqda",
+      "scanning": "{{n}} bozor kuzatilmoqda",
+      "setup": "{{symbol}}: {{side}} · {{confidence}}%",
+      "approved": "{{symbol}} tasdiqlandi · risk {{risk_pct}}%",
+      "rejected": "{{symbol}} rad etildi: {{check}}",
+      "managing": "{{n}} pozitsiya boshqarilmoqda",
+      "filled": "{{symbol}} ochildi · {{volume}} lot",
+      "broker_rejected": "Broker rad etdi: {{reason}}"
+    },
+    "safe": {
+      "title": "Xavfsiz rejim (Safe Mode)",
+      "reason": {
+        "data_stale": "Narx ma'lumoti eskirdi",
+        "broker_disconnected": "Broker bilan aloqa uzildi",
+        "engine_errors": "Tizimda ketma-ket xatolar"
+      },
+      "body": "Yangi savdo ochilmaydi. Ochiq pozitsiyalarning stop-lossi va boshqaruvi ishlayveradi.",
+      "auto": "Muammo yo'qolgach, tizim o'zi davom etadi.",
+      "resume": "Davom ettirish"
+    },
+    "emergency": "Favqulodda to'xtatish — bosib turing",
+    "halted": "Tizim favqulodda to'xtatilgan",
+    "auditTitle": "Audit logi",
+    "auditHint": "Har bir qaror va holat o'zgarishi",
+    "auditEmpty": "Hali yozuv yo'q",
+    "auditAll": "Hammasi ({{n}})",
+    "log": {
+      "autonomy": "Avtonomiya: {{from}} → {{to}}",
+      "safe_mode_on": "Xavfsiz rejim yoqildi: {{reason}}",
+      "safe_mode_off": "Xavfsiz rejimdan chiqildi",
+      "illegal_transition": "Rad etilgan o'tish: {{event}} ({{state}})",
+      "risk": {
+        "approved": "Xavf agenti: {{symbol}} tasdiqlandi (risk {{risk_pct}}%)",
+        "rejected": "Xavf agenti: {{symbol}} rad etildi — {{check}}"
+      },
+      "execution": {
+        "filled": "Ijro agenti: {{symbol}} {{side}} ochildi, {{volume}} lot",
+        "broker_rejected": "Ijro agenti: broker rad etdi ({{symbol}}, {{reason}})"
+      },
+      "analysis": {
+        "setup": "Analiz agenti: {{symbol}} {{side}} setupi, ishonch {{confidence}}%"
+      }
+    },
+    "strategyOpen": "Strategiya kartasi",
+    "strategyTitle": "Strategiya kartasi",
+    "agentsAgree": "Rozi agentlar",
+    "why": "Nega bu savdo",
+    "scenario": "Ssenariy",
+    "chart": "Jonli grafik"
   }
 }

@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import type {
   Account,
   BotStatus,
+  Deck,
   Notification,
   Position,
   Regime,
@@ -117,6 +118,7 @@ interface LiveState {
   tickers: Record<string, Ticker>
   prevMid: Record<string, string>
   bot: BotStatus | null
+  deck: Deck | null
   account: Account | null
   positions: Position[]
   notifications: Notification[]
@@ -135,6 +137,7 @@ const EMPTY = {
   authed: false,
   rtt: null,
   bot: null,
+  deck: null as Deck | null,
   account: null,
   positions: [] as Position[],
   notifications: [] as Notification[],
@@ -166,6 +169,9 @@ export const useLive = create<LiveState>((set, get) => ({
       }
       case 'bot':
         set({ bot: data as BotStatus })
+        break
+      case 'deck':
+        set({ deck: data as Deck })
         break
       case 'account':
         set({ account: data as Account })

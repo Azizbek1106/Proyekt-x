@@ -242,6 +242,44 @@ export interface TraderReport {
 
 export type Stance = 'buy' | 'sell' | 'wait'
 
+/* ——— flight deck (backend app/execution/deck.py) ——— */
+export type DeckStateName =
+  | 'boot'
+  | 'standby'
+  | 'scanning'
+  | 'proposing'
+  | 'awaiting_approval'
+  | 'risk_review'
+  | 'executing'
+  | 'monitoring'
+  | 'safe_mode'
+  | 'halted'
+export interface DeckAgent {
+  id: 'analysis' | 'risk' | 'execution'
+  status: 'idle' | 'working' | 'ok' | 'warn' | 'blocked' | 'error'
+  code: string
+  params: Record<string, string | number>
+  at: number | null
+}
+export interface AuditEntry {
+  seq: number
+  ts: number
+  code: string
+  level: 'info' | 'success' | 'warning' | 'danger'
+  params: Record<string, string | number | null>
+}
+export interface Deck {
+  state: DeckStateName
+  since: number
+  autonomy: 0 | 1 | 2
+  can_open: boolean
+  safe_mode: { reason: string; since: number; auto_recover: boolean } | null
+  agents: DeckAgent[]
+  pending: { symbol: string; side: Side; confidence: number } | null
+  audit: AuditEntry[]
+  seq: number
+}
+
 export interface Vote {
   agent: string
   family: string

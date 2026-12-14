@@ -82,12 +82,15 @@ line + sparkle); Android icons/splash are rendered from it.
   and `/lab` redirect to `/ai`. UI text says "AI", never "robot".
 - Home: balance hero, AI trader card with one big button ("allow the AI to trade" → consent sheet),
   AI pick, positions, recent trades.
-- AI page (`features/ai/`): `AiControl` (state + three permission levels: analysis only = mode `off`,
-  asks first = `signals` with one-tap `ApproveTrade` (preview → confirm), trades itself = `auto`, only
-  after the consent sheet), settings collapsed inside it (`settings.tsx`: risk, markets, council toggle,
-  kill switch, advanced). Analysis tab: council decision, **professional report** (backend
-  `app/analysis/report.py`: big picture → structure → levels → momentum → liquidity → scenarios → plan),
-  15 agent tiles (6 shown), markets. Tabs "My analysis" (forecasts) and "Backtest".
+- AI page = **Flight Deck** (`features/ai/`, user spec 2026-12-14): `AiControl` card holds the live
+  **autonomy slider** (0 analysis only = mode `off`, 1 with permission = `signals` + one-tap
+  `ApproveTrade`, 2 autonomous = `auto`, only after the consent sheet), the **state + 3-agent pipeline**
+  (Analysis → Risk → Execution, from `GET /bot/deck` / WS topic `deck`), the **Safe Mode banner** and
+  the **emergency stop** (hold button). Settings collapsed inside (`settings.tsx`). Analysis tab:
+  council decision with **strategy card** sheet, **live chart**, professional report
+  (`app/analysis/report.py`), 15 agent tiles (6 shown), **audit log**, markets. Tabs "My analysis",
+  "Backtest". Deck colours are semantic only: green fine, amber attention, red danger, grey idle.
+- Backend deck: `app/execution/deck.py` — pure transition table (ADR-011), safe mode policy, audit.
 - Chart: candles = `Candles3DSeries` (canvas, no three.js); EMA21 #8b93ff, EMA50 #f5b54a; zones and
   structure layers start hidden; 24h stat tiles hidden on phones. The paper broker's order book is
   synthetic and the UI MUST show the "Simulated" badge when `simulated=true`.

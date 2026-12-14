@@ -210,7 +210,8 @@
     "risk_per_trade": "Risk per trade within limit",
     "position_size": "Position size ≥ broker minimum",
     "free_margin": "Enough free margin left",
-    "portfolio_risk": "Correlated portfolio risk under cap"
+    "portfolio_risk": "Correlated portfolio risk under cap",
+    "safe_mode": "Safe mode or emergency stop is active"
   },
   "bot": {
     "title": "AI",
@@ -432,7 +433,9 @@
     "engine_error": "Engine error: {{error}}",
     "connection_lost": "Broker connection lost",
     "connection_restored": "Broker connection restored",
-    "orphaned_positions": "⚠️ {{count}} position(s) are no longer tracked after a restart ({{symbols}}). The AI is NOT protecting them — check your broker now."
+    "orphaned_positions": "⚠️ {{count}} position(s) are no longer tracked after a restart ({{symbols}}). The AI is NOT protecting them — check your broker now.",
+    "safe_mode_on": "⚠️ Safe mode: new trades paused ({{reason}})",
+    "safe_mode_off": "Left safe mode"
   },
   "errors": {
     "network": "Network error — check the connection",
@@ -676,5 +679,81 @@
     "volume": "Volume (lots)",
     "riskAmount": "Risk",
     "autoNote": "Permission given: when conditions line up the AI opens this trade itself."
+  },
+  "deck": {
+    "autonomy": "Autonomy",
+    "level": {
+      "0": "Analysis",
+      "1": "With permission",
+      "2": "Autonomous"
+    },
+    "stateLabel": "State:",
+    "state": {
+      "boot": "Starting",
+      "standby": "Analysis only",
+      "scanning": "Watching the market",
+      "proposing": "Setup found",
+      "awaiting_approval": "Waiting for your permission",
+      "risk_review": "Risk review",
+      "executing": "Sending the order",
+      "monitoring": "Managing positions",
+      "safe_mode": "Safe mode",
+      "halted": "Stopped"
+    },
+    "agentName": {
+      "analysis": "Analysis",
+      "risk": "Risk",
+      "execution": "Execution"
+    },
+    "agent": {
+      "waiting": "Waiting",
+      "scanning": "Watching {{n}} markets",
+      "setup": "{{symbol}}: {{side}} · {{confidence}}%",
+      "approved": "{{symbol}} approved · risk {{risk_pct}}%",
+      "rejected": "{{symbol}} rejected: {{check}}",
+      "managing": "Managing {{n}} positions",
+      "filled": "{{symbol}} opened · {{volume}} lots",
+      "broker_rejected": "Broker rejected: {{reason}}"
+    },
+    "safe": {
+      "title": "Safe mode",
+      "reason": {
+        "data_stale": "Market data went stale",
+        "broker_disconnected": "Lost the connection to the broker",
+        "engine_errors": "Repeated system errors"
+      },
+      "body": "No new trades are opened. Stop-losses and management of open positions keep working.",
+      "auto": "Once the problem is gone the system continues by itself.",
+      "resume": "Resume"
+    },
+    "emergency": "Emergency stop — press and hold",
+    "halted": "The system is on emergency stop",
+    "auditTitle": "Audit log",
+    "auditHint": "Every decision and state change",
+    "auditEmpty": "No entries yet",
+    "auditAll": "All ({{n}})",
+    "log": {
+      "autonomy": "Autonomy: {{from}} → {{to}}",
+      "safe_mode_on": "Safe mode on: {{reason}}",
+      "safe_mode_off": "Left safe mode",
+      "illegal_transition": "Refused transition: {{event}} ({{state}})",
+      "risk": {
+        "approved": "Risk agent: {{symbol}} approved (risk {{risk_pct}}%)",
+        "rejected": "Risk agent: {{symbol}} rejected — {{check}}"
+      },
+      "execution": {
+        "filled": "Execution agent: {{symbol}} {{side}} opened, {{volume}} lots",
+        "broker_rejected": "Execution agent: broker rejected ({{symbol}}, {{reason}})"
+      },
+      "analysis": {
+        "setup": "Analysis agent: {{symbol}} {{side}} setup, confidence {{confidence}}%"
+      }
+    },
+    "strategyOpen": "Strategy card",
+    "strategyTitle": "Strategy card",
+    "agentsAgree": "Agents agreeing",
+    "why": "Why this trade",
+    "scenario": "Scenario",
+    "chart": "Live chart"
   }
 }

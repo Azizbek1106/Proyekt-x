@@ -1,8 +1,7 @@
 /* The AI is the trader: it analyses on its own and trades only with the user's permission.
  * Modes map onto the engine's modes: off = analysis only, signals = asks before every trade,
  * auto = permission given, trades by itself inside the risk limits. */
-import { BellRing, Check, ChevronDown, Eye, ShieldCheck, Zap } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { Check, ChevronDown, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { post } from '@/lib/api'
@@ -16,13 +15,8 @@ import { robotState, StatusDot } from '@/ui/Shell'
 import { Sheet } from '@/ui/Sheet'
 import { Checks } from '@/features/chart/OrderTicket'
 import { AiOrb } from './Orb'
+import { AutonomySlider, DeckStatus, EmergencyStop, SafeModeBanner, useDeck } from './deck'
 import { AiSettings } from './settings'
-
-const MODES: { mode: BotMode; icon: LucideIcon }[] = [
-  { mode: 'off', icon: Eye },
-  { mode: 'signals', icon: BellRing },
-  { mode: 'auto', icon: Zap },
-]
 
 /** Changes the AI's mode; "auto" first asks the user for explicit permission. */
 export function useAiMode() {
@@ -90,6 +84,7 @@ export function AiControl() {
   const isTrader = useIsTrader()
   const { bot, busy, request, sheet } = useAiMode()
   const [settings, setSettings] = useState(false)
+  const deck = useDeck()
   if (!bot) return <Skeleton className="h-72 rounded-[22px]" />
   const state = robotState(bot)
   const locked = !isTrader || busy || Boolean(bot.kill_switch)
@@ -111,36 +106,17 @@ export function AiControl() {
       </div>
       {bot.status === 'warming_up' && <p className="text-accent mt-3 text-xs">{t('bot.warmup', { s: bot.warmup_left })}</p>}
 
-      <div className="mt-4 space-y-2" role="radiogroup" aria-label={t('bot.mode')}>
-        {MODES.map(({ mode, icon: Icon }) => {
-          const on = bot.mode === mode
-          return (
-            <button
-              key={mode}
-              role="radio"
-              aria-checked={on}
-              disabled={locked || on}
-              onClick={() => request(mode)}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-2xl p-3 text-left ring-1 transition-colors disabled:cursor-default',
-                on ? 'bg-grad-soft ring-accent/50' : 'bg-sunken ring-transparent hover:ring-[var(--border)]',
-                locked && !on && 'opacity-50',
-              )}
-            >
-              <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', on ? 'bg-grad text-white' : 'text-muted bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]')}>
-                <Icon className="size-[18px]" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{t(`mode.${mode}`)}</span>
-                <span className="text-muted block text-[11px] leading-snug">{t(`mode.${mode}Hint`)}</span>
-              </span>
-              <span className={cn('grid size-5 shrink-0 place-items-center rounded-full ring-1', on ? 'bg-grad text-white ring-transparent' : 'ring-[var(--border)]')}>
-                {on && <Check className="size-3" strokeWidth={3} />}
-              </span>
-            </button>
-          )
-        })}
+      <div className="mt-4">
+        <AutonomySlider mode={bot.mode} disabled={locked} onChange={request} />
       </div>
+      <div className="border-hairline mt-4 border-t pt-4">
+        <DeckStatus deck={deck} />
+      </div>
+      {deck?.safe_mode && (
+        <div className="mt-3">
+          <SafeModeBanner deck={deck} />
+        </div>
+      )}
       {!bot.demo && <p className="text-bear mt-2 text-xs font-semibold">{t('bot.realLocked')}</p>}
 
       <button
@@ -156,6 +132,9 @@ export function AiControl() {
           <AiSettings />
         </div>
       </Collapse>
+      <div className="mt-2">
+        <EmergencyStop />
+      </div>
       {sheet}
     </Card>
   )
