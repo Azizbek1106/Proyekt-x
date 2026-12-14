@@ -65,40 +65,29 @@ infra/             # docker-compose.yml, Dockerfiles, nginx
 docs/
 ```
 
-## 🎨 Design System (dark glass terminal)
+## 🎨 Design System
 **Current rule (user, 2026-12-14, ADR-010):** keep screens simple, calm and unobtrusive (few buttons, big
 legible numbers, main action in 1–2 taps, light effects only); put the complexity in the backend (it must
 work on its own and explain itself briefly). The APK may grow up to 200 MB (CI enforces the budget).
 When in doubt, choose the simpler UI.
 
-History: original iOS-27 "liquid glass" → user asked for a calm solid design → user then sent three
-concepts ("All-in-One Dark Glassmorphic 3D Terminal", "3D Spatial Candlestick Workspace", "Premium
-Multi-Panel 3D Desktop Platform"). The **latest instruction wins**: dark glass terminal, but ergonomic —
-minimal decoration, legible numbers, no clutter.
-- Background `--bg` #090b10 (dark) / #eef1f5 (light) with `.app-bg`: two faint radial glows + a masked
-  36px grid (`Backdrop` in `ui/Shell.tsx`). Panels float above it on the Z axis.
-- Surfaces: `surface` (cards: translucent `--surface`, `backdrop-filter: blur(18px)`, hairline border,
-  soft shadow) and `surface-raised` (sheets, toasts). `bg-sunken` for inset tiles/inputs.
-- Tokens in `styles.css` as CSS variables (`--bg`, `--surface`, `--surface-2`, `--sunken`, `--fg`,
-  `--fg-muted`, `--border`, `--hairline`, `--accent`, `--accent-solid`, `--accent-ink`, `--info`,
-  `--glow-a`, `--glow-b`, `--chart-*`) for dark and light.
-- Colours: accent teal #2dd4bf (dark) / #0d9488 (light); bull #10b981, bear #ef4444, gold/amber #f5b54a
-  (volatility, EMA50, warnings). Bull/bear only for market direction and danger.
-- Buttons: `btn-3d` utility (top sheen + inset highlight + coloured drop glow via `--btn-glow`) on
-  primary / Buy / Sell / danger. `text-glow` only for the live price. No other glows.
-- Radius: cards 16px (`rounded-2xl`), buttons/inputs 10–12px, badges 6px.
-- Type: Inter / system UI, semibold headings, muted secondary text, `tabular` numbers everywhere.
-- Motion: 150–250ms, `--ease-calm` cubic-bezier(0.2,0,0,1); fades, not bounces. Respect reduced motion.
-- Charts: transparent background (the glass card shows through), grid rgba(255,255,255,.035), text
-  #7d8696 / #5b6472; candles = `Candles3DSeries` (`features/chart/candles3d.ts`, a lightweight-charts
-  custom series that extrudes each body with side/top faces; toggle "3D candles"); EMA21 #2dd4bf,
-  EMA50 #f5b54a. **No three.js** — 3D is plain canvas.
-- Chart page = terminal: watchlist with sparklines (xl) · chart card (price header, 24h stats tiles,
-  range gauge, timeframes, layer chips) · order book + quick Buy/Sell + analysis/ticket tabs · bottom
-  panel (open positions / recent trades). Phones: one column, order book is a tab.
-- Order book comes from `GET /api/v1/market/orderbook`; the paper broker's book is synthetic and the UI
-  MUST show the "Simulated" badge when `simulated=true`.
-- Layout: desktop nav = text tabs in the header; phones = bottom tab bar.
+**Look since 2026-12-14 ("CIBER TRADE AI"):** pure black background with a faint blue/violet aurora
+(`.app-bg`), dark cards (`surface`, radius 22px), one brand gradient blue #3b82f6 → violet #8b5cf6
+(`--grad`; utilities `bg-grad`, `bg-grad-soft`, `text-grad`, `border-grad`), accent #8b93ff. Primary
+buttons, the active tab and the AI orb (`.ai-orb`, `AiOrb` in `features/ai/AiPage.tsx`) use the gradient;
+bull #10b981 / bear #ef4444 only for market direction and danger. Logo = `public/favicon.svg` (rising
+line + sparkle); Android icons/splash are rendered from it.
+- Navigation (5): Home · Chart · **AI** (raised gradient button in the centre of the phone dock) · Robot ·
+  History. Settings = gear in the header. The old "Labs" page is gone (`/lab` redirects to `/ai`).
+- Home: balance hero, robot hero with one big start/stop button, AI pick, positions, recent trades.
+- AI page: council decision (stance, confidence, agreement, plan), 15 agent tiles with reasons, chart
+  analysis, markets scan; tabs "My analysis" (forecasts) and "Backtest".
+- Robot page: state + mode + "15-agent council" toggle, kill switch, risk/markets; everything else in
+  "Advanced settings" (collapsed). Unsaved changes show a floating save bar.
+- Chart: candles = `Candles3DSeries` (canvas, no three.js); EMA21 #8b93ff, EMA50 #f5b54a; zones and
+  structure layers start hidden; 24h stat tiles hidden on phones. The paper broker's order book is
+  synthetic and the UI MUST show the "Simulated" badge when `simulated=true`.
+- Type: Inter / system UI, `tabular` numbers. Motion 150–250ms, respect reduced motion.
 
 ## 🧩 Active Claude Code Assets
 - Slash commands in `.claude/commands/` — use them for repeatable tasks
