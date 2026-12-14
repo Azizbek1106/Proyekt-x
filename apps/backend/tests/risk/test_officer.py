@@ -7,6 +7,7 @@ from decimal import Decimal as D
 
 import pytest
 
+from app.core.config import Settings
 from app.domain.types import AccountInfo, Position, Side, Tick
 from app.market.specs import DEFAULT_SPECS, spec_for
 from app.risk.guardian import EquityGuardian, GuardLimits
@@ -27,7 +28,7 @@ def limits(**kw: object) -> RiskLimits:
     base = dict(
         risk_per_trade_pct=D(1),
         small_account_threshold=D(50),
-        small_account_max_risk_pct=D("0.2"),
+        small_account_max_risk_pct=D("0.1"),
         max_portfolio_risk_pct=D(3),
         max_open_positions=3,
         min_rr=D("1.5"),
@@ -163,7 +164,13 @@ def test_small_account_caps_risk_and_requires_2r() -> None:
     p.tp = D("92500")
     d = evaluate(o, p, account=acct("40"))
     assert d.approved, d.to_dict()
-    assert d.risk_amount <= D("40") * D("0.002")  # 0.2% cap
+    assert d.risk_amount <= D("40") * D("0.001")  # 0.1% cap
+
+
+def test_small_account_default_follows_safety_rule() -> None:
+    # CLAUDE.md rule 4: a $10 account risks at most 0.1% per trade
+    assert Settings.model_fields["SMALL_ACCOUNT_MAX_RISK_PCT"].default == D("0.1")
+    assert Settings.model_fields["SMALL_ACCOUNT_THRESHOLD_USD"].default >= D("10")
 
 
 def test_guardian_kill_blocks_everything() -> None:

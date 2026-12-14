@@ -32,10 +32,10 @@ Manual orders from the Order Ticket go through the same checks (preview → chec
 | Equity | Max risk per trade |
 |---|---|
 | any | `RISK_PER_TRADE_PCT` (default **1%**), hard ceiling **2%** in code |
-| < `SMALL_ACCOUNT_THRESHOLD_USD` ($50) | `SMALL_ACCOUNT_MAX_RISK_PCT` (**0.2%**), micro-lots, TP ≥ 2×SL |
+| < `SMALL_ACCOUNT_THRESHOLD_USD` ($50) | `SMALL_ACCOUNT_MAX_RISK_PCT` (**0.1%**), micro-lots, TP ≥ 2×SL |
 | after 3 losses in a row | × 0.5 until the next winning trade |
 
-Example: $10 account, 0.2% risk = **$0.02** max loss per trade. With most brokers the minimum lot
+Example: $10 account, 0.1% risk = **$0.01** max loss per trade. With most brokers the minimum lot
 is too big for that on many symbols — the robot will then **skip** the trade rather than over-risk.
 That is intended.
 

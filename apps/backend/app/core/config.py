@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     # ── Risk ─────────────────────────────────────────
     RISK_PER_TRADE_PCT: Decimal = Decimal("1.0")
     SMALL_ACCOUNT_THRESHOLD_USD: Decimal = Decimal("50")
-    SMALL_ACCOUNT_MAX_RISK_PCT: Decimal = Decimal("0.2")
+    SMALL_ACCOUNT_MAX_RISK_PCT: Decimal = Decimal("0.1")  # safety rule 4: $10 accounts risk 0.1%
     MAX_DAILY_LOSS_PCT: Decimal = Decimal("5.0")
     MAX_WEEKLY_LOSS_PCT: Decimal = Decimal("10.0")
     MAX_PORTFOLIO_RISK_PCT: Decimal = Decimal("3.0")
