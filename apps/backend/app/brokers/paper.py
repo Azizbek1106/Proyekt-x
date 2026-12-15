@@ -1,4 +1,4 @@
-"""In-memory paper broker on top of the market simulator (or any external price feed).
+"""In-memory paper broker: virtual money on the market simulator or on live exchange prices (ADR-004).
 
 Realism: fills at bid/ask, small random slippage against the trader, commissions/fees, margin,
 SL fills at the worse of stop/current price (gaps), TP fills at the limit price.
@@ -28,7 +28,8 @@ from app.domain.types import (
     SymbolSpec,
     Tick,
 )
-from app.market.simulator import MarketSimulator
+from app.market.base import Market
+from app.market.live import MarketDataUnavailable
 from app.market.specs import DEFAULT_SPECS
 from app.risk.sizing import margin_required, quote_to_account_rate
 
@@ -77,7 +78,7 @@ class PaperBroker(BrokerAdapter):
 
     def __init__(
         self,
-        sim: MarketSimulator,
+        sim: Market,
         start_balance: Decimal = Decimal(1000),
         leverage: int = 100,
         seed: int = 1,
@@ -91,15 +92,35 @@ class PaperBroker(BrokerAdapter):
         self._closed_queue: list[ClosedDeal] = []
         self._rng = random.Random(seed)
         self.max_slippage_ticks = max_slippage_ticks
-        self._specs = {s: DEFAULT_SPECS[s] for s in sim.states}
+        self._specs = {s: DEFAULT_SPECS[s] for s in sim.symbols() if s in DEFAULT_SPECS}
         self._seen_coids: set[str] = set()
 
     # ── lifecycle ────────────────────────────────────
     async def connect(self) -> None:
-        return None
+        await self.sim.start()
 
     async def disconnect(self) -> None:
-        return None
+        await self.sim.stop()
+
+    @property
+    def market(self) -> Market:
+        return self.sim
+
+    def _quote(self, symbol: str) -> Tick | None:
+        """Last known quote; None while a live feed has not delivered this symbol yet."""
+        try:
+            return self.sim.tick(symbol)
+        except MarketDataUnavailable:
+            return None
+
+    def _fresh_quote(self, symbol: str) -> Tick:
+        """A quote good enough to open a trade on (ADR-005: no orders on stale prices)."""
+        tick = self._quote(symbol)
+        if tick is None:
+            raise OrderRejected("no_price", symbol=symbol)
+        if not self.sim.is_fresh(symbol):
+            raise OrderRejected("stale_price", symbol=symbol)
+        return tick
 
     def now(self) -> datetime:
         return self.sim.now
@@ -122,15 +143,17 @@ class PaperBroker(BrokerAdapter):
 
     async def get_ticker(self, symbol: str) -> Tick:
         self.spec(symbol)
-        return self.sim.tick(symbol)
+        return self.sim.tick(symbol)  # MarketDataUnavailable while a live feed connects
 
-    async def get_order_book(self, symbol: str, depth: int = 15) -> OrderBook:
+    async def get_order_book(self, symbol: str, depth: int = 15) -> OrderBook | None:
         """Synthetic depth around the simulated bid/ask — flagged `simulated`, never shown as real.
 
         Sizes are re-drawn once per second (seeded by symbol + second) so the ladder moves like a
         live book without flickering on every poll.
         """
         spec = self.spec(symbol)
+        if not self.sim.simulated:
+            return self.sim.order_book(symbol, depth)  # real exchange depth
         tick = self.sim.tick(symbol)
         step = max(spec.tick_size, spec.round_price(spec.typical_spread / 2))
         rng = random.Random(f"{symbol}:{int(tick.time.timestamp())}")
@@ -146,7 +169,7 @@ class PaperBroker(BrokerAdapter):
         return OrderBook(symbol, tick.time, bids, asks, simulated=True)
 
     def mids(self) -> dict[str, Decimal]:
-        return {s: self.sim.tick(s).mid for s in self._specs}
+        return {s: t.mid for s in self._specs if (t := self._quote(s)) is not None}
 
     # ── account ──────────────────────────────────────
     def _rate(self, spec: SymbolSpec) -> Decimal:
@@ -154,7 +177,9 @@ class PaperBroker(BrokerAdapter):
 
     def _mark(self, pos: Position) -> None:
         spec = self._specs[pos.symbol]
-        tick = self.sim.tick(pos.symbol)
+        tick = self._quote(pos.symbol)
+        if tick is None:
+            return  # keep the last mark until the feed delivers this symbol
         px = tick.price_for(pos.side, opening=False)
         pos.current_price = px
         pos.unrealized_pnl = (
@@ -191,7 +216,7 @@ class PaperBroker(BrokerAdapter):
             raise OrderRejected("no_stop_loss")
         if req.volume < spec.min_volume or req.volume > spec.max_volume:
             raise OrderRejected("invalid_volume", volume=str(req.volume))
-        tick = self.sim.tick(req.symbol)
+        tick = self._fresh_quote(req.symbol)
         price = tick.price_for(req.side) + req.side.sign * self._slip(spec)
         if (req.side is Side.BUY and req.sl >= price) or (req.side is Side.SELL and req.sl <= price):
             raise OrderRejected("invalid_stops", sl=str(req.sl), price=str(price))
@@ -226,7 +251,9 @@ class PaperBroker(BrokerAdapter):
     async def modify_order(self, position_id: str, sl: Decimal | None, tp: Decimal | None) -> Position:
         pos = self._get(position_id)
         spec = self._specs[pos.symbol]
-        tick = self.sim.tick(pos.symbol)
+        tick = self._quote(pos.symbol)
+        if tick is None:
+            raise OrderRejected("no_price", symbol=pos.symbol)
         px = tick.price_for(pos.side, opening=False)
         if sl is not None:
             sl = spec.round_price(sl)
@@ -289,7 +316,10 @@ class PaperBroker(BrokerAdapter):
             raise OrderRejected("invalid_volume", volume=str(volume))
         if vol < pos.volume and pos.volume - vol < spec.min_volume:
             vol = pos.volume  # never leave an un-closable remainder
-        px = self.sim.tick(pos.symbol).price_for(pos.side, opening=False) - pos.side.sign * self._slip(spec)
+        tick = self._quote(pos.symbol)  # closing (kill switch too) works on the last known price
+        if tick is None:
+            raise OrderRejected("no_price", symbol=pos.symbol)
+        px = tick.price_for(pos.side, opening=False) - pos.side.sign * self._slip(spec)
         return self._close(pos, vol, px, reason)
 
     async def get_open_positions(self) -> list[Position]:
@@ -304,7 +334,9 @@ class PaperBroker(BrokerAdapter):
     def process_protection(self) -> list[ClosedDeal]:
         deals: list[ClosedDeal] = []
         for pos in list(self.positions.values()):
-            tick = self.sim.tick(pos.symbol)
+            tick = self._quote(pos.symbol)
+            if tick is None:
+                continue
             px = tick.price_for(pos.side, opening=False)
             if pos.sl is not None and (px <= pos.sl if pos.side is Side.BUY else px >= pos.sl):
                 exit_px = min(px, pos.sl) if pos.side is Side.BUY else max(px, pos.sl)
@@ -334,7 +366,7 @@ class PaperBroker(BrokerAdapter):
             "positions": [_dump(p) for p in self.positions.values()],
             "history": [_dump(d) for d in self.history[-HISTORY_KEEP:]],
             "pending": [_dump(d) for d in self._closed_queue],  # closed but not journaled yet
-            "prices": {sym: st.price for sym, st in self.sim.states.items()},
+            "prices": self.sim.prices(),
         }
 
     def restore(self, snap: dict[str, Any]) -> None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from app.brokers.base import BrokerAdapter
 from app.core.config import Settings
+from app.market.base import Market
 from app.market.simulator import MarketSimulator
 
 
@@ -11,8 +12,16 @@ def create_broker(s: Settings, sim: MarketSimulator | None = None) -> BrokerAdap
     if s.BROKER == "paper":
         from app.brokers.paper import PaperBroker
 
-        sim = sim or MarketSimulator(s.symbols, seed=s.SIM_SEED, speed=s.SIM_SPEED)
-        return PaperBroker(sim, s.PAPER_START_BALANCE, s.PAPER_LEVERAGE)
+        market: Market
+        if sim is not None:
+            market = sim
+        elif s.MARKET_DATA == "binance":
+            from app.market.binance import binance_market
+
+            market = binance_market(s.symbols, stream_url=s.MARKET_STREAM_URL, api_url=s.MARKET_API_URL)
+        else:
+            market = MarketSimulator(s.symbols, seed=s.SIM_SEED, speed=s.SIM_SPEED)
+        return PaperBroker(market, s.PAPER_START_BALANCE, s.PAPER_LEVERAGE)
     if s.BROKER in ("binance", "bybit"):
         from app.brokers.ccxt_adapter import CcxtSpotBroker
 

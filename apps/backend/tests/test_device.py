@@ -11,14 +11,14 @@ from pathlib import Path
 import pytest
 
 from app.core.config import override_settings
-from app.device import DeviceServer, device_env
+from app.device import DeviceServer, device_env, save_device_prefs
 
 
 @pytest.fixture
 async def device(tmp_path: Path) -> AsyncIterator[DeviceServer]:
     saved = dict(os.environ)
     srv = DeviceServer()
-    await srv.start(str(tmp_path), env={"WARMUP_SECONDS": "0"})
+    await srv.start(str(tmp_path), env={"WARMUP_SECONDS": "0", "MARKET_DATA": "sim"})  # offline in tests
     try:
         yield srv
     finally:
@@ -34,6 +34,30 @@ def test_device_env_is_demo_only_and_keeps_its_secret(tmp_path: Path) -> None:
     assert env["DATABASE_URL"].startswith("sqlite:///")  # thread-free mode
     assert len(env["SECRET_KEY"]) >= 32
     assert device_env(tmp_path)["SECRET_KEY"] == env["SECRET_KEY"]  # stable across restarts
+
+
+def test_device_uses_real_prices_unless_the_user_picks_the_simulator(tmp_path: Path) -> None:
+    env = device_env(tmp_path)
+    assert env["MARKET_DATA"] == "binance" and env["DEVICE_RUNTIME"] == "true"
+    save_device_prefs(tmp_path, market_data="sim")
+    assert device_env(tmp_path)["MARKET_DATA"] == "sim"
+    (tmp_path / "device.json").write_text("{broken")
+    assert device_env(tmp_path)["MARKET_DATA"] == "binance"  # a damaged file falls back to the default
+
+
+async def test_price_source_is_chosen_in_the_app_for_the_next_start(
+    device: DeviceServer, tmp_path: Path
+) -> None:
+    creds = json.dumps({"email": "src@robot.app", "password": "device-password-123"}).encode()
+    hdr = {"content-type": "application/json"}
+    status, _, body = await device.request("POST", "/api/v1/auth/register", hdr, creds)
+    auth = {**hdr, "authorization": f"Bearer {json.loads(body)['access_token']}"}
+    status, _, body = await device.request("GET", "/api/v1/bot/market", auth, None)
+    info = json.loads(body)
+    assert status == 200 and info["source"] == "sim" and info["simulated"] and info["can_change"]
+    status, _, body = await device.request("PUT", "/api/v1/bot/market", auth, b'{"source": "binance"}')
+    assert status == 200 and json.loads(body) == {"choice": "binance", "restart": True}
+    assert json.loads((tmp_path / "device.json").read_text())["market_data"] == "binance"
 
 
 async def test_refuses_anything_but_demo(tmp_path: Path) -> None:

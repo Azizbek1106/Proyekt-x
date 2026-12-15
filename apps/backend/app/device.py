@@ -5,7 +5,8 @@ There is no network server on the phone. The app's web worker calls `DeviceServe
 in-process, so every rule (risk officer, guardian, kill switch, journal) is the same code as on a server.
 
 Safety: the device runtime is demo-only. `start()` forces `DEMO_MODE=true` and the paper broker, and
-refuses to run otherwise. Real money stays a server-only, manual decision (docs/go-live-checklist.md).
+refuses to run otherwise. Prices are real (Binance over a direct WebSocket) unless the user picks the
+offline simulator. Real money stays a server-only, manual decision (docs/go-live-checklist.md).
 """
 
 from __future__ import annotations
@@ -42,16 +43,37 @@ def install_thread_shims() -> None:
     anyio.to_thread.run_sync = run_sync  # type: ignore[assignment]
 
 
+PREFS_FILE = "device.json"  # choices made in the app that apply at the next start (e.g. price source)
+
+
+def device_prefs(data_dir: Path) -> dict[str, Any]:
+    try:
+        data = json.loads((data_dir / PREFS_FILE).read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_device_prefs(data_dir: Path, **changes: Any) -> dict[str, Any]:
+    prefs = {**device_prefs(data_dir), **changes}
+    (data_dir / PREFS_FILE).write_text(json.dumps(prefs))
+    return prefs
+
+
 def device_env(data_dir: Path) -> dict[str, str]:
     """Settings for the phone. The secret key is created once and kept in the app's private storage."""
     data_dir.mkdir(parents=True, exist_ok=True)
     key_file = data_dir / "secret.key"
     if not key_file.exists():
         key_file.write_text(secrets.token_urlsafe(48))
+    market = device_prefs(data_dir).get("market_data")
     return {
         "APP_ENV": "development",
         "DEMO_MODE": "true",
         "BROKER": "paper",
+        "DEVICE_RUNTIME": "true",
+        # ADR-004: demo = virtual money + real prices (Binance over a direct WebSocket from the phone)
+        "MARKET_DATA": market if market in ("sim", "binance") else "binance",
         "DATA_DIR": str(data_dir),
         "DATABASE_URL": f"sqlite:///{data_dir / 'robot.db'}",  # thread-free mode (see core/db.py)
         "SECRET_KEY": key_file.read_text().strip(),

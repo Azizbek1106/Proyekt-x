@@ -243,3 +243,7 @@ async def test_flight_deck_endpoints(app_client) -> None:  # type: ignore[no-unt
     assert isinstance(d["audit"], list)
     r = await client.post("/api/v1/bot/safe-mode/resume", headers=auth(tok))
     assert r.status_code == 409
+    r = await client.get("/api/v1/bot/market", headers=auth(tok))
+    assert r.status_code == 200 and r.json()["source"] == "sim" and r.json()["can_change"] is False
+    r = await client.put("/api/v1/bot/market", headers=auth(tok), json={"source": "binance"})
+    assert r.status_code == 409  # on a server the price source is MARKET_DATA in .env

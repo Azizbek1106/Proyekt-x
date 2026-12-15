@@ -19,7 +19,7 @@ from decimal import Decimal
 
 import numpy as np
 
-from app.domain.types import Candle, Tick, tf_seconds
+from app.domain.types import Candle, OrderBook, Tick, tf_seconds
 from app.market.specs import DEFAULT_SPECS, SIM_PARAMS
 
 REGIMES = ("trend_up", "trend_down", "range", "volatile")
@@ -61,6 +61,9 @@ class _SymbolState:
 
 
 class MarketSimulator:
+    source = "sim"
+    simulated = True
+
     def __init__(
         self,
         symbols: list[str],
@@ -218,6 +221,34 @@ class MarketSimulator:
     @property
     def now(self) -> datetime:
         return datetime.fromtimestamp(self.clock, UTC)
+
+    # the `Market` interface shared with live prices (app/market/base.py)
+    async def start(self) -> None:
+        return None
+
+    async def stop(self) -> None:
+        return None
+
+    def symbols(self) -> list[str]:
+        return list(self.states)
+
+    def ready(self, symbol: str) -> bool:
+        return symbol in self.states
+
+    def is_fresh(self, symbol: str) -> bool:
+        return symbol in self.states
+
+    def fresh(self) -> bool:
+        return True
+
+    def order_book(self, symbol: str, depth: int = 15) -> OrderBook | None:
+        return None  # the paper broker draws a labelled synthetic book instead
+
+    def prices(self) -> dict[str, float]:
+        return {sym: st.price for sym, st in self.states.items()}
+
+    def info(self) -> dict[str, object]:
+        return {"source": self.source, "simulated": True, "connected": True, "fresh": True, "error": None}
 
     def tick(self, symbol: str) -> Tick:
         st = self.states[symbol]

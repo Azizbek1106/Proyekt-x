@@ -56,6 +56,13 @@ class Settings(BaseSettings):
     SIM_SPEED: float = 20.0  # simulated seconds per real second (paper market only)
     SIM_SEED: int = 42
     SYMBOLS: str = "EURUSD,GBPUSD,USDJPY,XAUUSD,BTCUSDT,ETHUSDT"
+    # Prices for the paper broker: "sim" = synthetic simulator (offline, tests), "binance" = real Binance
+    # spot prices over a direct WebSocket (no key; ADR-004: demo = virtual money + real prices).
+    MARKET_DATA: Literal["sim", "binance"] = "sim"
+    LIVE_SYMBOLS: str = "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT"
+    MARKET_STREAM_URL: str = ""  # empty = Binance's market-data-only stream host (override for tests)
+    MARKET_API_URL: str = ""  # empty = Binance WebSocket API
+    DEVICE_RUNTIME: bool = False  # set by app/device.py: the backend runs inside the phone app
     MT5_LOGIN: str = ""
     MT5_PASSWORD: str = ""
     MT5_SERVER: str = ""
@@ -123,7 +130,8 @@ class Settings(BaseSettings):
 
     @property
     def symbols(self) -> list[str]:
-        return [s.strip().upper() for s in self.SYMBOLS.split(",") if s.strip()]
+        raw = self.LIVE_SYMBOLS if self.BROKER == "paper" and self.MARKET_DATA != "sim" else self.SYMBOLS
+        return [s.strip().upper() for s in raw.split(",") if s.strip()]
 
     @property
     def cors_origins(self) -> list[str]:

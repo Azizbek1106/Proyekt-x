@@ -258,6 +258,30 @@ async def account_setup(engine: EngineDep, settings: SettingsDep, p: PrincipalDe
     }
 
 
+class MarketSourceIn(BaseModel):
+    source: Literal["binance", "sim"]
+
+
+@router.get("/market")
+async def market(engine: EngineDep, settings: SettingsDep, p: PrincipalDep) -> dict[str, Any]:
+    """Where prices come from (real exchange or the offline simulator) and whether they are fresh."""
+    return {**engine.market_info(), "choice": settings.MARKET_DATA, "can_change": settings.DEVICE_RUNTIME}
+
+
+@router.put("/market")
+async def set_market(
+    body: MarketSourceIn, engine: EngineDep, settings: SettingsDep, p: TraderDep
+) -> dict[str, Any]:
+    """Phone only: pick the price source for the next start. On a server it is `MARKET_DATA` in `.env`."""
+    if not settings.DEVICE_RUNTIME:
+        raise api_error("market_source_in_env", 409)
+    from app.device import save_device_prefs
+
+    save_device_prefs(settings.DATA_DIR, market_data=body.source)
+    await engine.journal.audit("market_source", p.id, {"source": body.source})
+    return {"choice": body.source, "restart": body.source != settings.MARKET_DATA}
+
+
 @router.get("/deck")
 async def deck(engine: EngineDep, p: PrincipalDep) -> dict[str, Any]:
     """Flight deck: state machine, the three agents, safe mode and the audit log."""

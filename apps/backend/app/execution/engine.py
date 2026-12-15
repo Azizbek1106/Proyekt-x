@@ -44,6 +44,7 @@ from app.execution.deck import Deck, Event, State
 from app.execution.journal import Journal
 from app.execution.killswitch import KillSwitch
 from app.execution.trailing import ManageConfig, ModifySL, PartialClose, manage
+from app.market.live import MarketDataUnavailable
 from app.risk.guardian import EquityGuardian, GuardLimits, GuardState
 from app.risk.officer import Check, Decision, Proposal, RiskLimits, RiskOfficer
 from app.risk.portfolio import correlation_matrix
@@ -161,7 +162,7 @@ class TradingEngine:
             raise RuntimeError("DEMO_MODE=true but the broker account is REAL — refusing to start")
         self.connected = True
         if isinstance(self.broker, PaperBroker):
-            paper = await kv_get(self.db.sessionmaker, PAPER_KEY)
+            paper = await kv_get(self.db.sessionmaker, self._paper_key())
             if paper:
                 try:
                     self.broker.restore(paper)
@@ -220,7 +221,23 @@ class TradingEngine:
         """State that must survive a restart (the journal itself is written as things happen)."""
         await kv_set(self.db.sessionmaker, "guardian", self.guardian.snapshot())
         if isinstance(self.broker, PaperBroker):
-            await kv_set(self.db.sessionmaker, PAPER_KEY, self.broker.snapshot())
+            await kv_set(self.db.sessionmaker, self._paper_key(), self.broker.snapshot())
+
+    def _paper_key(self) -> str:
+        """One virtual account per price source: simulator money never mixes with real-price demo."""
+        src = self.broker.market.source if isinstance(self.broker, PaperBroker) else ""
+        return PAPER_KEY if src in ("", "sim") else f"{PAPER_KEY}:{src}"
+
+    def market_info(self) -> dict[str, Any]:
+        if isinstance(self.broker, PaperBroker):
+            return self.broker.market.info()
+        return {
+            "source": self.broker.name,
+            "simulated": False,
+            "connected": self.connected,
+            "fresh": self._data_fresh(),
+            "error": None,
+        }
 
     def _apply_cfg(self) -> None:
         self.officer.limits = RiskLimits.from_settings(
@@ -406,7 +423,10 @@ class TradingEngine:
         htf = htf or self.s.HIGHER_TIMEFRAME
         ltf_c = await self.broker.get_candles(symbol, tf, 400)
         htf_c = await self.broker.get_candles(symbol, htf, 300)
-        tick = await self.broker.get_ticker(symbol)
+        try:
+            tick = await self.broker.get_ticker(symbol)
+        except MarketDataUnavailable:  # live feed still connecting: nothing to analyse yet
+            return None, None
         ctx = await asyncio.to_thread(build_context, symbol, tf, ltf_c, htf_c, float(tick.spread))
         if ctx is None:
             return None, None
@@ -821,6 +841,7 @@ class TradingEngine:
             "timeframe": self.s.TRADING_TIMEFRAME,
             "htf": self.s.HIGHER_TIMEFRAME,
             "deck_state": self.deck.state.value,
+            "market": self.market_info(),
         }
 
     async def _publish_status(self) -> None:
@@ -830,7 +851,7 @@ class TradingEngine:
     # ── flight deck helpers ──────────────────────────────────────
     def _data_fresh(self) -> bool:
         if isinstance(self.broker, PaperBroker):
-            return True
+            return self.broker.market.fresh()
         return time.monotonic() - self._last_tick_ok < MARKET_STALE_SEC
 
     def _deck_risk(self, p: Proposal, decision: Decision) -> None:
