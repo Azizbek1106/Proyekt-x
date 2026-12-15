@@ -148,8 +148,21 @@ export interface BotStatus {
   server_time: string
   timeframe: string
   htf: string
+  market?: MarketInfo
   account?: Account
   positions?: Position[]
+}
+
+/** Where prices come from: a real exchange over a direct WebSocket, or the offline simulator. */
+export interface MarketInfo {
+  source: 'sim' | 'binance' | 'binance-testnet' | string
+  simulated: boolean
+  connected: boolean
+  fresh: boolean
+  error: string | null
+  age_sec?: Record<string, number | null>
+  choice?: 'sim' | 'binance'
+  can_change?: boolean
 }
 
 export interface Reason {

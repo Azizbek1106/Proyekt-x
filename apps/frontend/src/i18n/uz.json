@@ -468,7 +468,10 @@
     "unknown": "Kutilmagan xatolik ({{code}})",
     "internal_error": "Server xatosi — hodisa jurnalga yozildi",
     "validation_error": "Kiritilgan qiymatlarni tekshiring",
-    "broker_unavailable": "Broker vaqtincha ishlamayapti — birozdan so'ng urinib ko'ring"
+    "broker_unavailable": "Broker vaqtincha ishlamayapti — birozdan so'ng urinib ko'ring",
+    "market_source_in_env": "Serverda narx manbai .env faylida o'zgartiriladi",
+    "stale_price": "Narx eskirgan — savdo ochilmadi",
+    "no_price": "Bu bozor uchun narx hali kelmadi"
   },
   "time": {
     "now": "hozir",
@@ -637,7 +640,7 @@
     "demoLine": "Virtual pul · {{amount}}",
     "realLine": "{{broker}} · haqiqiy pul",
     "realProgress": "{{done}}/{{total}} qadam tayyor",
-    "demoNote": "Demo — virtual pul bilan to'liq ishlaydigan hisob: AI, uning agentlari va savdolar haqiqiydek ishlaydi. Narxlar hozircha simulyatordan.",
+    "demoNote": "Demo — virtual pul bilan to'liq ishlaydigan hisob: AI, uning agentlari va savdolar haqiqiydek ishlaydi. Narxlar manbai pastda ko'rsatilgan.",
     "deviceNote": "AI shu telefonning o'zida ishlayapti: faqat demo va faqat ilova ochiq turganda. Real savdo uchun AI o'z serveringizda 24/7 ishlashi kerak.",
     "stepsTitle": "Real hisob uchun qadamlar",
     "step": {
@@ -755,5 +758,22 @@
     "why": "Nega bu savdo",
     "scenario": "Ssenariy",
     "chart": "Jonli grafik"
+  },
+  "market": {
+    "title": "Narxlar manbai",
+    "binance": "Binance — haqiqiy narxlar",
+    "binanceLine": "To'g'ridan-to'g'ri soket orqali, kalitsiz. Demo hisob virtual pul bilan haqiqiy bozorda savdo qiladi.",
+    "sim": "Simulyatsiya",
+    "simLine": "Internetsiz sinov uchun. Bu haqiqiy bozor emas.",
+    "live": "Ulangan · {{age}} s oldin yangilandi",
+    "connecting": "Binance'ga ulanmoqda…",
+    "failed": "Binance'ga ulanib bo'lmadi. Internetni tekshiring; ba'zi provayderlar Binance'ni yopadi.",
+    "stale": "Narxlar kechikmoqda — yangi savdo ochilmaydi",
+    "offline": "Oflayn simulyator ishlayapti",
+    "restart": "Tanlov AI qayta ishga tushganda kuchga kiradi. Hozir qayta ishga tushiraymi?",
+    "restartNow": "Qayta ishga tushirish",
+    "serverNote": "Serverda manba .env faylidagi MARKET_DATA bilan tanlanadi.",
+    "pairs": "Bozorlar: BTC, ETH, BNB, SOL, XRP (USDT ga nisbatan)",
+    "real": "HAQIQIY NARX"
   }
 }

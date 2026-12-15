@@ -468,7 +468,10 @@
     "unknown": "Unexpected error ({{code}})",
     "internal_error": "Server error — the incident was logged",
     "validation_error": "Please check the highlighted values",
-    "broker_unavailable": "Broker is unavailable — try again shortly"
+    "broker_unavailable": "Broker is unavailable — try again shortly",
+    "market_source_in_env": "On a server the price source is changed in the .env file",
+    "stale_price": "Price is stale — no trade opened",
+    "no_price": "No price for this market yet"
   },
   "time": {
     "now": "just now",
@@ -637,7 +640,7 @@
     "demoLine": "Virtual money · {{amount}}",
     "realLine": "{{broker}} · real money",
     "realProgress": "{{done}}/{{total}} steps done",
-    "demoNote": "Demo is a fully working account with virtual money: the AI, its agents and trades work like the real thing. Prices come from the simulator for now.",
+    "demoNote": "Demo is a fully working account with virtual money: the AI, its agents and trades work like the real thing. The price source is shown below.",
     "deviceNote": "The AI is running on this phone: demo only, and only while the app is open. Real trading needs the AI running 24/7 on your own server.",
     "stepsTitle": "Steps for a real account",
     "step": {
@@ -755,5 +758,22 @@
     "why": "Why this trade",
     "scenario": "Scenario",
     "chart": "Live chart"
+  },
+  "market": {
+    "title": "Price source",
+    "binance": "Binance — real prices",
+    "binanceLine": "Direct socket, no keys. The demo account trades virtual money on the real market.",
+    "sim": "Simulation",
+    "simLine": "For testing without internet. This is not the real market.",
+    "live": "Connected · updated {{age}} s ago",
+    "connecting": "Connecting to Binance…",
+    "failed": "Could not reach Binance. Check the internet; some providers block Binance.",
+    "stale": "Prices are delayed — no new trades are opened",
+    "offline": "Offline simulator is running",
+    "restart": "The choice applies when the AI restarts. Restart now?",
+    "restartNow": "Restart",
+    "serverNote": "On a server the source is MARKET_DATA in the .env file.",
+    "pairs": "Markets: BTC, ETH, BNB, SOL, XRP (vs USDT)",
+    "real": "REAL PRICE"
   }
 }
