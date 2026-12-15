@@ -134,6 +134,10 @@ Android app = Capacitor 9 shell in `apps/frontend/android` (UI bundled, user ent
 APK is built only by `.github/workflows/android.yml` (no Android SDK in dev containers; signed with one
 cached key so updates install over old versions). Phone-only server setup: `infra/install.sh` +
 `infra/docker-compose.lite.yml` (SQLite, Caddy HTTPS via sslip.io).
+Prices: `MARKET_DATA=sim|binance` (`app/market/`): `binance` = real Binance spot prices over a direct
+WebSocket (no key; `live.py` state, `binance.py` feed, `sockets.py` port with a `websockets` adapter and a
+browser-WebSocket adapter for Pyodide). Stale > 10 s → no new orders + Safe Mode. Server default is still
+`sim` (tests, offline); the phone defaults to `binance` (Settings → "Narxlar manbai" switches it).
 On-device mode ("run on this phone", DEMO + paper only): the backend runs in a web worker via Pyodide
 (`app/device.py`, `src/lib/device/`, `device://` URLs through `src/lib/transport.ts`); thread-free DB
 mode for plain `sqlite:///` URLs (run tests with `TEST_DB_DRIVER=sqlite` too); runtime assets from
@@ -150,6 +154,7 @@ Deviations from "Tech choices" (deliberate, keep unless the user decides otherwi
 - Pyodide (WebAssembly CPython) is an extra runtime for the on-device demo mode only; the server stack is unchanged.
 - The paper account persists across restarts (key-value table `paper_account`); the market simulator is
   rebased onto the saved prices.
+- Market data: Binance via direct WebSockets is hand-written (no python-binance / ccxt for streams).
 - Brokers: paper ✅, Binance/Bybit spot via ccxt (fake-exchange tested, needs testnet verification),
   MT5 (needs Windows verification). OANDA not implemented.
 

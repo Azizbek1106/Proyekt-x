@@ -14,7 +14,7 @@ Bu ro'yxatda ✅ belgisi faqat haqiqatan ishlaydigan va tekshirilgan narsaga qo'
 emas**: eng katta bo'shliqlar pastda yozilgan.
 
 <!-- SUMMARY:START -->
-**Holat:** 266 / 500 bajarildi, 91 qisman, 121 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
+**Holat:** 278 / 500 bajarildi, 90 qisman, 110 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
 
 | # | Modul | ✅ | 🟡 | ⬜ | 🔒 | ⏸ |
 |---|---|---|---|---|---|---|
@@ -23,13 +23,13 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 | 3 | Premium UI/UX | 14 | 2 | 9 | 0 | 0 |
 | 4 | Autentifikatsiya va hisoblar | 17 | 2 | 6 | 0 | 0 |
 | 5 | Ma'lumotlar bazasi | 14 | 3 | 8 | 0 | 0 |
-| 6 | Market data (haqiqiy narxlar) | 0 | 5 | 19 | 1 | 0 |
+| 6 | Market data (haqiqiy narxlar) | 9 | 4 | 11 | 1 | 0 |
 | 7 | Grafik | 15 | 3 | 6 | 0 | 1 |
 | 8 | Indikatorlar | 21 | 3 | 1 | 0 | 0 |
 | 9 | AI tahlil dvigateli | 13 | 8 | 3 | 1 | 0 |
 | 10 | Strategiyalar | 14 | 5 | 6 | 0 | 0 |
 | 11 | Risk boshqaruvi | 21 | 1 | 3 | 0 | 0 |
-| 12 | Demo savdo | 13 | 4 | 6 | 2 | 0 |
+| 12 | Demo savdo | 16 | 4 | 3 | 2 | 0 |
 | 13 | Broker integratsiyalari | 6 | 8 | 7 | 4 | 0 |
 | 14 | Real order bajarish | 12 | 8 | 4 | 1 | 0 |
 | 15 | Avtonom robot | 20 | 3 | 0 | 1 | 1 |
@@ -38,7 +38,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 | 18 | Bildirishnomalar va tillar | 10 | 5 | 6 | 3 | 1 |
 | 19 | Xavfsizlik va testlar | 15 | 1 | 7 | 2 | 0 |
 | 20 | Deploy va production | 12 | 5 | 7 | 1 | 0 |
-| | **Jami** | **266** | **91** | **121** | **17** | **5** |
+| | **Jami** | **278** | **90** | **110** | **17** | **5** |
 <!-- SUMMARY:END -->
 
 ## Eng katta bo'shliqlar (halol)
@@ -223,30 +223,30 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 
 ## 6. Market data (haqiqiy narxlar)
 
-- ⬜ **6.01** Market data adapter interfeysi (narx + provenance, ADR-005)
-- ⬜ **6.02** Kripto: Binance ochiq REST/WebSocket (kalitsiz)
+- 🟡 **6.01** Market data adapter interfeysi (narx + provenance, ADR-005) — `app/market/base.py` (`Market`), manba/vaqt/yangilik holati bor; `latency_ms` hali yo'q
+- ✅ **6.02** Kripto: Binance ochiq WebSocket (kalitsiz) — `app/market/binance.py`; soxta server bilan sinov (`tests/market/test_binance_feed.py`)
 - ⬜ **6.03** Kripto: Bybit ochiq API (zaxira manba)
 - 🔒 **6.04** Forex va oltin: OANDA practice oqimi (demo hisob va token kerak); zaxira — MT5 demo yoki IBKR paper
 - ⬜ **6.05** Indekslar: OANDA practice CFD; manba bo'lmasa "mavjud emas" deb ko'rsatiladi
 - ⬜ **6.06** Aksiyalar: Alpaca IEX (bepul akkaunt); IEX bozorning bir qismi ekani belgilanadi
 - ⬜ **6.07** Har narxda: manba, vaqt, kechikish, instrument, bozor holati
 - ⬜ **6.08** Bozor holati: ochiq/yopiq, dam olish kunlari, sessiyalar
-- ⬜ **6.09** Eskirgan ma'lumot detektori
-- ⬜ **6.10** Ekranda "kechikkan" va "mavjud emas" belgilari
+- ✅ **6.09** Eskirgan ma'lumot detektori — kripto 10 s (ADR-005), Safe Mode'ga ulangan; testlar bor
+- ✅ **6.10** Ekranda "kechikkan" va "mavjud emas" belgilari — AI kartasidagi narx qatori, Sozlamalar → Narxlar manbai
 - ⬜ **6.11** Bepul limitlarni hisobga olish (rate limit)
-- ⬜ **6.12** WebSocket uzilsa qayta ulanish (backoff)
-- 🟡 **6.13** Tarixiy shamlarni yuklash — ccxt broker orqali bor
-- 🟡 **6.14** Shamlarni yig'ish 1m → 5m…1d — simulyatorda bor
+- ✅ **6.12** WebSocket uzilsa qayta ulanish (backoff 1→60 s) — test + qo'lda sinov (server o'chirildi/yoqildi, Safe Mode o'zi tiklandi)
+- ✅ **6.13** Tarixiy shamlarni yuklash — WebSocket API `klines`, har vaqt oralig'i uchun 1000 ta
+- ✅ **6.14** Shamlarni yig'ish 1m → 5m…1d — jonli oqimda ham (hajm ikki marta sanalmaydi, test bor)
 - ⬜ **6.15** Simulyatorni faqat testlarga cheklash
-- ⬜ **6.16** Telefon rejimida haqiqiy narxlar
+- ✅ **6.16** Telefon rejimida haqiqiy narxlar — brauzerning WebSocket'i (Pyodide); Pages nusxasida soxta serverga yo'naltirib sinaldi
 - 🟡 **6.17** Instrument spetsifikatsiyalari — statik `specs.py`, brokerdan olinmaydi
 - 🟡 **6.18** Spread va komissiya ma'lumotlari
-- 🟡 **6.19** Order book — sintetik, "Simulated" belgisi bilan
+- ✅ **6.19** Order book — jonli rejimda Binance'ning haqiqiy 10 darajasi; simulyatorda sintetik va belgili
 - ⬜ **6.20** Bir nechta manba: ustuvorlik va zaxira
 - ⬜ **6.21** Vaqt sinxronizatsiyasi (manba va server)
 - ⬜ **6.22** Yozib olingan ma'lumotlar bilan testlar
-- ⬜ **6.23** Sozlamalar → "Ma'lumot manbalari" sahifasi
-- ⬜ **6.24** Manba holati monitoringi
+- ✅ **6.23** Sozlamalar → "Narxlar manbai" kartasi (telefonda tanlanadi, serverda `.env`)
+- 🟡 **6.24** Manba holati monitoringi — ulanish, yangilik, xato `GET /bot/market`; tarix/grafik yo'q
 - ⬜ **6.25** Hujjat: manbalar, limitlar, kechikishlar
 
 ## 7. Grafik
@@ -394,13 +394,13 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 - ✅ **12.01** Paper broker: fill, slippage, komissiya, margin
 - ✅ **12.02** Virtual balans
 - ✅ **12.03** Paper hisob qayta ishga tushganda saqlanadi
-- ⬜ **12.04** Paper broker haqiqiy narxlarda (6-modulga bog'liq)
-- ⬜ **12.05** Sintetik narxlarni ekranda "SIMULYATSIYA" deb belgilash (12.04 gacha)
+- ✅ **12.04** Paper broker haqiqiy narxlarda — eskirgan narxda order ochilmaydi (`stale_price`), alohida virtual hisob
+- ✅ **12.05** Sintetik narxlarni ekranda "SIMULYATSIYA" deb belgilash; haqiqiysi "HAQIQIY NARX"
 - ✅ **12.06** Demo natijalari alohida saqlanadi (`Trade.mode`)
 - 🟡 **12.07** Demo balansni qayta boshlash — telefonda bor, serverda yo'q
 - ⬜ **12.08** Demo boshlang'ich balansini tanlash ($10–$10 000)
 - ✅ **12.09** Telefonda demo (Pyodide)
-- ⬜ **12.10** Telefondagi demo haqiqiy narxlarda
+- ✅ **12.10** Telefondagi demo haqiqiy narxlarda (standart; simulyator — tanlov bilan)
 - ✅ **12.11** Demo va Real chalkashmaydi (DEMO belgisi)
 - ✅ **12.12** Demo order testlari
 - ✅ **12.13** Takroriy order testi (paper)
@@ -658,3 +658,4 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 | 2026-12-14 | Robot AI'ga qo'shildi: ruxsat rejimlari, bitimni tasdiqlash | `features/ai/control.tsx`, `AiPage.tsx`, `settings.tsx`, `App.tsx` (`/bot`, `/lab` → `/ai`) | `make check` ✓ (133 pytest, 37 vitest) |
 | 2026-12-14 | Flight Deck: holatlar mashinasi, 3 agent, Safe Mode, audit, avtonomiya slayderi, favqulodda to'xtatish; 1.13 qisman | `app/execution/deck.py`, `engine.py`, `api/bot.py`, `features/ai/deck.tsx`, ADR-011 | `test_deck.py` 10/10, `test_engine.py` +3, `make check` ✓; brauzerda slayder + rozilik oqimi sinovi |
 | 2026-12-14 | Bepul veb-ilova (GitHub Pages), AI brauzerda (faqat DEMO) | `.github/workflows/pages.yml`, `vite.config.ts`, `lib/server.ts` | Pages nusxasida sinov: ishga tushish ~11 s, `/Proyekt-x/ai` havolasi ochildi |
+| 2026-12-15 | Haqiqiy narxlar: 6.02, 6.09, 6.10, 6.12–6.14, 6.16, 6.19, 6.23, 12.04, 12.05, 12.10 (+6.01, 6.24 qisman) | `app/market/{live,binance,sockets,base}.py`, `paper.py`, `engine.py`, `device.py`, `api/bot.py`, `MarketCard.tsx`, `lib/market.ts` | `make check` ✓ (147 pytest, 37 vitest); lokal soxta Binance bilan: server, uzilish → Safe Mode → o'zi tiklanish; Pages nusxasida telefon rejimi ulandi |

@@ -48,9 +48,11 @@ diagnostikasi uchun qoladi, lekin alohida mahsulot sifatida rivojlantirilmaydi.
   qiladi va order yubormaydi.
 - Sintetik bozor (`app/market/simulator.py`) faqat avtomatik testlar va aniq belgilangan tajribalar uchun.
 
-**Hozirgi holat (halol):** server paper rejimi va telefondagi demo hozircha **sintetik narxlarda** ishlaydi.
-Bu qoidaga zid. 6-modul (haqiqiy market data) va 12-modul (paper broker haqiqiy narxlarda) bilan tuzatiladi.
-Ungacha ekranda "SIMULYATSIYA" belgisi bo'lishi kerak (vazifa 12.05).
+**Hozirgi holat (2026-12-15):** telefondagi demo standart holatda **Binance'ning haqiqiy narxlarida**
+ishlaydi (to'g'ridan-to'g'ri WebSocket, kalitsiz; `app/market/binance.py`). Bozorlar: BTC, ETH, BNB, SOL, XRP
+(USDT ga nisbatan). Serverda `MARKET_DATA=binance` bilan yoqiladi (standart hali `sim`, chunki testlar va
+oflayn ishlash shunga tayanadi). Forex va oltin uchun haqiqiy manba yo'q (6.04): ular faqat simulyatorda,
+"SIMULYATSIYA" belgisi bilan. Simulyator pulida va haqiqiy narxdagi demo pulida alohida virtual hisob bor.
 
 ## ADR-005. Narx bilan birga keladigan ma'lumotlar (provenance) (vazifa 1.07)
 
@@ -171,7 +173,7 @@ mashinasi, Safe Mode, audit logi, "Flight Deck" interfeysi.
   - Istalgan holatdan safe_mode (nosozlik) yoki halted (favqulodda to'xtatish) ga o'tadi.
 - **Safe Mode:** yangi savdo ochilmaydi; ochiq pozitsiyalarning stop-lossi va boshqaruvi davom etadi.
   - Sabablar:
-    - narx ma'lumoti 30 s dan ortiq eskirgan;
+    - narx ma'lumoti eskirgan: haqiqiy kripto narxlarida 10 s (ADR-005), boshqa brokerlarda 30 s;
     - broker uzilgan;
     - ketma-ket 3 ta dvigatel xatosi.
   - Chiqish: vaqtinchalik sabablarda (ma'lumot, ulanish) tizim 3 ta sog'lom tsikldan keyin o'zi chiqadi.
@@ -179,7 +181,9 @@ mashinasi, Safe Mode, audit logi, "Flight Deck" interfeysi.
     Bu ehtiyotkorlik uchun shunday; xohlasangiz o'zgartiramiz.
 - **Bulutsiz:** qarorlar qoidaga asoslangan lokal modellarda qabul qilinadi. Tashqi LLM yoki bulut
   xizmati ishlatilmaydi. Telefon rejimida hammasi qurilmaning o'zida ishlaydi (ADR-009 ham shunday).
-- **Ochiq savollar (sizning javobingiz kerak):**
-  - real hisob yo'li: kripto birja telefonda yoki MT5 + Windows kompyuter;
-  - API kalitlarini telefonning xavfsiz omborida saqlash. Bu yangi kutubxona talab qiladi va hozirgi
-    ".env only" qoidasini o'zgartiradi.
+- **To'g'ridan-to'g'ri soketlar (2026-12-15):** narxlar Binance'ning ochiq WebSocket'idan keladi, orada
+  bulut yoki bizning serverimiz yo'q (`app/market/binance.py`). Telefonda bu brauzerning o'z WebSocket'i.
+- **Javoblar (2026-12-15, "ha"):** real hisob — tavsiya qilingan yo'l (kripto birja telefondan, avval
+  Binance); kalitlar telefonning xavfsiz omborida (Android Keystore) saqlanadi. Bu yangi kutubxona va
+  ".env only" qoidasining telefon uchun o'zgarishi — sizning ruxsatingiz bilan. Amalga oshirish alohida
+  qadamlarda: avval testnet, keyin real (2FA + aniq tasdiq bilan).
