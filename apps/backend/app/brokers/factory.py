@@ -22,6 +22,25 @@ def create_broker(s: Settings, sim: MarketSimulator | None = None) -> BrokerAdap
         else:
             market = MarketSimulator(s.symbols, seed=s.SIM_SEED, speed=s.SIM_SPEED)
         return PaperBroker(market, s.PAPER_START_BALANCE, s.PAPER_LEVERAGE)
+    if s.BROKER == "binance" and s.BINANCE_ADAPTER == "ws":
+        from app.brokers.binance_spot import BinanceSpotBroker
+        from app.market.binance import binance_market
+
+        if s.DEMO_MODE and not s.BINANCE_TESTNET:
+            raise RuntimeError("DEMO_MODE=true requires the exchange testnet — set BINANCE_TESTNET=true")
+        return BinanceSpotBroker(
+            s.BINANCE_API_KEY,
+            s.BINANCE_API_SECRET,
+            s.BINANCE_TESTNET,
+            s.symbols,
+            market=binance_market(
+                s.symbols,
+                testnet=s.BINANCE_TESTNET,
+                stream_url=s.MARKET_STREAM_URL,
+                api_url=s.MARKET_API_URL,
+            ),
+            api_url=s.BINANCE_WS_API_URL,
+        )
     if s.BROKER in ("binance", "bybit"):
         from app.brokers.ccxt_adapter import CcxtSpotBroker
 

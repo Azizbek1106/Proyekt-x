@@ -229,8 +229,9 @@ class TradingEngine:
         return PAPER_KEY if src in ("", "sim") else f"{PAPER_KEY}:{src}"
 
     def market_info(self) -> dict[str, Any]:
-        if isinstance(self.broker, PaperBroker):
-            return self.broker.market.info()
+        market = getattr(self.broker, "market", None)  # paper and Binance keep a live price feed
+        if market is not None:
+            return dict(market.info())
         return {
             "source": self.broker.name,
             "simulated": False,
@@ -850,8 +851,9 @@ class TradingEngine:
 
     # ── flight deck helpers ──────────────────────────────────────
     def _data_fresh(self) -> bool:
-        if isinstance(self.broker, PaperBroker):
-            return self.broker.market.fresh()
+        market = getattr(self.broker, "market", None)
+        if market is not None:
+            return bool(market.fresh())
         return time.monotonic() - self._last_tick_ok < MARKET_STALE_SEC
 
     def _deck_risk(self, p: Proposal, decision: Decision) -> None:

@@ -148,6 +148,10 @@ class WsApi:
             raise BinanceApiError(int(msg.get("status") or 0), err.get("code"), str(err.get("msg", "")))
         return msg.get("result")
 
+    @property
+    def closed(self) -> bool:
+        return self._closed is not None or (self._reader is not None and self._reader.done())
+
     async def close(self) -> None:
         if self._reader is not None:
             self._reader.cancel()

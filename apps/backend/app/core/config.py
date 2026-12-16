@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     BINANCE_API_KEY: str = ""
     BINANCE_API_SECRET: str = ""
     BINANCE_TESTNET: bool = True
+    # ws = WebSocket API, stop-loss/take-profit held on the exchange (works on the phone too);
+    # ccxt = the older REST adapter whose stops are watched by the app.
+    BINANCE_ADAPTER: Literal["ws", "ccxt"] = "ws"
+    BINANCE_WS_API_URL: str = ""  # empty = Binance (or its testnet); override for tests only
     BYBIT_API_KEY: str = ""
     BYBIT_API_SECRET: str = ""
     BYBIT_TESTNET: bool = True
@@ -130,7 +134,10 @@ class Settings(BaseSettings):
 
     @property
     def symbols(self) -> list[str]:
-        raw = self.LIVE_SYMBOLS if self.BROKER == "paper" and self.MARKET_DATA != "sim" else self.SYMBOLS
+        live = (self.BROKER == "paper" and self.MARKET_DATA != "sim") or (
+            self.BROKER == "binance" and self.BINANCE_ADAPTER == "ws"
+        )
+        raw = self.LIVE_SYMBOLS if live else self.SYMBOLS
         return [s.strip().upper() for s in raw.split(",") if s.strip()]
 
     @property
