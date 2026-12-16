@@ -44,6 +44,7 @@ import { Card, CardHeader, PageTitle } from "@/ui/Card";
 import { HoldButton } from "@/ui/HoldButton";
 import { Sheet } from "@/ui/Sheet";
 import { AccountCard } from "./AccountCard";
+import { ExchangeKeysCard } from "./ExchangeKeysCard";
 import { MarketCard } from "./MarketCard";
 
 const toastErr = (e: unknown) =>
@@ -468,6 +469,7 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <AccountCard />
         <MarketCard />
+        {device && <ExchangeKeysCard />}
         <Card>
           <CardHeader
             icon={<UserCog className="size-4" />}

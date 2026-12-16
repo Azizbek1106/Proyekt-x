@@ -4,9 +4,15 @@ There is no network server on the phone. The app's web worker calls `DeviceServe
 `ws_open` / `ws_send` / `ws_close` for the live stream; both drive the regular FastAPI app through ASGI
 in-process, so every rule (risk officer, guardian, kill switch, journal) is the same code as on a server.
 
-Safety: the device runtime is demo-only. `start()` forces `DEMO_MODE=true` and the paper broker, and
-refuses to run otherwise. Prices are real (Binance over a direct WebSocket) unless the user picks the
-offline simulator. Real money stays a server-only, manual decision (docs/go-live-checklist.md).
+Safety: the device runtime is demo-only. `start()` forces `DEMO_MODE=true` and refuses to run with
+anything but the paper broker or Binance **testnet** (test money on Binance's test exchange, orders over
+its WebSocket API, stops held by the exchange). Prices are real (Binance over a direct WebSocket) unless
+the user picks the offline simulator. Real money stays a server-only, manual decision
+(docs/go-live-checklist.md).
+
+Exchange keys: the app keeps them in the phone's secure storage (Android Keystore) and passes them in
+`env` at start. They are moved into the settings object and removed from the process environment; they
+are never written to disk, logged or returned by any endpoint.
 """
 
 from __future__ import annotations
@@ -60,6 +66,51 @@ def save_device_prefs(data_dir: Path, **changes: Any) -> dict[str, Any]:
     return prefs
 
 
+class DeviceModeRefused(RuntimeError):
+    """Asked for something the phone must not run (real money, or keys missing)."""
+
+
+SECRET_ENV = ("BINANCE_API_KEY", "BINANCE_API_SECRET")
+BROKER_ENV = ("BROKER", "BINANCE_TESTNET", *SECRET_ENV)
+
+
+def broker_error(e: BaseException, secrets_: list[str]) -> dict[str, str]:
+    """A stable code for the app and a short message that never contains the keys."""
+    from app.market.binance import BinanceApiError
+    from app.market.sockets import SocketClosed
+
+    msg = str(e)[:160]
+    for s in secrets_:
+        if s:
+            msg = msg.replace(s, "***")
+    if isinstance(e, DeviceModeRefused):
+        code = "not_allowed"
+    elif isinstance(e, BinanceApiError):
+        code = "keys_rejected" if e.code in (-2014, -2015, -1022, -2008) else "exchange_error"
+    elif isinstance(e, (SocketClosed, OSError)):  # includes timeouts
+        code = "unreachable"
+    elif "cannot trade" in msg:
+        code = "cannot_trade"
+    else:
+        code = "failed"
+    return {"code": code, "msg": msg}
+
+
+def device_mode_allowed(s: Any) -> bool:
+    """Demo money only: the paper broker, or Binance testnet over the WebSocket API."""
+    if not s.DEMO_MODE:
+        return False
+    if s.BROKER == "paper":
+        return True
+    return bool(
+        s.BROKER == "binance"
+        and s.BINANCE_TESTNET
+        and s.BINANCE_ADAPTER == "ws"
+        and s.BINANCE_API_KEY
+        and s.BINANCE_API_SECRET
+    )
+
+
 def device_env(data_dir: Path) -> dict[str, str]:
     """Settings for the phone. The secret key is created once and kept in the app's private storage."""
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -89,24 +140,48 @@ class DeviceServer:
         self._lifespan: Any = None
         self._ws: dict[int, asyncio.Queue[dict[str, Any]]] = {}
         self._ids = itertools.count(1)
+        self.broker_error: dict[str, str] | None = None  # why the exchange was not used at the last start
 
     async def start(self, data_dir: str = "/data", env: dict[str, str] | None = None) -> None:
+        """Start the backend. If the exchange cannot be used, start the demo account and say why."""
+        env = dict(env or {})
+        self.broker_error = None
+        try:
+            await self._start(data_dir, env)
+        except Exception as e:
+            if env.get("BROKER", "paper") == "paper":
+                raise
+            self.broker_error = broker_error(e, [env.get(n, "") for n in SECRET_ENV])
+            log.warning(
+                "exchange not available — demo account instead", extra={"code": self.broker_error["code"]}
+            )
+            await self.stop()
+            await self._start(data_dir, {k: v for k, v in env.items() if k not in BROKER_ENV})
+
+    async def _start(self, data_dir: str, env: dict[str, str]) -> None:
         if sys.platform == "emscripten":
             install_thread_shims()
         os.environ.update(device_env(Path(data_dir)))
-        os.environ.update(env or {})
+        os.environ.update(env)
         from app.core.config import Settings, override_settings
 
-        settings = Settings(_env_file=None)  # type: ignore[call-arg]  # environment only, no .env on a phone
-        if not settings.DEMO_MODE or settings.BROKER != "paper":
-            raise RuntimeError("the on-device robot runs in DEMO mode with the paper broker only")
+        try:
+            settings = Settings(_env_file=None)  # type: ignore[call-arg]  # environment only, no .env on a phone
+        finally:
+            for name in SECRET_ENV:  # keys live in the settings object only, not in the environment
+                os.environ.pop(name, None)
+        if not device_mode_allowed(settings):
+            raise DeviceModeRefused(
+                "on the phone: DEMO mode with the paper broker, or Binance testnet (WebSocket API) only"
+            )
         override_settings(settings)
 
         from app.main import create_app
 
         self.app = create_app(settings)
-        self._lifespan = self.app.router.lifespan_context(self.app)
-        await self._lifespan.__aenter__()
+        lifespan = self.app.router.lifespan_context(self.app)
+        await lifespan.__aenter__()
+        self._lifespan = lifespan
 
     async def stop(self) -> None:
         if self._lifespan is not None:

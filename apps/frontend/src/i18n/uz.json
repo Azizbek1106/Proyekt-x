@@ -470,6 +470,17 @@
     "validation_error": "Kiritilgan qiymatlarni tekshiring",
     "broker_unavailable": "Broker vaqtincha ishlamayapti — birozdan so'ng urinib ko'ring",
     "market_source_in_env": "Serverda narx manbai .env faylida o'zgartiriladi",
+    "market_source_broker": "Birja ulangan: narxlar shu birjaning o'zidan olinadi",
+    "short_not_supported": "Spot birjada faqat sotib olib ochiladi (short yo'q)",
+    "below_min_notional": "Savdo hajmi birjaning eng kam miqdoridan kichik ({{min}} USDT)",
+    "invalid_stops": "Stop-loss yoki take-profit narxi noto'g'ri tomonda",
+    "invalid_volume": "Hajm birja ruxsat bergan chegaradan tashqarida",
+    "no_stop_loss": "Stop-losssiz buyurtma berilmaydi",
+    "protection_failed": "Stop-loss birjaga qo'yilmadi — xavfsizlik uchun pozitsiya darhol sotildi",
+    "modify_failed": "Stop-lossni ko'chirib bo'lmadi — eskisi joyida qoldi",
+    "not_filled": "Buyurtma bajarilmadi",
+    "insufficient_margin": "Hisobda mablag' yetarli emas",
+    "duplicate_client_order_id": "Bu buyurtma allaqachon yuborilgan",
     "stale_price": "Narx eskirgan — savdo ochilmadi",
     "no_price": "Bu bozor uchun narx hali kelmadi"
   },
@@ -775,5 +786,31 @@
     "serverNote": "Serverda manba .env faylidagi MARKET_DATA bilan tanlanadi.",
     "pairs": "Bozorlar: BTC, ETH, BNB, SOL, XRP (USDT ga nisbatan)",
     "real": "HAQIQIY NARX"
+  },
+  "keys": {
+    "title": "Binance testnet kalitlari",
+    "intro": "Kalit qo'shsangiz, AI Binance'ning sinov birjasida (test puli bilan) haqiqiy buyurtmalar beradi. Har savdoning stop-lossi birjaning o'zida turadi — ilova yopiq bo'lsa ham ishlaydi.",
+    "apkOnly": "Kalitlar faqat Android ilovasida, telefonning xavfsiz omborida (Android Keystore) saqlanadi. Brauzerda ularni xavfsiz saqlab bo'lmaydi.",
+    "how1": "testnet.binance.vision saytiga GitHub orqali kiring.",
+    "how2": "\"Generate HMAC_SHA256 Key\" ni bosing, nom bering.",
+    "how3": "API Key va Secret Key ni shu yerga kiriting (ularni hech kimga, chatga ham yubormang).",
+    "tradeOnly": "Bu kalitda pul yechish (withdraw) ruxsati yo'q — faqat savdo.",
+    "save": "Xavfsiz saqlash va ulash",
+    "invalid": "Kalit ko'rinishi noto'g'ri: 32–128 ta lotin harf va raqam bo'lishi kerak.",
+    "saveFailed": "Saqlab bo'lmadi. Qayta urinib ko'ring.",
+    "active": "Binance testnet'ga ulangan · kalit {{hint}}",
+    "waiting": "Kalit saqlangan — ulanish ilova qayta ishga tushganda.",
+    "fallback": "Hozircha demo hisob ishlayapti.",
+    "remove": "Kalitlarni o'chirish",
+    "retry": "Qayta ulanish",
+    "safety": "Bu sinov puli: foyda kafolatlanmaydi. Haqiqiy pul bilan savdo telefondan yoqilmaydi — u alohida, qo'lda qilinadigan qadam.",
+    "err": {
+      "keys_rejected": "Binance kalitni qabul qilmadi. Testnet kalitimi, to'g'ri kiritilganmi — tekshiring.",
+      "cannot_trade": "Bu kalitga savdo ruxsati berilmagan.",
+      "unreachable": "Binance testnet'ga ulanib bo'lmadi. Internetni tekshiring; ba'zi provayderlar Binance'ni yopadi.",
+      "exchange_error": "Binance xato qaytardi. Birozdan keyin qayta urinib ko'ring.",
+      "not_allowed": "Telefonda faqat testnet (sinov puli) ruxsat etilgan.",
+      "failed": "Birjaga ulanib bo'lmadi."
+    }
   }
 }

@@ -4,7 +4,8 @@
  */
 import { DEVICE_ORIGIN } from '../server'
 import type { Tokens } from '../types'
-import type { BootStep, DeviceManifest, FromWorker, ToWorker } from './protocol'
+import { bootEnv } from '../vault'
+import type { BootStep, BrokerError, DeviceManifest, FromWorker, ToWorker } from './protocol'
 
 type Progress = (step: BootStep, pct: number) => void
 interface Reply {
@@ -20,6 +21,12 @@ const pending = new Map<number, (r: Reply) => void>()
 const sockets = new Map<number, DeviceSocket>()
 const listeners = new Set<Progress>()
 let lastProgress: { step: BootStep; pct: number } = { step: 'python', pct: 0 }
+let brokerError: BrokerError | null = null
+
+/** Why the exchange account was not used at the last start (the demo account runs instead). */
+export function deviceBrokerError(): BrokerError | null {
+  return brokerError
+}
 
 function send(m: ToWorker): void {
   worker?.postMessage(m)
@@ -56,6 +63,7 @@ export function bootDevice(): Promise<void> {
           for (const l of listeners) l(m.step, m.pct)
           break
         case 'ready':
+          brokerError = m.brokerError
           lastProgress = { step: 'start', pct: 100 }
           for (const l of listeners) l('start', 100)
           resolve()
@@ -76,7 +84,9 @@ export function bootDevice(): Promise<void> {
       }
     }
     w.onerror = (e) => reject(new Error(e.message || 'worker failed to start'))
-    send({ type: 'boot' })
+    bootEnv()
+      .catch(() => ({})) // an unreadable vault must not keep the demo account from starting
+      .then((env) => send({ type: 'boot', env }))
   })
   // a failed start can be retried from scratch
   ready.catch(() => {

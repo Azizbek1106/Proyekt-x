@@ -265,7 +265,12 @@ class MarketSourceIn(BaseModel):
 @router.get("/market")
 async def market(engine: EngineDep, settings: SettingsDep, p: PrincipalDep) -> dict[str, Any]:
     """Where prices come from (real exchange or the offline simulator) and whether they are fresh."""
-    return {**engine.market_info(), "choice": settings.MARKET_DATA, "can_change": settings.DEVICE_RUNTIME}
+    on_exchange = settings.BROKER != "paper"  # the exchange's own prices are used, not a choice
+    return {
+        **engine.market_info(),
+        "choice": "binance" if on_exchange else settings.MARKET_DATA,
+        "can_change": settings.DEVICE_RUNTIME and not on_exchange,
+    }
 
 
 @router.put("/market")
@@ -275,6 +280,8 @@ async def set_market(
     """Phone only: pick the price source for the next start. On a server it is `MARKET_DATA` in `.env`."""
     if not settings.DEVICE_RUNTIME:
         raise api_error("market_source_in_env", 409)
+    if settings.BROKER != "paper":
+        raise api_error("market_source_broker", 409)
     from app.device import save_device_prefs
 
     save_device_prefs(settings.DATA_DIR, market_data=body.source)

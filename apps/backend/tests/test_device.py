@@ -5,13 +5,17 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from app.core.config import override_settings
-from app.device import DeviceServer, device_env, save_device_prefs
+from app.device import DeviceServer, device_env, device_mode_allowed, save_device_prefs
+from app.market import sockets
+from app.market.sockets import Socket
+from tests.brokers.fake_binance_ws import FakeBinanceWs, FakeSocket, SilentSocket
 
 
 @pytest.fixture
@@ -116,3 +120,116 @@ async def test_request_js_returns_text_and_survives_errors(device: DeviceServer)
     assert status == 200
     status, _, body = await device.request_js("GET", "/api/v1/market/symbols", "not json", None)
     assert status == 500 and json.loads(body)["detail"]["code"] == "internal_error"
+
+
+# ── Binance testnet from the phone (keys come from the app's secure storage at start) ──
+KEYS = {"BINANCE_API_KEY": "test-api-key", "BINANCE_API_SECRET": "test-secret-key"}
+
+
+@pytest.fixture
+def clean_env() -> Iterator[None]:
+    saved = dict(os.environ)
+    try:
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+        override_settings(None)
+
+
+@pytest.mark.parametrize(
+    ("over", "ok"),
+    [
+        ({}, True),
+        ({"BINANCE_TESTNET": False}, False),  # real money: never from the phone
+        ({"DEMO_MODE": False}, False),
+        ({"BINANCE_ADAPTER": "ccxt"}, False),
+        ({"BINANCE_API_SECRET": ""}, False),
+    ],
+)
+def test_phone_allows_binance_testnet_only(over: dict[str, object], ok: bool) -> None:
+    base: dict[str, object] = {
+        "DEMO_MODE": True,
+        "BROKER": "binance",
+        "BINANCE_TESTNET": True,
+        "BINANCE_ADAPTER": "ws",
+        **KEYS,
+    }
+    s = SimpleNamespace(**{**base, **over})
+    assert device_mode_allowed(s) is ok
+    assert device_mode_allowed(SimpleNamespace(DEMO_MODE=True, BROKER="paper")) is True
+
+
+async def test_binance_testnet_on_the_phone_against_a_fake_exchange(
+    tmp_path: Path, clean_env: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The whole phone path (settings → factory → engine → broker) with sockets that reach an
+    in-process fake exchange: no real network, nothing to shut down."""
+    ex = FakeBinanceWs(usdt="250")
+    opened: list[str] = []
+
+    async def fake_open(cls: type, url: str, timeout: float) -> Socket:
+        opened.append(url)
+        return SilentSocket() if "/stream" in url else FakeSocket(ex)
+
+    monkeypatch.setattr(sockets._LibSocket, "open", classmethod(fake_open))
+    srv = DeviceServer()
+    env = {
+        "WARMUP_SECONDS": "0",
+        "BROKER": "binance",
+        "BINANCE_TESTNET": "true",
+        "LIVE_SYMBOLS": "BTCUSDT",
+        **KEYS,
+    }
+    await srv.start(str(tmp_path), env=env)
+    try:
+        assert srv.broker_error is None
+        engine = srv.app.state.engine
+        assert engine.broker.name == "binance-testnet" and engine.broker.is_demo
+        assert engine.account.equity == 250
+        assert opened[0].startswith(
+            "wss://ws-api.testnet.binance.vision"
+        )  # the test exchange, not the real one
+        assert "BINANCE_API_KEY" not in os.environ and "BINANCE_API_SECRET" not in os.environ
+        status, _, body = await srv.request("GET", "/api/v1/market/symbols", {}, None)
+        assert status == 200 and [s["symbol"] for s in json.loads(body)] == ["BTCUSDT"]
+        assert b"test-secret-key" not in body and b"test-api-key" not in body
+    finally:
+        await srv.stop()
+
+
+async def test_exchange_problem_falls_back_to_the_demo_account(tmp_path: Path, clean_env: None) -> None:
+    srv = DeviceServer()
+    env = {
+        "WARMUP_SECONDS": "0",
+        "MARKET_DATA": "sim",
+        "BROKER": "binance",
+        "BINANCE_TESTNET": "true",
+        "BINANCE_WS_API_URL": "ws://127.0.0.1:9/ws-api/v3",  # nothing listens there
+        **KEYS,
+    }
+    await srv.start(str(tmp_path), env=env)
+    try:
+        assert srv.broker_error is not None and srv.broker_error["code"] == "unreachable"
+        assert "test-secret-key" not in srv.broker_error["msg"]
+        assert srv.app.state.engine.broker.name == "paper"
+        assert "BINANCE_API_KEY" not in os.environ
+    finally:
+        await srv.stop()
+
+
+async def test_mainnet_keys_are_refused_on_the_phone(tmp_path: Path, clean_env: None) -> None:
+    srv = DeviceServer()
+    env = {
+        "WARMUP_SECONDS": "0",
+        "MARKET_DATA": "sim",
+        "BROKER": "binance",
+        "BINANCE_TESTNET": "false",
+        **KEYS,
+    }
+    await srv.start(str(tmp_path), env=env)
+    try:
+        assert srv.broker_error == {"code": "not_allowed", "msg": srv.broker_error["msg"]}
+        assert srv.app.state.engine.broker.name == "paper"
+    finally:
+        await srv.stop()

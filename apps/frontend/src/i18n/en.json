@@ -470,6 +470,17 @@
     "validation_error": "Please check the highlighted values",
     "broker_unavailable": "Broker is unavailable — try again shortly",
     "market_source_in_env": "On a server the price source is changed in the .env file",
+    "market_source_broker": "An exchange is connected: prices come from that exchange",
+    "short_not_supported": "Spot trading opens with a buy only (no shorting)",
+    "below_min_notional": "Trade size is below the exchange minimum ({{min}} USDT)",
+    "invalid_stops": "Stop-loss or take-profit is on the wrong side of the price",
+    "invalid_volume": "Size is outside the exchange's limits",
+    "no_stop_loss": "No order is sent without a stop-loss",
+    "protection_failed": "The stop-loss could not be placed on the exchange — the position was sold at once for safety",
+    "modify_failed": "Could not move the stop-loss — the old one stays in place",
+    "not_filled": "The order was not filled",
+    "insufficient_margin": "Not enough funds in the account",
+    "duplicate_client_order_id": "This order was already sent",
     "stale_price": "Price is stale — no trade opened",
     "no_price": "No price for this market yet"
   },
@@ -775,5 +786,31 @@
     "serverNote": "On a server the source is MARKET_DATA in the .env file.",
     "pairs": "Markets: BTC, ETH, BNB, SOL, XRP (vs USDT)",
     "real": "REAL PRICE"
+  },
+  "keys": {
+    "title": "Binance testnet keys",
+    "intro": "With keys, the AI places real orders on Binance's test exchange (test money). Every trade's stop-loss sits on the exchange itself — it works even while the app is closed.",
+    "apkOnly": "Keys are kept only in the Android app, in the phone's secure storage (Android Keystore). A browser cannot keep them safely.",
+    "how1": "Sign in at testnet.binance.vision with GitHub.",
+    "how2": "Press \"Generate HMAC_SHA256 Key\" and name it.",
+    "how3": "Enter the API Key and Secret Key here (never send them to anyone, chats included).",
+    "tradeOnly": "This key has no withdrawal permission — trading only.",
+    "save": "Save securely and connect",
+    "invalid": "That does not look like a key: 32–128 letters and digits.",
+    "saveFailed": "Could not save. Please try again.",
+    "active": "Connected to Binance testnet · key {{hint}}",
+    "waiting": "Key saved — it connects when the app restarts.",
+    "fallback": "The demo account is running for now.",
+    "remove": "Remove keys",
+    "retry": "Reconnect",
+    "safety": "This is test money: profit is never guaranteed. Real-money trading is not switched on from the phone — that is a separate, manual step.",
+    "err": {
+      "keys_rejected": "Binance did not accept the key. Check that it is a testnet key and typed correctly.",
+      "cannot_trade": "This key is not allowed to trade.",
+      "unreachable": "Could not reach Binance testnet. Check the internet; some providers block Binance.",
+      "exchange_error": "Binance returned an error. Try again a bit later.",
+      "not_allowed": "Only testnet (test money) is allowed on the phone.",
+      "failed": "Could not connect to the exchange."
+    }
   }
 }

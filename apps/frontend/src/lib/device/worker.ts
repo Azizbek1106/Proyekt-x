@@ -3,7 +3,7 @@
  * The on-device robot: the regular Python backend, running in WebAssembly (Pyodide) inside this worker.
  * The UI thread stays smooth while the engine and analysis run here. Data lives in IndexedDB (/data).
  */
-import type { DeviceManifest, FromWorker, ToWorker } from './protocol'
+import type { BrokerError, DeviceManifest, FromWorker, ToWorker } from './protocol'
 
 declare const self: DedicatedWorkerGlobalScope
 
@@ -29,6 +29,8 @@ interface Pyodide {
   loadPackage(names: string[], opts?: { messageCallback?: (m: string) => void; errorCallback?: (m: string) => void }): Promise<unknown>
   runPythonAsync(code: string): Promise<unknown>
   pyimport(name: string): { server: DeviceServerProxy }
+  toPy(value: unknown): unknown
+  globals: { get(name: string): unknown; set(name: string, value: unknown): void }
 }
 type LoadPyodide = (opts: { indexURL: string; stdout?: (s: string) => void; stderr?: (s: string) => void }) => Promise<Pyodide>
 
@@ -65,7 +67,7 @@ async function fetchOk(url: string, init?: RequestInit): Promise<Response> {
   return r
 }
 
-async function boot(): Promise<void> {
+async function boot(env: Record<string, string>): Promise<void> {
   const t0 = performance.now()
   progress('python', 3)
   const manifest = (await (await fetchOk(BASE + 'manifest.json', { cache: 'no-store' })).json()) as DeviceManifest
@@ -90,6 +92,7 @@ async function boot(): Promise<void> {
   await syncfs(true) // bring back the database and secret key saved last time
 
   progress('start', 80)
+  py.globals.set('boot_env', py.toPy(env)) // exchange keys, if any: handed over once, then dropped
   await py.runPythonAsync(`
 import importlib, os, site, sys, zipfile
 sp = site.getsitepackages()[0]
@@ -97,13 +100,19 @@ for w in sorted(os.listdir('/tmp/wheels')):
     zipfile.ZipFile('/tmp/wheels/' + w).extractall(sp)
 importlib.invalidate_caches()
 sys.path.insert(0, '/robot/apps/backend')
+import json
 from app.device import server
-await server.start('/data')
+try:
+    await server.start('/data', dict(boot_env))
+finally:
+    del boot_env
+boot_result = json.dumps(server.broker_error)
 `)
   server = py.pyimport('app.device').server
+  const brokerError = JSON.parse(String(py.globals.get('boot_result'))) as BrokerError | null
   await syncfs(false)
   setInterval(() => void syncfs(false), 15_000)
-  post({ type: 'ready', ms: Math.round(performance.now() - t0) })
+  post({ type: 'ready', ms: Math.round(performance.now() - t0), brokerError })
 }
 
 async function handle(m: ToWorker): Promise<void> {
@@ -153,7 +162,7 @@ async function handle(m: ToWorker): Promise<void> {
 self.onmessage = (ev: MessageEvent<ToWorker>) => {
   const m = ev.data
   if (m.type === 'boot') {
-    booting ??= boot()
+    booting ??= boot(m.env)
       .then(() => {
         for (const q of queued.splice(0)) void handle(q)
       })
