@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-67iHjDL6.js","assets/dist-D6azMKAh.js"])))=>i.map(i=>d[i]);
+import{n as e}from"./dist-D6azMKAh.js";import{ct as t}from"./index-CNqU9b6r.js";var n=e(`SecureStoragePlugin`,{web:()=>t(()=>import(`./web-67iHjDL6.js`).then(e=>new e.SecureStoragePluginWeb),__vite__mapDeps([0,1]))});export{n as SecureStoragePlugin};

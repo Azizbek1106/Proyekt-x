@@ -1,0 +1,24 @@
+{
+  "pyodide": "314.0.8",
+  "packages": [
+    "numpy",
+    "pandas",
+    "pydantic",
+    "sqlalchemy",
+    "fastapi",
+    "starlette",
+    "anyio",
+    "cryptography",
+    "argon2-cffi",
+    "idna",
+    "dnspython"
+  ],
+  "wheels": [
+    "pydantic_settings-2.16.4-py3-none-any.whl",
+    "python_dotenv-1.2.4-py3-none-any.whl",
+    "pyjwt-2.15.1-py3-none-any.whl",
+    "pyotp-2.12.5-py3-none-any.whl",
+    "email_validator-2.4.0-py3-none-any.whl"
+  ],
+  "backend": "backend.1ed354f005.json"
+}
