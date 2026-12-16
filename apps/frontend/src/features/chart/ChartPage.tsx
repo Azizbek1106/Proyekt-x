@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Box, Brain, LogIn, Send, Target } from 'lucide-react'
+import { Brain, Check, LogIn, Maximize2, Minimize2, Send, SlidersHorizontal, Target } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -7,19 +7,59 @@ import { get, qs } from '@/lib/api'
 import { cn, fmtPct, fmtPrice, num, pnlClass } from '@/lib/format'
 import { useFlash, useIsTrader, useMediaQuery, useSymbols } from '@/lib/hooks'
 import { useAuth, useLive, usePrefs } from '@/lib/store'
-import type { ChartLayers } from '@/lib/store'
 import type { Analysis, Candle, Side, Signal } from '@/lib/types'
 import { live } from '@/lib/ws'
 import { ForecastForm } from '@/features/ai/ForecastForm'
-import { Badge, Button, Segmented, Skeleton } from '@/ui/controls'
+import { Badge, Button, Segmented, Skeleton, Toggle } from '@/ui/controls'
 import { Card } from '@/ui/Card'
+import { Sheet } from '@/ui/Sheet'
 import { AnalysisPanel } from './AnalysisPanel'
 import { OrderTicket } from './OrderTicket'
 import { BottomPanel, dayStats, MarketStats, OrderBook, QuickTrade, useDayCandles, Watchlist } from './Terminal'
 import { TradingChart } from './TradingChart'
+import { LAYER_KEYS, type Preset, PRESETS, presetOf } from './views'
 
 const TFS = ['1m', '5m', '15m', '1h', '4h', '1d'] as const
-const LAYER_KEYS: (keyof ChartLayers)[] = ['candles3d', 'ema', 'bb', 'volume', 'levels', 'zones', 'structure', 'signals', 'positions']
+
+/** "Ko'rinish": pick a view; single layers are one level deeper for those who want them. */
+function ViewSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
+  const prefs = usePrefs()
+  const current = presetOf(prefs.layers)
+  return (
+    <Sheet open={open} onClose={onClose} title={t('chart.view')}>
+      <div className="space-y-2">
+        {(Object.keys(PRESETS) as Preset[]).map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => prefs.set({ layers: { ...prefs.layers, ...PRESETS[p] } })}
+            className={cn(
+              'flex w-full items-center gap-3 rounded-2xl p-3 text-left ring-1 transition-colors',
+              current === p ? 'bg-grad-soft ring-accent/40' : 'bg-sunken ring-transparent hover:ring-[var(--border)]',
+            )}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">{t(`chart.preset.${p}`)}</span>
+              <span className="text-muted block text-xs leading-snug">{t(`chart.presetLine.${p}`)}</span>
+            </span>
+            {current === p && <Check className="text-accent size-5 shrink-0" />}
+          </button>
+        ))}
+      </div>
+      <details className="mt-4">
+        <summary className="text-muted cursor-pointer text-sm select-none">{t('chart.layersTitle')}</summary>
+        <div className="mt-2 divide-y divide-[var(--hairline)]">
+          {LAYER_KEYS.map((k) => (
+            <div key={k} className="py-2.5">
+              <Toggle checked={prefs.layers[k]} onChange={() => prefs.toggleLayer(k)} label={t(`chart.${k}`)} />
+            </div>
+          ))}
+        </div>
+      </details>
+    </Sheet>
+  )
+}
 
 function SymbolStrip({ active, onPick }: { active: string; onPick: (s: string) => void }) {
   const { data } = useSymbols()
@@ -61,7 +101,7 @@ function PriceHeader({ symbol, digits }: { symbol: string; digits: number }) {
       {tk && (
         <>
           <span className={cn('tabular text-sm font-semibold', pnlClass(tk.change_pct))}>{fmtPct(tk.change_pct)}</span>
-          <span className="text-muted tabular text-xs">
+          <span className="text-muted tabular hidden text-xs sm:inline">
             {t('chart.bid')} {fmtPrice(tk.bid, digits)} · {t('chart.ask')} {fmtPrice(tk.ask, digits)} · {t('chart.spread')} {fmtPrice(tk.spread, digits)}
           </span>
         </>
@@ -85,6 +125,9 @@ export default function ChartPage() {
   const [tab, setTab] = useState<'analysis' | 'ticket' | 'forecast' | 'book'>('analysis')
   const [prefill, setPrefill] = useState<Signal | null>(null)
   const [preset, setPreset] = useState<{ side: Side; n: number } | null>(null)
+  const [viewOpen, setViewOpen] = useState(false)
+  const [full, setFull] = useState(false)
+  const view = presetOf(prefs.layers)
   const wide = useMediaQuery('(min-width: 1024px)')
   const allSymbols = useMemo(() => (symbols ?? []).map((x) => x.symbol), [symbols])
   const day = useDayCandles(allSymbols)
@@ -96,6 +139,19 @@ export default function ChartPage() {
   useEffect(() => {
     if (symbol) live.subscribe(symbol, tf)
   }, [symbol, tf])
+
+  // full screen: Escape or the back gesture closes it, the page behind does not scroll
+  useEffect(() => {
+    if (!full) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false)
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [full])
 
   const candlesQ = useQuery({
     queryKey: ['candles', symbol, tf],
@@ -175,29 +231,38 @@ export default function ChartPage() {
   )
 
   const chartCard = (
-    <Card className="!p-3 sm:!p-4">
+    <Card
+      className={cn(
+        '!p-3 sm:!p-4',
+        full && '!fixed inset-0 z-50 flex flex-col !rounded-none !border-0 !bg-[var(--bg)] ![backdrop-filter:none] pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]',
+      )}
+    >
       <div className="mb-3 space-y-3 px-1">
         <PriceHeader symbol={symbol} digits={digits} />
         <MarketStats stats={stats} digits={digits} atr={analysisQ.data?.indicators.atr ?? null} price={price} />
       </div>
-      <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
-        <Segmented value={tf} onChange={(v) => prefs.set({ tf: v })} size="sm" options={TFS.map((x) => ({ value: x, label: x }))} />
-        <div className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto" role="group" aria-label={t('chart.indicators')}>
-          {LAYER_KEYS.map((k) => (
-            <button
-              key={k}
-              onClick={() => prefs.toggleLayer(k)}
-              aria-pressed={prefs.layers[k]}
-              className={cn(
-                'flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ring-1 transition-colors',
-                prefs.layers[k] ? 'bg-accent/12 text-accent ring-accent/35' : 'text-muted ring-[var(--border)] hover:text-[var(--fg)]',
-              )}
-            >
-              {k === 'candles3d' && <Box className="size-3.5" />}
-              {t(`chart.${k}`)}
-            </button>
-          ))}
+      <div className="mb-2 flex items-center gap-2 px-1">
+        <div className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
+          <Segmented value={tf} onChange={(v) => prefs.set({ tf: v })} size="sm" options={TFS.map((x) => ({ value: x, label: x }))} />
         </div>
+        <button
+          type="button"
+          onClick={() => setViewOpen(true)}
+          className="text-muted flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium ring-1 ring-[var(--border)] transition-colors hover:text-[var(--fg)]"
+          aria-label={t('chart.view')}
+        >
+          <SlidersHorizontal className="size-3.5" />
+          <span className="text-[var(--fg)]">{view ? t(`chart.preset.${view}`) : t('chart.preset.custom')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setFull((v) => !v)}
+          className="text-muted grid size-8 shrink-0 place-items-center rounded-lg ring-1 ring-[var(--border)] transition-colors hover:text-[var(--fg)]"
+          aria-label={full ? t('chart.exitFullscreen') : t('chart.fullscreen')}
+          title={full ? t('chart.exitFullscreen') : t('chart.fullscreen')}
+        >
+          {full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+        </button>
       </div>
       {bestSignal && prefs.layers.signals && (
         <div className="mb-2 flex items-center gap-2 px-1 text-xs">
@@ -213,7 +278,7 @@ export default function ChartPage() {
           )}
         </div>
       )}
-      <div className="h-[56vh] min-h-[340px] overflow-hidden rounded-xl lg:h-[60vh]">
+      <div className={cn('overflow-hidden rounded-xl', full ? 'min-h-0 flex-1' : 'h-[56vh] min-h-[340px] lg:h-[60vh]')}>
         {candlesQ.data ? (
           <TradingChart
             candles={candlesQ.data.candles}
@@ -230,6 +295,7 @@ export default function ChartPage() {
           <Skeleton className="h-full w-full" />
         )}
       </div>
+      <ViewSheet open={viewOpen} onClose={() => setViewOpen(false)} />
     </Card>
   )
 

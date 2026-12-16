@@ -138,7 +138,23 @@
     "rangePosition": "Price within the 24h range",
     "recentTrades": "Recent trades",
     "candles3d": "3D candles",
-    "rangeShort": "24h pos."
+    "rangeShort": "24h pos.",
+    "view": "View",
+    "latest": "Now",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "layersTitle": "Single layers",
+    "preset": {
+      "clean": "Clean",
+      "ai": "AI",
+      "pro": "Pro",
+      "custom": "Custom"
+    },
+    "presetLine": {
+      "clean": "Just the candles and your open positions. Nothing distracting.",
+      "ai": "The AI signal, nearest support and resistance, EMA and volume. Recommended.",
+      "pro": "Everything: Bollinger, OB/FVG zones, BOS/CHoCH structure marks."
+    }
   },
   "analysis": {
     "regime": "Regime",

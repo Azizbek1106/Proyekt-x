@@ -138,7 +138,23 @@
     "rangePosition": "Narxning 24s oralig'idagi o'rni",
     "recentTrades": "Oxirgi savdolar",
     "candles3d": "3D shamlar",
-    "rangeShort": "24s o'rni"
+    "rangeShort": "24s o'rni",
+    "view": "Ko'rinish",
+    "latest": "Hozirgi",
+    "fullscreen": "Butun ekran",
+    "exitFullscreen": "Butun ekrandan chiqish",
+    "layersTitle": "Alohida qatlamlar",
+    "preset": {
+      "clean": "Toza",
+      "ai": "AI",
+      "pro": "Pro",
+      "custom": "O'zim"
+    },
+    "presetLine": {
+      "clean": "Faqat shamlar va ochiq pozitsiyalaringiz. Hech narsa chalg'itmaydi.",
+      "ai": "AI signali, eng yaqin tayanch va qarshilik, EMA va hajm. Tavsiya etiladi.",
+      "pro": "Hammasi: Bollinger, OB/FVG zonalari, BOS/CHoCH struktura belgilari."
+    }
   },
   "analysis": {
     "regime": "Bozor rejimi",

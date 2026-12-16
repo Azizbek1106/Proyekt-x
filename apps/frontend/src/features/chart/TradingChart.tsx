@@ -22,7 +22,10 @@ import type {
   SeriesPartialOptions,
   WhitespaceData,
 } from 'lightweight-charts'
-import { useEffect, useRef } from 'react'
+import { ChevronsRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn, fmtPrice } from '@/lib/format'
 import type { ChartLayers } from '@/lib/store'
 import type { Analysis, Candle, Position, Signal, Zone } from '@/lib/types'
 import { Candles3DSeries } from './candles3d'
@@ -35,6 +38,9 @@ const BULL_A = (a: number) => `rgba(16,185,129,${a})`
 const BEAR_A = (a: number) => `rgba(239,68,68,${a})`
 const EMA_FAST = '#8b93ff'
 const EMA_SLOW = '#f5b54a'
+const CROSS = 'rgba(139,147,255,0.45)' // brand accent, quiet
+const CROSS_LABEL = '#4f46e5'
+const VOL_ALPHA = 0.2
 const TZ_SHIFT = -new Date().getTimezoneOffset() * 60 // show local time on the axis
 const ct = (t: number) => (t + TZ_SHIFT) as UTCTimestamp
 
@@ -113,9 +119,43 @@ interface Props {
   theme: 'dark' | 'light'
   live?: Candle | null
   resetKey: string
+  /** OHLC line in the top-left corner (follows the finger / mouse) */
+  legend?: boolean
 }
 
-export function TradingChart({ candles, digits, analysis, positions = [], signal, layers, theme, live, resetKey }: Props) {
+interface Ohlc {
+  open: number
+  high: number
+  low: number
+  close: number
+}
+
+/** O H L C and the candle's change — of the candle under the finger, else the latest one. */
+function Legend({ bar, digits }: { bar: Ohlc | null; digits: number }) {
+  if (!bar) return null
+  const up = bar.close >= bar.open
+  const chg = bar.open ? ((bar.close - bar.open) / bar.open) * 100 : 0
+  const v = (k: string, x: number) => (
+    <span className="whitespace-nowrap">
+      <span className="text-muted">{k}</span> <span className={up ? 'text-bull' : 'text-bear'}>{fmtPrice(x, digits)}</span>
+    </span>
+  )
+  return (
+    <div className="tabular pointer-events-none absolute top-1.5 left-2 z-[2] flex max-w-[calc(100%-5rem)] flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] leading-tight">
+      {v('O', bar.open)}
+      {v('H', bar.high)}
+      {v('L', bar.low)}
+      {v('C', bar.close)}
+      <span className={cn('whitespace-nowrap font-semibold', up ? 'text-bull' : 'text-bear')}>
+        {chg >= 0 ? '+' : ''}
+        {chg.toFixed(2)}%
+      </span>
+    </div>
+  )
+}
+
+export function TradingChart({ candles, digits, analysis, positions = [], signal, layers, theme, live, resetKey, legend = true }: Props) {
+  const { t } = useTranslation()
   const el = useRef<HTMLDivElement>(null)
   const chart = useRef<IChartApi | null>(null)
   const s = useRef<{
@@ -131,6 +171,10 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
   const lines = useRef<IPriceLine[]>([])
   const lastTime = useRef(0)
   const lastReset = useRef('')
+  const upLast = useRef<boolean | null>(null)
+  const [hover, setHover] = useState<Ohlc | null>(null)
+  const [latest, setLatest] = useState<Ohlc | null>(null)
+  const [away, setAway] = useState(false) // scrolled back in history → offer a way back
 
   // create once
   useEffect(() => {
@@ -138,14 +182,18 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     const c = createChart(el.current, {
       autoSize: true,
       layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#7d8696', fontFamily: 'Inter, system-ui, -apple-system, sans-serif', fontSize: 11 },
-      grid: { vertLines: { color: 'rgba(255,255,255,0.035)' }, horzLines: { color: 'rgba(255,255,255,0.035)' } },
-      crosshair: { mode: CrosshairMode.Normal, vertLine: { color: 'rgba(45,212,191,0.35)', labelBackgroundColor: '#0f766e' }, horzLine: { color: 'rgba(45,212,191,0.35)', labelBackgroundColor: '#0f766e' } },
-      rightPriceScale: { borderVisible: false },
+      grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(255,255,255,0.035)' } },
+      crosshair: {
+        mode: CrosshairMode.Normal,
+        vertLine: { color: CROSS, labelBackgroundColor: CROSS_LABEL, style: LineStyle.Dashed },
+        horzLine: { color: CROSS, labelBackgroundColor: CROSS_LABEL, style: LineStyle.Dashed },
+      },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.1, bottom: 0.12 } },
       timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 8 },
     })
     const candlesS = c.addCustomSeries(new Candles3DSeries(), { upColor: BULL, downColor: BEAR, depth: layers.candles3d })
     const volume = c.addSeries(HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false })
-    c.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } })
+    c.priceScale('vol').applyOptions({ scaleMargins: { top: 0.88, bottom: 0 } }) // a thin strip, not a wall
     const lineOpts = { lineWidth: 1 as const, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false }
     const ema21 = c.addSeries(LineSeries, { ...lineOpts, lineWidth: 2, color: EMA_FAST })
     const ema50 = c.addSeries(LineSeries, { ...lineOpts, lineWidth: 2, color: EMA_SLOW })
@@ -156,13 +204,34 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     candlesS.attachPrimitive(zones)
     chart.current = c
     s.current = { candles: candlesS, volume, ema21, ema50, bbU, bbL, markers, zones }
+    const onMove = (p: { seriesData: Map<unknown, unknown> }) => {
+      const d = p.seriesData.get(candlesS) as Partial<Ohlc> | undefined
+      setHover(d && d.close !== undefined ? (d as Ohlc) : null)
+    }
+    const onRange = () => setAway(c.timeScale().scrollPosition() < -2)
+    c.subscribeCrosshairMove(onMove)
+    c.timeScale().subscribeVisibleLogicalRangeChange(onRange)
     return () => {
+      c.unsubscribeCrosshairMove(onMove)
+      c.timeScale().unsubscribeVisibleLogicalRangeChange(onRange)
       c.remove()
       chart.current = null
       s.current = null
       lines.current = []
+      upLast.current = null // a new series starts with the default colour
     }
   }, [])
+
+  /** the price label on the right takes the colour of the latest candle; the legend shows it at rest */
+  function markLast(k: Ohlc) {
+    const up = k.close >= k.open
+    if (upLast.current !== up) {
+      upLast.current = up
+      s.current?.candles.applyOptions({ color: up ? BULL : BEAR })
+    }
+    const b = { open: k.open, high: k.high, low: k.low, close: k.close }
+    setLatest(b)
+  }
 
   // theme
   useEffect(() => {
@@ -173,7 +242,7 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     const text = cssVar('--chart-text') || '#7d8696'
     c.applyOptions({
       layout: { background: { type: ColorType.Solid, color: bg }, textColor: text },
-      grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+      grid: { vertLines: { visible: false }, horzLines: { color: grid } },
     })
   }, [theme])
 
@@ -195,9 +264,11 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     ss.candles.setData(candles.map((k) => ({ time: ct(k.time), open: k.open, high: k.high, low: k.low, close: k.close })))
     ss.volume.setData(
       layers.volume
-        ? candles.map((k) => ({ time: ct(k.time), value: k.volume, color: k.close >= k.open ? BULL_A(0.28) : BEAR_A(0.28) }))
+        ? candles.map((k) => ({ time: ct(k.time), value: k.volume, color: k.close >= k.open ? BULL_A(VOL_ALPHA) : BEAR_A(VOL_ALPHA) }))
         : [],
     )
+    const last = candles.at(-1)
+    if (last) markLast(last)
     const closes = candles.map((k) => k.close)
     const toLine = (vals: (number | null)[]) =>
       vals.flatMap((v, i) => (v === null ? [] : [{ time: ct(candles[i].time), value: v }]))
@@ -222,8 +293,9 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     try {
       ss.candles.update({ time: ct(live.time), open: live.open, high: live.high, low: live.low, close: live.close })
       if (layers.volume)
-        ss.volume.update({ time: ct(live.time), value: live.volume, color: live.close >= live.open ? BULL_A(0.28) : BEAR_A(0.28) })
+        ss.volume.update({ time: ct(live.time), value: live.volume, color: live.close >= live.open ? BULL_A(VOL_ALPHA) : BEAR_A(VOL_ALPHA) })
       lastTime.current = live.time
+      markLast(live)
     } catch {
       /* out-of-order update — next refetch fixes it */
     }
@@ -239,22 +311,26 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
       lines.current.push(ss.candles.createPriceLine({ price, color, title, lineStyle: style, lineWidth: width, axisLabelVisible: true }))
 
     if (layers.levels && analysis) {
-      // the few levels closest to price matter; a wall of lines hides the candles
-      const nearest = [...analysis.levels].sort((a, b) => Math.abs(a.price - analysis.price) - Math.abs(b.price - analysis.price)).slice(0, 5)
-      for (const lv of nearest) {
-        const res = lv.kind === 'resistance'
+      // just the two levels that matter now: the nearest resistance above and support below the price
+      const px = analysis.price
+      const above = analysis.levels.filter((l) => l.price > px).sort((a, b) => a.price - b.price)[0]
+      const below = analysis.levels.filter((l) => l.price < px).sort((a, b) => b.price - a.price)[0]
+      for (const lv of [above, below]) {
+        if (!lv) continue
+        const res = lv.price > px
         lines.current.push(
           ss.candles.createPriceLine({
             price: lv.price,
-            color: res ? BEAR_A(0.55) : BULL_A(0.55),
-            title: `${res ? 'R' : 'S'}${lv.touches}`,
+            color: res ? BEAR_A(0.6) : BULL_A(0.6),
+            title: res ? 'R' : 'S',
             lineStyle: LineStyle.Dotted,
             lineWidth: lv.strength >= 3 ? 2 : 1,
-            axisLabelVisible: lv.strength >= 2,
+            axisLabelVisible: true,
           }),
         )
       }
-      if (analysis.premium_discount) add(analysis.premium_discount.equilibrium, 'rgba(148,163,184,0.5)', 'EQ', LineStyle.SparseDotted)
+      // the premium/discount midline belongs to the detailed (zones) view
+      if (layers.zones && analysis.premium_discount) add(analysis.premium_discount.equilibrium, 'rgba(148,163,184,0.5)', 'EQ', LineStyle.SparseDotted)
     }
     if (layers.positions) {
       for (const p of positions) {
@@ -298,5 +374,19 @@ export function TradingChart({ candles, digits, analysis, positions = [], signal
     ss.markers.setMarkers(mk)
   }, [analysis, positions, signal, layers, theme])
 
-  return <div ref={el} className="h-full w-full" />
+  return (
+    <div className="relative h-full w-full">
+      <div ref={el} className="h-full w-full" />
+      {legend && <Legend bar={hover ?? latest} digits={digits} />}
+      {away && (
+        <button
+          type="button"
+          onClick={() => chart.current?.timeScale().scrollToRealTime()}
+          className="bg-grad absolute right-16 bottom-9 z-[2] flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-lg"
+        >
+          {t('chart.latest')} <ChevronsRight className="size-3.5" />
+        </button>
+      )}
+    </div>
+  )
 }

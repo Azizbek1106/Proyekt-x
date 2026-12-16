@@ -406,6 +406,7 @@ export function LiveChart({ symbol, analysis }: { symbol: string; analysis: Anal
             theme={theme}
             live={liveCandle}
             resetKey={`deck:${symbol}:${tf}`}
+            legend={false}
           />
         ) : (
           <Skeleton className="h-full w-full" />
