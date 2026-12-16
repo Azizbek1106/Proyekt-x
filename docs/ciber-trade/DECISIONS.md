@@ -86,6 +86,15 @@ Chegaradan oshsa: order yo'q, UI'da ogohlantirish.
   - ilovada aniq tasdiq.
 - Broker kalitlari faqat serverdagi `.env`'da. Ular ilovaga yuborilmaydi, logga yozilmaydi va chatga
   joylanmaydi. Kalitda **pul yechish ruxsati bo'lmasligi** kerak.
+- **Telefon (2026-12-15, sizning "ha" javobingiz bilan):** Binance **testnet** kalitlari telefonning
+  xavfsiz omborida (Android Keystore, `capacitor-secure-storage-plugin`) saqlanadi. Ilova ishga tushganda
+  ular to'g'ridan-to'g'ri telefondagi backendga beriladi; diskka, logga yozilmaydi, hech qaysi endpoint
+  qaytarmaydi, ekranda faqat oxirgi 4 belgi ko'rinadi. Brauzerda (Pages) kalit saqlanmaydi.
+  - Telefon faqat testnet bilan ishlaydi (`device_mode_allowed`): real kalit berilsa, demo hisob ishga
+    tushadi va sababi ko'rsatiladi. Telefondan real pul — keyingi alohida qadam (2FA + aniq tasdiq +
+    kalitning withdraw ruxsati yo'qligini birjadan tekshirish), oldin sizdan so'raladi.
+  - Spot'da har bir xariddan keyin stop-loss (va take-profit) **birjaning o'zida** order bo'lib turadi
+    (OCO yoki STOP_LOSS). Qo'yib bo'lmasa, pozitsiya darhol sotiladi — stopsiz pozitsiya qolmaydi.
 
 ## ADR-007. O'zgarmas xavfsizlik qoidalari va ularning koddagi joyi (vazifa 1.05)
 

@@ -14,31 +14,31 @@ Bu ro'yxatda ✅ belgisi faqat haqiqatan ishlaydigan va tekshirilgan narsaga qo'
 emas**: eng katta bo'shliqlar pastda yozilgan.
 
 <!-- SUMMARY:START -->
-**Holat:** 278 / 500 bajarildi, 90 qisman, 110 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
+**Holat:** 279 / 500 bajarildi, 91 qisman, 108 qilinmagan, 17 sizga bog'liq, 5 keyinroq. (✅ bajarildi, 🟡 qisman, ⬜ yo'q, 🔒 sizdan kerak, ⏸ keyinroq)
 
 | # | Modul | ✅ | 🟡 | ⬜ | 🔒 | ⏸ |
 |---|---|---|---|---|---|---|
 | 1 | Arxitektura va talablar | 15 | 4 | 6 | 0 | 0 |
 | 2 | Android asosi (Capacitor; ADR-001) | 11 | 6 | 6 | 1 | 1 |
 | 3 | Premium UI/UX | 14 | 2 | 9 | 0 | 0 |
-| 4 | Autentifikatsiya va hisoblar | 17 | 2 | 6 | 0 | 0 |
+| 4 | Autentifikatsiya va hisoblar | 17 | 3 | 5 | 0 | 0 |
 | 5 | Ma'lumotlar bazasi | 14 | 3 | 8 | 0 | 0 |
 | 6 | Market data (haqiqiy narxlar) | 9 | 4 | 11 | 1 | 0 |
-| 7 | Grafik | 15 | 3 | 6 | 0 | 1 |
+| 7 | Grafik | 16 | 2 | 6 | 0 | 1 |
 | 8 | Indikatorlar | 21 | 3 | 1 | 0 | 0 |
 | 9 | AI tahlil dvigateli | 13 | 8 | 3 | 1 | 0 |
 | 10 | Strategiyalar | 14 | 5 | 6 | 0 | 0 |
 | 11 | Risk boshqaruvi | 21 | 1 | 3 | 0 | 0 |
 | 12 | Demo savdo | 16 | 4 | 3 | 2 | 0 |
 | 13 | Broker integratsiyalari | 6 | 8 | 7 | 4 | 0 |
-| 14 | Real order bajarish | 12 | 8 | 4 | 1 | 0 |
+| 14 | Real order bajarish | 12 | 9 | 3 | 1 | 0 |
 | 15 | Avtonom robot | 20 | 3 | 0 | 1 | 1 |
 | 16 | Savdo tarixi va tahlil | 15 | 7 | 3 | 0 | 0 |
 | 17 | Qo'lda AI tahlil | 8 | 8 | 8 | 0 | 1 |
 | 18 | Bildirishnomalar va tillar | 10 | 5 | 6 | 3 | 1 |
 | 19 | Xavfsizlik va testlar | 15 | 1 | 7 | 2 | 0 |
 | 20 | Deploy va production | 12 | 5 | 7 | 1 | 0 |
-| | **Jami** | **278** | **90** | **110** | **17** | **5** |
+| | **Jami** | **279** | **91** | **108** | **17** | **5** |
 <!-- SUMMARY:END -->
 
 ## Eng katta bo'shliqlar (halol)
@@ -69,7 +69,7 @@ emas**: eng katta bo'shliqlar pastda yozilgan.
 | Nima | Qaysi vazifalar uchun | Izoh |
 |---|---|---|
 | 24/7 server (Oracle Cloud Always Free) | 15.22, 20.16 | Bank kartasi bilan tasdiqlash |
-| Binance/Bybit **testnet** kalitlari | 13.04, 13.06, 14.24 | Serverdagi `.env`'ga o'zingiz yozasiz |
+| Binance/Bybit **testnet** kalitlari | 12.14, 13.04, 13.06, 14.24 | Telefonda: Sozlamalar → "Binance testnet kalitlari" (Android Keystore). Serverda: `.env`'ga o'zingiz yozasiz. Chatga hech qachon yubormang |
 | OANDA practice (demo) hisobi va tokeni | 6.04 | Forex, oltin, indekslar narxlari uchun; kripto uchun hech narsa kerak emas ([manbalar](market-data-sources.md)) |
 | Firebase loyihasi (push) yoki Telegram bot tokeni | 18.05, 18.06 | Ikkalasi ham bepul |
 | Windows kompyuter yoki Windows VPS | 13.09, 13.10 | MT5 Python API faqat Windows'da ishlaydi |
@@ -179,9 +179,9 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 - ✅ **4.10** Parolni almashtirish
 - ✅ **4.11** Ro'yxatdan o'tishni yopish (`robotctl lock`)
 - ✅ **4.12** Telefon rejimida avtomatik lokal hisob
-- ✅ **4.13** API kalitlar ilovaga hech qachon yuborilmaydi (faqat server `.env`)
+- ✅ **4.13** API kalitlar ilovaga hech qachon yuborilmaydi (server: `.env`; telefon: kalit telefonda kiritiladi va Keystore'da qoladi, hech qaysi endpoint qaytarmaydi)
 - ⬜ **4.14** Serverda kalitlarni diskda shifrlash
-- ⬜ **4.15** Demo (testnet) va Real kalitlarini alohida saqlash
+- 🟡 **4.15** Demo (testnet) va Real kalitlarini alohida saqlash — telefonda testnet kalitlari alohida joyda (Android Keystore), real kalit telefonda saqlanmaydi; serverda hali yo'q
 - ⬜ **4.16** Bir foydalanuvchiga bir nechta broker hisobi
 - 🟡 **4.17** Faol seanslar ro'yxati va boshqaruvi — "hammasidan chiqish" bor, ro'yxat yo'q
 - ⬜ **4.18** Ilovada PIN yoki biometrik qulf
@@ -268,7 +268,7 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 - ✅ **7.15** SMC: FVG, BOS, CHoCH
 - ⬜ **7.16** RSI/MACD pastki panellari
 - ⬜ **7.17** Grafikda SL/TP'ni sudrab belgilash
-- 🟡 **7.18** Crosshair va OHLC ko'rsatkichi
+- ✅ **7.18** Crosshair va OHLC ko'rsatkichi — chap yuqorida O/H/L/C va o'zgarish (barmoq ostidagi sham, aks holda oxirgisi)
 - ✅ **7.19** Telefon ekraniga moslashuv
 - 🟡 **7.20** Tezlik — 600 sham silliq ishlaydi, o'lchov yo'q
 - ⬜ **7.21** Grafikda manba va kechikish belgisi
@@ -404,7 +404,7 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 - ✅ **12.11** Demo va Real chalkashmaydi (DEMO belgisi)
 - ✅ **12.12** Demo order testlari
 - ✅ **12.13** Takroriy order testi (paper)
-- 🔒 **12.14** Birja testnet'ida demo (Binance/Bybit) — kod bor, testnet kalitlari kerak
+- 🔒 **12.14** Birja testnet'ida demo (Binance/Bybit) — Binance telefondan ham (WebSocket API, stop birjada); soxta birjada sinalgan, haqiqiy testnet kalitlari bilan sinov kerak
 - 🔒 **12.15** MT5 demo hisob — Windows kerak
 - ⬜ **12.16** Exness demo (MT5 orqali)
 - ✅ **12.17** Demo savdo hisobotlari
@@ -421,7 +421,7 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 
 - ✅ **13.01** `BrokerAdapter` interfeysi
 - 🟡 **13.02** Interfeysni kengaytirish: ochiq orderlar, bekor qilish, ulanish holati, instrumentlar
-- 🟡 **13.03** Binance spot (ccxt) — soxta birjada sinalgan
+- 🟡 **13.03** Binance spot — WebSocket API adapteri (`binance_spot.py`, telefonda ham ishlaydi) va eski ccxt adapteri; soxta birjada sinalgan
 - 🔒 **13.04** Binance testnet sinovi
 - 🟡 **13.05** Bybit spot (ccxt) — soxta birjada sinalgan
 - 🔒 **13.06** Bybit testnet sinovi
@@ -458,7 +458,7 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 - ✅ **14.09** Minimal order va lot qadami
 - ⬜ **14.10** Order oldidan yagona tekshiruv: ma'lumot yoshi, broker ulanishi, bozor ochiqligi
 - ⬜ **14.11** Bozor yopiq bo'lsa order yo'q
-- ⬜ **14.12** Birja tomonida SL (spot uchun OCO yoki futures)
+- 🟡 **14.12** Birja tomonida SL (spot uchun OCO yoki futures) — Binance spot: OCO yoki STOP_LOSS darhol qo'yiladi, qo'yilmasa pozitsiya sotiladi; Bybit hali ilova ichida
 - ✅ **14.13** Real rejim: 2FA + `.env`'ni qo'lda o'zgartirish
 - ✅ **14.14** Real orderlar audit logda
 - 🟡 **14.15** Har bir urinish jurnali
@@ -659,3 +659,5 @@ Qoida (ADR-010): ekranlar oddiy, tinch va xalaqit bermaydigan; murakkablik backe
 | 2026-12-14 | Flight Deck: holatlar mashinasi, 3 agent, Safe Mode, audit, avtonomiya slayderi, favqulodda to'xtatish; 1.13 qisman | `app/execution/deck.py`, `engine.py`, `api/bot.py`, `features/ai/deck.tsx`, ADR-011 | `test_deck.py` 10/10, `test_engine.py` +3, `make check` ✓; brauzerda slayder + rozilik oqimi sinovi |
 | 2026-12-14 | Bepul veb-ilova (GitHub Pages), AI brauzerda (faqat DEMO) | `.github/workflows/pages.yml`, `vite.config.ts`, `lib/server.ts` | Pages nusxasida sinov: ishga tushish ~11 s, `/Proyekt-x/ai` havolasi ochildi |
 | 2026-12-15 | Haqiqiy narxlar: 6.02, 6.09, 6.10, 6.12–6.14, 6.16, 6.19, 6.23, 12.04, 12.05, 12.10 (+6.01, 6.24 qisman) | `app/market/{live,binance,sockets,base}.py`, `paper.py`, `engine.py`, `device.py`, `api/bot.py`, `MarketCard.tsx`, `lib/market.ts` | `make check` ✓ (147 pytest, 37 vitest); lokal soxta Binance bilan: server, uzilish → Safe Mode → o'zi tiklanish; Pages nusxasida telefon rejimi ulandi |
+| 2026-12-15 | Binance spot savdo WebSocket API orqali (stop/target birjada OCO), telefonda testnet + kalitlar Android Keystore'da; 4.15, 13.03, 14.12 qisman | `app/brokers/binance_spot.py`, `factory.py`, `engine.py`, `device.py`, `api/bot.py`, `lib/vault.ts`, `ExchangeKeysCard.tsx`, `lib/device/*` | `test_binance_spot.py` 18/18 (soxta birja, hujjatdagi imzo namunasi), `test_device.py` +8, `vault.test.ts` 3/3 |
+| 2026-12-16 | Grafik soddalashtirildi (sizning so'rovingiz): 9 ta tugma o'rniga 3 ta ko'rinish (Toza / AI / Pro), butun ekran, "Hozirgi" tugmasi, faqat eng yaqin tayanch/qarshilik, ingichka hajm, narx yorlig'i sham rangida; 7.18 | `features/chart/{ChartPage,TradingChart,views}.tsx`, `deck.tsx`, i18n | `chartViews.test.ts` 3/3, vitest 43/43, build ✓; telefon va kompyuter o'lchamida skrinshotlar (ko'rinish oynasi, butun ekran, orqaga surib "Hozirgi") |

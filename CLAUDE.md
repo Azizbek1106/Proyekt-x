@@ -91,8 +91,11 @@ line + sparkle); Android icons/splash are rendered from it.
   (`app/analysis/report.py`), 15 agent tiles (6 shown), **audit log**, markets. Tabs "My analysis",
   "Backtest". Deck colours are semantic only: green fine, amber attention, red danger, grey idle.
 - Backend deck: `app/execution/deck.py` — pure transition table (ADR-011), safe mode policy, audit.
-- Chart: candles = `Candles3DSeries` (canvas, no three.js); EMA21 #8b93ff, EMA50 #f5b54a; zones and
-  structure layers start hidden; 24h stat tiles hidden on phones. The paper broker's order book is
+- Chart: candles = `Candles3DSeries` (canvas, no three.js); EMA21 #8b93ff, EMA50 #f5b54a. One toolbar
+  row: timeframes + "Ko'rinish" (3 presets in `features/chart/views.ts`: Toza / AI (default) / Pro; single
+  layers folded inside the sheet) + full screen. OHLC legend top-left, "Hozirgi" button when scrolled
+  back, only the nearest support below / resistance above, thin volume strip, price label in the last
+  candle's colour. 24h stat tiles hidden on phones. The paper broker's order book is
   synthetic and the UI MUST show the "Simulated" badge when `simulated=true`.
 - Type: Inter / system UI, `tabular` numbers. Motion 150–250ms, respect reduced motion.
 
@@ -155,9 +158,14 @@ Deviations from "Tech choices" (deliberate, keep unless the user decides otherwi
 - The paper account persists across restarts (key-value table `paper_account`); the market simulator is
   rebased onto the saved prices.
 - Market data: Binance via direct WebSockets is hand-written (no python-binance / ccxt for streams).
-- Brokers: paper ✅, Binance/Bybit spot via ccxt (fake-exchange tested, needs testnet verification),
+- Brokers: paper ✅; Binance spot over the WebSocket API (`binance_spot.py`, hand-written, no ccxt):
+  stop-loss/take-profit held on the exchange (OCO / STOP_LOSS) right after the buy, sold at once if that
+  fails; fake-exchange tested, needs testnet verification. Bybit spot via ccxt (stops watched by the app).
   MT5 (needs Windows verification). OANDA not implemented.
+- Phone exchange keys (user-approved deviation from rule 7, ADR-006): Binance **testnet** keys only, kept
+  in the Android Keystore (`capacitor-secure-storage-plugin`, `src/lib/vault.ts`), passed to the on-device
+  backend at start, never logged/returned. The phone refuses real money (`device_mode_allowed`).
 
-Next candidates: Alembic, Telegram alerts, exchange-native stop orders for spot, OANDA adapter,
+Next candidates: Alembic, Telegram alerts, Binance testnet run with real test keys, OANDA adapter,
 Playwright tests in CI, WebAuthn; terminal extras from the concepts not built yet: drawing tools
 (trendline/Fibonacci), RSI/MACD sub-panes, volume profile.
