@@ -6,6 +6,13 @@
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"
+    },
+    "task-observer": {
+      "commit": "a93f141768b7d1b69a7e6b6442d2fdfa9817fd75",
+      "computedHash": "264a515da197c85ea82e30a9c7edc389588de726cd43aa8f1293dfd1470a6ecb",
+      "skillPath": "skills/task-observer/SKILL.md",
+      "source": "rebelytics/one-skill-to-rule-them-all",
+      "sourceType": "github"
     }
   },
   "version": 2
