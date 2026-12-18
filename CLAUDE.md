@@ -105,6 +105,21 @@ line + sparkle); Android icons/splash are rendered from it.
 - Skills in `.claude/skills/` — reusable algorithms (TA, risk, SMC)
 - Hooks in `.claude/hooks/` — enforced safety
 
+## 🎼 Orchestration rule (user, 2026-12-18)
+The main session is the **orchestrator**: it plans, decides, reviews, runs `make check`, commits and
+talks to the user. It delegates the legwork to two subagents:
+- **`qidiruvchi`** (searcher, model `haiku`, read-only) — use first for any lookup that needs more than
+  2–3 searches: "where is X", "who calls Y", "how does Z work". Returns `file:line` findings + a short summary.
+- **`ijrochi`** (executor, model `sonnet`) — use for a clearly specified change: give it the exact files,
+  the expected behaviour and how to verify (which tests). It edits and tests but never commits/pushes and
+  never adds dependencies.
+Flow: search (`qidiruvchi`, independent searches in parallel) → plan (orchestrator) → execute (`ijrochi`;
+independent tasks in parallel, tasks touching the same files sequentially) → review the diff + `make check`
+(orchestrator) → commit. Domain agents (`risk-officer`, `quant-analyst`, `broker-integrator`, `ui-designer`,
+`security-auditor`) still own their areas: a change under `app/risk/` or `app/execution/` goes to
+`risk-officer`, not `ijrochi`. Business-logic and safety decisions are never delegated — the orchestrator
+asks the user. Trivial edits (one file, a few lines) the orchestrator may do itself.
+
 ## 🔧 Tech choices (lock these)
 - Backend: FastAPI, uvicorn, pydantic v2, SQLAlchemy 2, Alembic, asyncpg, redis, httpx
 - Analysis: pandas, numpy, pandas-ta (fallback: manual formulas)
