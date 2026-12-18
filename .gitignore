@@ -24,3 +24,17 @@ apps/backend/data/
 .secret_key
 KILL_SWITCH
 backups/
+
+# Claude Code tools reinstalled per session by .claude/setup-tools.sh (not committed)
+.claude/gsd-core/
+.claude/scripts/
+.claude/agents/gsd-*
+.claude/commands/gsd-*
+.claude/hooks/gsd-*
+.claude/hooks/lib/
+.claude/hooks/managed-hooks-registry.cjs
+.claude/hooks/package.json
+.claude/gsd-*.json
+.claude/gsd-migration-journal/
+.claude/.gsd-profile
+.serena/
