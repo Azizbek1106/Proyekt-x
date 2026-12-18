@@ -119,6 +119,13 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
+    "godot-development": {
+      "commit": "9269da064fb35fa4ae1eec3a729cfb1c6268d6f9",
+      "computedHash": "78c385ff11d9e8f27bcbea230a8a2f0530b4b1cf4f3c3dcd89c40029da521fc4",
+      "skillPath": "plugins/godot-development/skills/godot-development/SKILL.md",
+      "source": "HermeticOrmus/LibreGameDev-Claude-Code",
+      "sourceType": "github"
+    },
     "idea-refine": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "f93acea3b4a197e2fda976bc9b7aa1aafedfd819fe190c7b33e70eaf745820fb",
