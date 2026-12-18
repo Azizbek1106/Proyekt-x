@@ -56,6 +56,13 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
+    "convert-documents-to-markdown": {
+      "commit": "6feb6c2aedd69b97fa8af112ffeb187dcf79986e",
+      "computedHash": "8551a13cf56aa82e2d584a93c229ce6dbf4c3fd4e7373b20651f44e6d551e784",
+      "skillPath": "skills/convert-documents-to-markdown/SKILL.md",
+      "source": "firecrawl/anydoc",
+      "sourceType": "github"
+    },
     "debugging-and-error-recovery": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "d01444d8e77e23ad4b9a390d77f24c039f5441e1f3d18baedbda8fce54994269",
