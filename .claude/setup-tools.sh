@@ -3,7 +3,7 @@
 # cloud session gets the same setup. Skills and agents are already in .claude/.
 #
 #   bash .claude/setup-tools.sh            # everything
-#   bash .claude/setup-tools.sh serena     # only some: claude-mem serena cbm specify rtk
+#   bash .claude/setup-tools.sh serena     # only some: claude-mem serena cbm specify rtk gsd
 #
 # Every step is independent: one failure does not stop the others.
 set -u
@@ -48,11 +48,27 @@ rtk_cli() {
   RTK_VERSION="$v" sh "$tmp/install.sh"; local rc=$?; rm -rf "$tmp"; return $rc
 }
 
+# 6. GSD Core: spec-driven workflow (commands, agents, hooks in .claude/, git-ignored).
+#    Needs Node >= 24, so a private Node 24 is fetched into ~/.local/node24 (checksum-verified).
+node24() {
+  [ -x "$HOME/.local/node24/bin/node" ] && return 0
+  local v t; t=$(mktemp -d)
+  v=$(curl -fsSL https://nodejs.org/dist/index.json | jq -r '[.[]|select(.version|startswith("v24."))][0].version') &&
+  curl -fsSL "https://nodejs.org/dist/$v/node-$v-linux-x64.tar.xz" -o "$t/n.tar.xz" &&
+  curl -fsSL "https://nodejs.org/dist/$v/SHASUMS256.txt" | grep " node-$v-linux-x64.tar.xz\$" | awk -v f="$t/n.tar.xz" '{print $1"  "f}' | sha256sum -c - &&
+  mkdir -p "$HOME/.local/node24" && tar -xJf "$t/n.tar.xz" -C "$HOME/.local/node24" --strip-components=1
+  local rc=$?; rm -rf "$t"; return $rc
+}
+gsd() {
+  node24 && (cd "$(dirname "$0")/.." && PATH="$HOME/.local/node24/bin:$PATH" npx -y @opengsd/gsd-core@latest --claude --local)
+}
+
 want claude-mem && step claude-mem claude_mem
 want serena     && step serena serena
 want cbm        && step codebase-memory-mcp cbm
 want specify    && step specify-cli specify_cli
 want rtk        && step rtk rtk_cli
+want gsd        && step gsd-core gsd
 
 echo
 echo "OK:     ${ok[*]:-none}"
