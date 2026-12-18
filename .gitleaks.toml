@@ -1,0 +1,9 @@
+# Default gitleaks rules plus one narrow allowlist entry.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known fake test fixtures (not real secrets)"
+# task-observer's own secret-detector test fixture
+# (.claude/skills/task-observer/scripts/validate-skill-bundle.py, "secret" case).
+regexes = ['''sk9ABCdef1234567890ghijklmnopqrs''']

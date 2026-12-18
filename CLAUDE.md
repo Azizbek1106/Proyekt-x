@@ -120,6 +120,7 @@ independent tasks in parallel, tasks touching the same files sequentially) → r
 `security-auditor`) still own their areas: a change under `app/risk/` or `app/execution/` goes to
 `risk-officer`, not `ijrochi`. Business-logic and safety decisions are never delegated — the orchestrator
 asks the user. Trivial edits (one file, a few lines) the orchestrator may do itself.
+Step-by-step procedure: skill `orkestratsiya` (`.claude/skills/orkestratsiya/SKILL.md`).
 
 ## 🔧 Tech choices (lock these)
 - Backend: FastAPI, uvicorn, pydantic v2, SQLAlchemy 2, Alembic, asyncpg, redis, httpx
