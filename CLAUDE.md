@@ -106,7 +106,8 @@ line + sparkle); Android icons/splash are rendered from it.
 - Hooks in `.claude/hooks/` — enforced safety
 
 ## 🎼 Orchestration rule (user, 2026-12-18)
-The main session is the **orchestrator**: it plans, decides, reviews, runs `make check`, commits and
+The main session is the **orchestrator** and runs on **Opus** (`"model": "opus"` in
+`.claude/settings.json`; user, 2026-12-18): it plans, decides, reviews, runs `make check`, commits and
 talks to the user. It delegates the legwork to two subagents:
 - **`qidiruvchi`** (searcher, model `haiku`, read-only) — use first for any lookup that needs more than
   2–3 searches: "where is X", "who calls Y", "how does Z work". Returns `file:line` findings + a short summary.
