@@ -6,3 +6,11 @@ coverage/
 # on-device robot runtime (npm run device-assets) and its download cache
 public/device/
 .cache/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+/.playwright-mcp/
