@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useAiMode } from '@/features/ai/control'
 import { AiOrb } from '@/features/ai/Orb'
+import { VoiceCard } from '@/features/voice/VoiceCard'
 import { get, qs } from '@/lib/api'
 import { cn, fmtMoney, fmtNum, fmtPct, fmtTime, num, pnlClass } from '@/lib/format'
 import { useFlash, useIsTrader } from '@/lib/hooks'
@@ -223,6 +224,7 @@ export default function DashboardPage() {
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <BalanceHero />
       <AiHero />
+      <VoiceCard />
       <AiPick />
       <PositionsCard />
       <RecentTrades />
