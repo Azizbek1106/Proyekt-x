@@ -82,6 +82,10 @@ line + sparkle); Android icons/splash are rendered from it.
   and `/lab` redirect to `/ai`. UI text says "AI", never "robot".
 - Home: balance hero, AI trader card with one big button ("allow the AI to trade" → consent sheet),
   AI pick, positions, recent trades.
+- Home voice card (user, 2026-12-22): `features/voice/` — gold orb + liquid-glass bar in the scoped theme
+  `src/themes/oltin-obsidian.css` (`.oltin-obsidian`; the rest of the app keeps blue/violet). Say or type what to
+  open: `command.ts` only maps text to a page, it never trades or changes the AI mode. Speech = the browser's Web
+  Speech API (`Permissions-Policy: microphone=(self)`); without it the bar is typing only.
 - AI page = **Flight Deck** (`features/ai/`, user spec 2026-12-14): `AiControl` card holds the live
   **autonomy slider** (0 analysis only = mode `off`, 1 with permission = `signals` + one-tap
   `ApproveTrade`, 2 autonomous = `auto`, only after the consent sheet), the **state + 3-agent pipeline**

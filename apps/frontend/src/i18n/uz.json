@@ -828,5 +828,20 @@
       "not_allowed": "Telefonda faqat testnet (sinov puli) ruxsat etilgan.",
       "failed": "Birjaga ulanib bo'lmadi."
     }
+  },
+  "voice": {
+    "title": "Nimani ochamiz?",
+    "placeholder": "Masalan: savdolar tarixi",
+    "mic": "Ovoz bilan aytish",
+    "stop": "Tinglashni to'xtatish",
+    "send": "Ochish",
+    "listening": "Tinglayapman…",
+    "notUnderstood": "Tushunmadim. Masalan: \"tarix\" yoki \"sozlamalar\"",
+    "denied": "Mikrofonga ruxsat yo'q. Yozib yuboring.",
+    "nospeech": "Ovoz eshitilmadi. Qayta urinib ko'ring.",
+    "failed": "Ovozni tanib bo'lmadi. Yozib yuboring.",
+    "exChart": "{{symbol}} grafigi",
+    "exHistory": "Savdolar tarixi",
+    "exAnalysis": "AI tahlili"
   }
 }

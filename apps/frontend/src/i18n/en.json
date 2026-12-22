@@ -828,5 +828,20 @@
       "not_allowed": "Only testnet (test money) is allowed on the phone.",
       "failed": "Could not connect to the exchange."
     }
+  },
+  "voice": {
+    "title": "What should I open?",
+    "placeholder": "For example: trade history",
+    "mic": "Speak",
+    "stop": "Stop listening",
+    "send": "Open",
+    "listening": "Listening…",
+    "notUnderstood": "I did not get that. Try \"history\" or \"settings\"",
+    "denied": "No microphone access. Type instead.",
+    "nospeech": "No speech heard. Please try again.",
+    "failed": "Speech recognition failed. Type instead.",
+    "exChart": "{{symbol}} chart",
+    "exHistory": "Trade history",
+    "exAnalysis": "AI analysis"
   }
 }
