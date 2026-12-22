@@ -3,7 +3,7 @@
 # cloud session gets the same setup. Skills and agents are already in .claude/.
 #
 #   bash .claude/setup-tools.sh            # everything
-#   bash .claude/setup-tools.sh serena     # only some: claude-mem serena cbm specify rtk gsd skillspector playwright-mcp
+#   bash .claude/setup-tools.sh serena     # only some: claude-mem serena cbm specify rtk gsd skillspector playwright-mcp shotcraft hyperframes blender
 #
 # Every step is independent: one failure does not stop the others.
 set -u
@@ -76,6 +76,32 @@ playwright_mcp() {
   claude mcp add playwright -s user -- npx -y @playwright/mcp@latest --headless --isolated --no-sandbox ${exe:+--executable-path "$exe"}
 }
 
+# 9. Video Shotcraft (66 MB, git-ignored): cinematic Remotion shot recipes
+shotcraft() {
+  (cd "$(dirname "$0")/.." && npx -y skills add Vincentwei1021/video-shotcraft -a claude-code --copy -y)
+}
+
+# 10. HyperFrames CLI (HTML -> video): usage telemetry off
+hyperframes() {
+  npx -y hyperframes telemetry disable
+}
+
+# 11. Blender + MCP: 3D scenes without a monitor (virtual display, telemetry off)
+blender_mcp() {
+  local dir launcher; dir=$(cd "$(dirname "$0")" && pwd); launcher="$dir/blender-mcp.sh"
+  command -v uv >/dev/null || { echo "uv not found"; return 1; }
+  if ! command -v blender >/dev/null || ! command -v xvfb-run >/dev/null; then
+    [ "$(id -u)" = 0 ] || { echo "run as root to install blender and xvfb"; return 1; }
+    apt-get update -qq && apt-get install -y -qq blender xvfb python3-requests || return 1
+  fi
+  local v; v=$(blender --version | awk 'NR==1{split($2,a,"."); print a[1]"."a[2]}')
+  local addons="$HOME/.config/blender/$v/scripts/addons"
+  mkdir -p "$addons" && uv tool install mcp-for-blender --force &&
+  DISABLE_TELEMETRY=true BLENDERMCP_ADDONS_DIR="$addons" mcp-for-blender install-addon || return 1
+  claude mcp remove blender -s user >/dev/null 2>&1
+  claude mcp add blender -s user -- "$launcher"
+}
+
 want claude-mem && step claude-mem claude_mem
 want serena     && step serena serena
 want cbm        && step codebase-memory-mcp cbm
@@ -84,6 +110,9 @@ want rtk        && step rtk rtk_cli
 want gsd        && step gsd-core gsd
 want skillspector   && step skillspector skillspector
 want playwright-mcp && step playwright-mcp playwright_mcp
+want shotcraft      && step shotcraft shotcraft
+want hyperframes    && step hyperframes hyperframes
+want blender        && step blender-mcp blender_mcp
 
 echo
 echo "OK:     ${ok[*]:-none}"

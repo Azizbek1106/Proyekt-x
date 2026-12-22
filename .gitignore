@@ -38,3 +38,6 @@ backups/
 .claude/gsd-migration-journal/
 .claude/.gsd-profile
 .serena/
+
+# 66 MB skill, restored by setup-tools.sh (shotcraft)
+.claude/skills/video-shotcraft/
