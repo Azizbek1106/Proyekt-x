@@ -154,6 +154,13 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
+    "lemo-opuscar": {
+      "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "computedHash": "5bacd1b5b158501bae3cd00d1492a9bd9437c45096c6a5d21235f3b767520835",
+      "skillPath": "plugin/skills/lemo-opuscar/SKILL.md",
+      "source": "lemomo-ai/lemo-opuscar",
+      "sourceType": "github"
+    },
     "observability-and-instrumentation": {
       "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "computedHash": "3720071b84c8ee80bd5649dbc66da14a5a7b94262c672ca56bcb5b7480b463c4",

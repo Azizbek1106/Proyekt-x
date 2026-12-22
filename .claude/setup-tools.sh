@@ -3,7 +3,7 @@
 # cloud session gets the same setup. Skills and agents are already in .claude/.
 #
 #   bash .claude/setup-tools.sh            # everything
-#   bash .claude/setup-tools.sh serena     # only some: claude-mem serena cbm specify rtk gsd
+#   bash .claude/setup-tools.sh serena     # only some: claude-mem serena cbm specify rtk gsd skillspector playwright-mcp
 #
 # Every step is independent: one failure does not stop the others.
 set -u
@@ -63,12 +63,27 @@ gsd() {
   node24 && (cd "$(dirname "$0")/.." && PATH="$HOME/.local/node24/bin:$PATH" npx -y @opengsd/gsd-core@latest --claude --local)
 }
 
+# 7. NVIDIA SkillSpector: scan skills before installing (`skillspector scan <dir> --no-llm`)
+skillspector() {
+  command -v uv >/dev/null || { echo "uv not found"; return 1; }
+  uv tool install --python 3.13 skillspector
+}
+
+# 8. Playwright MCP: browser control for Claude, using the container's preinstalled Chromium
+playwright_mcp() {
+  local exe=/opt/pw-browsers/chromium; [ -x "$exe" ] || exe=
+  claude mcp remove playwright -s user >/dev/null 2>&1
+  claude mcp add playwright -s user -- npx -y @playwright/mcp@latest --headless --isolated --no-sandbox ${exe:+--executable-path "$exe"}
+}
+
 want claude-mem && step claude-mem claude_mem
 want serena     && step serena serena
 want cbm        && step codebase-memory-mcp cbm
 want specify    && step specify-cli specify_cli
 want rtk        && step rtk rtk_cli
 want gsd        && step gsd-core gsd
+want skillspector   && step skillspector skillspector
+want playwright-mcp && step playwright-mcp playwright_mcp
 
 echo
 echo "OK:     ${ok[*]:-none}"
