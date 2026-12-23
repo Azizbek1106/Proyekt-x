@@ -98,6 +98,7 @@ cd apps/frontend && npm run typecheck && npm test && npm run build
 - [Android app](docs/android.md) — phone-only setup: cloud server + APK
 - [CIBER TRADE roadmap](docs/ciber-trade/ROADMAP.md) — 500 tasks with honest status (Uzbek)
 - [CIBER TRADE decisions](docs/ciber-trade/DECISIONS.md) — architecture decisions (Uzbek)
+- [Native Android app](apps/android/README.md) — Kotlin + Compose foundation, sample data only, no trading
 
 ---
 

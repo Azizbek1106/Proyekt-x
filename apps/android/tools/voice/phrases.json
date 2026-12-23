@@ -1,0 +1,10 @@
+{
+  "about": "What the buttons say, in the order of VoiceCue. One recording for each language holds all phrases with long pauses between them; make_voice.py cuts it.",
+  "service": "ElevenLabs",
+  "model": "eleven_v4",
+  "voice": { "id": "dQR1p9Ft6NUixxE7xn1l", "name": "Dilzoda - Silk & Friendly" },
+  "cues": ["home", "markets", "ai", "portfolio", "profile", "back", "watch_added", "watch_removed", "refreshing", "amounts_hidden", "amounts_shown", "voice_on"],
+  "uz": ["Asosiy", "Bozorlar", "Tahlil", "Portfel", "Profil", "Orqaga", "Kuzatuvga qo‘shildi", "Kuzatuvdan olindi", "Yangilanmoqda", "Summalar yashirildi", "Summalar ko‘rsatildi", "Tugma ovozi yoqildi"],
+  "ru": ["Главная", "Рынки", "Анализ", "Портфель", "Профиль", "Назад", "Добавлено в избранное", "Убрано из избранного", "Обновляю", "Суммы скрыты", "Суммы показаны", "Голос кнопок включён"],
+  "en": ["Home", "Markets", "Analysis", "Portfolio", "Profile", "Back", "Added to watchlist", "Removed from watchlist", "Refreshing", "Amounts hidden", "Amounts shown", "Button voice on"]
+}

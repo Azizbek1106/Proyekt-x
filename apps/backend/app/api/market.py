@@ -54,6 +54,17 @@ async def orderbook(
     return {**book.to_dict(), "supported": True}
 
 
+@router.get("/source")
+async def source(engine: EngineDep) -> dict[str, Any]:
+    """Where the prices come from, also for clients that are not signed in.
+
+    The other endpoints here are public, so a client must be able to tell a simulated price from a real one
+    (ADR-004). Only these four fields: error texts stay behind the sign-in (`GET /bot/market`).
+    """
+    info = engine.market_info()
+    return {k: info[k] for k in ("source", "simulated", "connected", "fresh")}
+
+
 @router.get("/tickers")
 async def tickers(engine: EngineDep) -> dict[str, Any]:
     return engine.tickers

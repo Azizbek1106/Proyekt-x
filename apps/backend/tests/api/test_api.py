@@ -35,6 +35,10 @@ async def test_health_and_public_market(app_client) -> None:  # type: ignore[no-
     assert ob["supported"] is True and ob["simulated"] is True
     assert len(ob["bids"]) == len(ob["asks"]) == 5 and float(ob["bids"][0][0]) < float(ob["asks"][0][0])
     assert (await client.get("/api/v1/market/orderbook", params={"symbol": "NOPE"})).status_code == 404
+    # The phone app labels every price by this answer, before anybody has signed in
+    src = await client.get("/api/v1/market/source")
+    assert src.status_code == 200
+    assert src.json() == {"source": "sim", "simulated": True, "connected": True, "fresh": True}
     r = await client.get("/health")
     assert r.headers["x-frame-options"] == "DENY" and "content-security-policy" in r.headers
 

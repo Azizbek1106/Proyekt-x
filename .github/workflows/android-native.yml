@@ -1,0 +1,125 @@
+# Builds and tests the native Android app in apps/android (Kotlin, Compose; docs/ciber-trade/DECISIONS.md, ADR-012).
+# The older app in apps/frontend keeps its own workflow (android.yml).
+name: CIBER TRADE Android
+
+on:
+  push:
+    branches: [main, claude/trading-platform-mvp] # the second one is this repository's default branch today
+    paths: ["apps/android/**", "apps/backend/app/api/market.py", ".github/workflows/android-native.yml"]
+  pull_request:
+    paths: ["apps/android/**", "apps/backend/app/api/market.py", ".github/workflows/android-native.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Tests (rules, view models, whole app on Robolectric)
+        run: ./gradlew test --continue --console=plain
+
+      - name: Lint
+        run: ./gradlew :app:lintDebug --console=plain
+
+      # One debug key for every build, kept in the Actions cache and never in the repository, so that a new version
+      # installs over the last one. A debug build is for the owner's own phone, not for a store.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.ciber-signing
+          key: ciber-trade-debug-key-v1
+      - name: Debug key
+        run: |
+          if [ ! -f ~/.ciber-signing/debug.keystore ]; then
+            mkdir -p ~/.ciber-signing
+            keytool -genkeypair -keystore ~/.ciber-signing/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=CIBER TRADE debug"
+          fi
+
+      - name: APK (and a release build, to prove that shrinking works)
+        run: |
+          export CIBER_DEBUG_KEYSTORE="$HOME/.ciber-signing/debug.keystore" CIBER_VERSION_CODE="$GITHUB_RUN_NUMBER"
+          ./gradlew :app:assembleDebug :app:assembleRelease --console=plain
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/ciber-trade.apk"
+          ls -l app/build/outputs/apk/*/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ciber-trade-apk
+          path: ${{ runner.temp }}/ciber-trade.apk
+      - name: Pictures of the screens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: apps/android/app/build/outputs/screens
+          if-no-files-found: ignore
+      - name: Reports, when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            apps/android/**/build/reports
+            apps/android/**/build/test-results
+
+  # The app's own client against the real server from apps/backend, in demo mode on its simulator. This is what keeps the
+  # two from drifting apart: a renamed field fails here, not on a phone.
+  server-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: apps/backend/pyproject.toml
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: pip install -e apps/backend
+      - name: Start the server
+        working-directory: apps/backend
+        env:
+          DATA_DIR: ${{ runner.temp }}/ciber-data
+          BROKER: paper
+          MARKET_DATA: sim
+        run: |
+          mkdir -p "$DATA_DIR"
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8099 > "$RUNNER_TEMP/server.log" 2>&1 &
+          for _ in $(seq 60); do curl -fsS http://127.0.0.1:8099/live && exit 0; sleep 1; done
+          tail -50 "$RUNNER_TEMP/server.log"; exit 1
+      - name: The app reads it
+        working-directory: apps/android
+        env:
+          CIBER_LIVE_SERVER: http://127.0.0.1:8099
+        run: |
+          ./gradlew :core:network:test --tests '*LiveServerTest*' --console=plain
+          grep -h -A20 'LiveServerTest' core/network/build/test-results/test/TEST-*LiveServerTest.xml
+          grep -q 'tests="1" skipped="0" failures="0" errors="0"' core/network/build/test-results/test/TEST-*LiveServerTest.xml
+      - name: Server log, when something failed
+        if: failure()
+        run: tail -100 "$RUNNER_TEMP/server.log"
