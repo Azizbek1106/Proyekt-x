@@ -22,9 +22,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
-/** The whole app with stand-in data, driven the way a finger would. */
+/** The whole app with stand-in data on a phone of ordinary size, driven the way a finger would. */
 @RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class CiberAppTest {
     @get:Rule val compose = createComposeRule()
 
@@ -42,7 +44,7 @@ class CiberAppTest {
         settle()
     }
 
-    private fun settle() = compose.mainClock.advanceTimeBy(500)
+    private fun settle() = compose.settle()
 
     private fun tap(tag: String) {
         compose.onNodeWithTag(tag).performClick()

@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -68,6 +69,11 @@ android {
 
 kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+}
+
+// The reason of a failure belongs in the log: on GitHub the full report is a separate download
+tasks.withType<Test>().configureEach {
+    testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }
 
 dependencies {

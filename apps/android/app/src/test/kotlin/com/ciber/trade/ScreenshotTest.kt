@@ -36,7 +36,7 @@ class ScreenshotTest {
         compose.setContent {
             CiberTheme(dark = dark, reduceMotion = true) { CiberApp(services, AppLanguage.UZBEK, buttonVoice = false, onLanguage = {}) }
         }
-        compose.mainClock.advanceTimeBy(500)
+        compose.settle()
     }
 
     private fun save(name: String) {
@@ -48,13 +48,13 @@ class ScreenshotTest {
     private fun walk(theme: String) {
         for (section in Routes.sections) {
             compose.onNodeWithTag("nav-$section").performClick()
-            compose.mainClock.advanceTimeBy(500)
+            compose.settle()
             save("$theme-$section")
         }
         compose.onNodeWithTag("nav-markets").performClick()
-        compose.mainClock.advanceTimeBy(500)
+        compose.settle()
         compose.onNodeWithTag("market-ETHUSDT").performClick()
-        compose.mainClock.advanceTimeBy(500)
+        compose.settle()
         save("$theme-asset")
     }
 
