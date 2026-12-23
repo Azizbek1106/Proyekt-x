@@ -3,6 +3,7 @@ package com.ciber.trade.feature.portfolio
 import com.ciber.trade.core.common.DataState
 import com.ciber.trade.core.common.FailureReason
 import com.ciber.trade.core.domain.model.AppSettings
+import com.ciber.trade.core.domain.model.SourceKind
 import com.ciber.trade.core.testing.FakePortfolio
 import com.ciber.trade.core.testing.InMemorySettings
 import com.ciber.trade.core.testing.MainDispatcherRule
@@ -20,7 +21,7 @@ class PortfolioViewModelTest {
 
     @Test fun `shows the sample account as sample and hides amounts when asked`() =
         runScreenTest({ PortfolioViewModel(FakePortfolio(), InMemorySettings(AppSettings(hideBalance = true))) }, { it.state }) { model ->
-            assertTrue(model.state.value.isSample)
+            assertEquals(SourceKind.SAMPLE, model.state.value.origin)
             assertTrue(model.state.value.hideBalance)
         }
 

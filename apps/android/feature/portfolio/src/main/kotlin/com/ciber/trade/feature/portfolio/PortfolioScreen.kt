@@ -46,8 +46,12 @@ fun PortfolioScreen(
     state: PortfolioState,
     onRetry: () -> Unit,
 ) {
-    CiberScreen(title = stringResource(R.string.nav_portfolio), tag = "screen-portfolio", isSample = state.isSample) {
-        DataBlock(state.portfolio, onRetry) { portfolio ->
+    CiberScreen(title = stringResource(R.string.nav_portfolio), tag = "screen-portfolio", origin = state.origin) {
+        DataBlock(
+            state = state.portfolio,
+            onRetry = onRetry,
+            empty = { StateView(CiberIcons.Portfolio, stringResource(R.string.portfolio_later_title), stringResource(R.string.portfolio_later_text)) },
+        ) { portfolio ->
             Column(verticalArrangement = Arrangement.spacedBy(CiberTheme.spacing.l)) {
                 Summary(portfolio, state.hideBalance)
                 SectionTitle(stringResource(R.string.portfolio_positions, portfolio.positions.size))

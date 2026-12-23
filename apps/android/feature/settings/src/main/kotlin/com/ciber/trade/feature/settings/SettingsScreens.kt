@@ -34,6 +34,7 @@ import com.ciber.trade.core.ui.R
 import com.ciber.trade.core.ui.VoiceCue
 
 class ProfileActions(
+    val openServer: () -> Unit,
     val openLanguage: () -> Unit,
     val openAppearance: () -> Unit,
     val openAbout: () -> Unit,
@@ -65,6 +66,13 @@ fun ProfileScreen(
         // There is no sign-in yet, so there is no made-up user here either
         Banner(stringResource(R.string.profile_no_account_title), stringResource(R.string.profile_no_account_text), Tone.ACCENT, icon = CiberIcons.Profile)
         Column {
+            LinkRow(
+                title = stringResource(R.string.settings_server),
+                onClick = actions.openServer,
+                icon = CiberIcons.Link,
+                value = settings.server?.host ?: stringResource(R.string.settings_server_none),
+            )
+            CiberDivider()
             LinkRow(
                 title = stringResource(R.string.settings_language),
                 onClick = actions.openLanguage,

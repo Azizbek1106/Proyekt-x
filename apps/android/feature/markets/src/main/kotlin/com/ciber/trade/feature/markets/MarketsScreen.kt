@@ -64,7 +64,7 @@ fun MarketsScreen(
         Modifier.fillMaxSize().background(CiberTheme.colors.background).testTag("screen-markets"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ScreenTitle(stringResource(R.string.nav_markets), onBack = null, isSample = state.isSample)
+        ScreenTitle(stringResource(R.string.nav_markets), onBack = null, origin = state.origin)
         Column(
             Modifier.widthIn(max = CiberTheme.sizes.contentMax).padding(horizontal = CiberTheme.spacing.l),
             verticalArrangement = Arrangement.spacedBy(CiberTheme.spacing.xs),

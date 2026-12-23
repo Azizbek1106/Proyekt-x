@@ -18,6 +18,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -32,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ciber.trade.core.designsystem.CiberIcons
@@ -137,6 +139,41 @@ fun SearchField(
             )
         }
         if (state.text.isNotEmpty()) CiberIconButton(CiberIcons.Close, clearDescription, onClick = { state.clearText() }, tint = colors.textSecondary)
+    }
+}
+
+/** One line to type into, with its name above it. Meant for addresses: no autocorrection. */
+@Composable
+fun AddressField(
+    state: TextFieldState,
+    label: String,
+    hint: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val colors = CiberTheme.colors
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(CiberTheme.spacing.xs)) {
+        CiberText(label, style = CiberTheme.typography.label, color = colors.textSecondary)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(CiberTheme.shapes.m)
+                .background(colors.surface)
+                .defaultMinSize(minHeight = CiberTheme.sizes.touchTarget)
+                .padding(horizontal = CiberTheme.spacing.m),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (state.text.isEmpty()) CiberText(hint, color = colors.textSecondary, maxLines = 1)
+            BasicTextField(
+                state = state,
+                modifier = Modifier.fillMaxWidth().testTag("address").semantics { contentDescription = label },
+                enabled = enabled,
+                textStyle = CiberTheme.typography.body.copy(color = colors.textPrimary),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                cursorBrush = SolidColor(colors.accent),
+            )
+        }
     }
 }
 

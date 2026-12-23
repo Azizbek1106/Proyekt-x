@@ -27,7 +27,7 @@ data class MarketsState(
     val query: String = "",
     val filter: MarketFilter = MarketFilter.All,
     val markets: DataState<List<QuotedMarket>> = DataState.Loading,
-    val isSample: Boolean = false,
+    val origin: SourceKind? = null,
 )
 
 class MarketsViewModel(
@@ -50,7 +50,7 @@ class MarketsViewModel(
                 query = text,
                 filter = chosen,
                 markets = rows.map { findMarkets(it, text, chosen, choices.watchlist).quotedAt(now) }.emptyWhenNoItems(),
-                isSample = rows.valueOrNull.orEmpty().any { it.quote?.source?.kind == SourceKind.SAMPLE },
+                origin = rows.valueOrNull.orEmpty().firstNotNullOfOrNull { it.quote?.source?.kind },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_ALIVE_MILLIS), MarketsState())
 

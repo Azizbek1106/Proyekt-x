@@ -117,6 +117,30 @@ class CiberAppTest {
         assertEquals(ThemeChoice.LIGHT, services.settings.settings.value.theme)
     }
 
+    @Test fun `a server that does not answer is not used`() {
+        open()
+        tap("nav-profile")
+        compose.onNodeWithText("Server").performClick()
+        settle()
+        compose.onNodeWithTag("address").performTextInput("my.server")
+        settle()
+        tap("server-connect")
+        compose.onNodeWithTag("server-problem").assertIsDisplayed()
+        assertEquals(null, services.settings.settings.value.server)
+    }
+
+    @Test fun `with a server nothing is a sample any more`() {
+        services.connect()
+        open()
+        compose.onNodeWithTag("simulated").assertIsDisplayed()
+        for (section in Routes.sections) {
+            tap("nav-$section")
+            compose.onNodeWithTag("sample").assertDoesNotExist()
+        }
+        tap("nav-portfolio")
+        compose.onNodeWithText("Your account is not connected yet").assertIsDisplayed()
+    }
+
     @Test fun `the language page passes on the choice`() {
         open()
         tap("nav-profile")

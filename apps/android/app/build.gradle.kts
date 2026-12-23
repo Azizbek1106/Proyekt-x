@@ -18,7 +18,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = providers.environmentVariable("CIBER_VERSION_CODE").orNull?.toIntOrNull() ?: 1
-        versionName = "0.1.0"
+        versionName = "0.2.0"
     }
 
     // The key GitHub Actions keeps between builds, so a new version installs over the last one
@@ -80,6 +80,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
+    implementation(project(":core:network"))
     implementation(project(":core:sample"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))

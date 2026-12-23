@@ -36,21 +36,25 @@ import com.ciber.trade.core.designsystem.component.CiberTopBar
 import com.ciber.trade.core.designsystem.component.SkeletonBlock
 import com.ciber.trade.core.designsystem.component.StatusChip
 import com.ciber.trade.core.designsystem.component.Tone
+import com.ciber.trade.core.domain.model.SourceKind
 
-/** The frame of every scrolling screen: title, "sample data" label when needed, and content that stays readable on wide screens. */
+/**
+ * The frame of every scrolling screen. [origin] puts "sample data" or "simulated" beside the title, so that no number below
+ * it is taken for a market price. The content stays readable on wide screens.
+ */
 @Composable
 fun CiberScreen(
     title: String,
     tag: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    isSample: Boolean = false,
+    origin: SourceKind? = null,
     gap: Dp = CiberTheme.spacing.l,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxSize().background(CiberTheme.colors.background).testTag(tag)) {
-        ScreenTitle(title, onBack, isSample, actions)
+        ScreenTitle(title, onBack, origin, actions)
         Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(
                 modifier =
@@ -70,13 +74,17 @@ fun CiberScreen(
 fun ScreenTitle(
     title: String,
     onBack: (() -> Unit)?,
-    isSample: Boolean,
+    origin: SourceKind?,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val voice = LocalButtonVoice.current
     val back = onBack?.let { leave -> { voice.say(VoiceCue.BACK); leave() } }
     CiberTopBar(title = title, onBack = back, backDescription = stringResource(R.string.action_back)) {
-        if (isSample) StatusChip(stringResource(R.string.sample_data), Tone.ACCENT, Modifier.testTag("sample"))
+        when (origin) {
+            SourceKind.SAMPLE -> StatusChip(stringResource(R.string.sample_data), Tone.ACCENT, Modifier.testTag("sample"))
+            SourceKind.SIMULATED -> StatusChip(stringResource(R.string.quote_simulated), Tone.WARNING, Modifier.testTag("simulated"))
+            SourceKind.LIVE, null -> Unit
+        }
         actions()
     }
 }
@@ -91,13 +99,15 @@ fun <T> DataBlock(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     loading: @Composable () -> Unit = { ListSkeleton() },
-    empty: @Composable () -> Unit = {},
+    empty: (@Composable () -> Unit)? = null,
     content: @Composable (T) -> Unit,
 ) {
+    // Nothing to show and nothing to say: no empty box either, which would leave a gap on the screen
+    if (state == DataState.Empty && empty == null) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CiberTheme.spacing.s)) {
         when (state) {
             DataState.Loading -> loading()
-            DataState.Empty -> empty()
+            DataState.Empty -> empty?.invoke()
             is DataState.Content -> content(state.value)
             is DataState.Failure -> {
                 val known = state.lastKnown

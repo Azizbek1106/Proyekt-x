@@ -41,7 +41,7 @@ fun IntelligenceScreen(
     onSelect: (InstrumentId) -> Unit,
     onRetry: () -> Unit,
 ) {
-    CiberScreen(title = stringResource(R.string.nav_ai), tag = "screen-ai", isSample = state.isSample) {
+    CiberScreen(title = stringResource(R.string.nav_ai), tag = "screen-ai", origin = state.origin) {
         state.selected?.let { FilterChips(state.choices, it, onSelect) }
         DataBlock(
             state = state.report,

@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -66,6 +67,21 @@ class ScreenshotTest {
     @Test fun light() {
         open(dark = false)
         walk("light")
+    }
+
+    @Test fun server() {
+        open(dark = true)
+        compose.onNodeWithTag("nav-profile").performClick()
+        compose.settle()
+        compose.onNodeWithText("Server").performClick()
+        compose.settle()
+        save("dark-server")
+    }
+
+    @Test fun connected() {
+        services.connect()
+        open(dark = true)
+        walk("connected")
     }
 
     @Test fun offline() {

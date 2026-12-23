@@ -43,7 +43,7 @@ class HomeViewModelTest {
     @Test fun `sample data is marked as sample`() =
         test { model ->
             val state = model.state.value
-            assertTrue(state.isSample)
+            assertEquals(SourceKind.SAMPLE, state.origin)
             assertTrue(state.watchlist.valueOrNull!!.all { it.state is QuoteState.Sample })
         }
 

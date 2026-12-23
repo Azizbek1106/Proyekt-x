@@ -9,6 +9,7 @@ import com.ciber.trade.core.common.valueOrNull
 import com.ciber.trade.core.domain.model.AccountKind
 import com.ciber.trade.core.domain.model.AnalysisReport
 import com.ciber.trade.core.domain.model.Portfolio
+import com.ciber.trade.core.domain.model.SourceKind
 import com.ciber.trade.core.domain.repository.AnalysisRepository
 import com.ciber.trade.core.domain.repository.Clock
 import com.ciber.trade.core.domain.repository.MarketRepository
@@ -33,7 +34,16 @@ data class HomeState(
     val insightName: String = "",
     val hideBalance: Boolean = false,
 ) {
-    val isSample: Boolean get() = portfolio.valueOrNull?.kind == AccountKind.SAMPLE
+    /** The least real of what is on the screen: one made-up number is enough for the label. */
+    val origin: SourceKind?
+        get() {
+            val prices = watchlist.valueOrNull.orEmpty().mapNotNull { it.row.quote?.source?.kind }
+            return when {
+                portfolio.valueOrNull?.kind == AccountKind.SAMPLE || SourceKind.SAMPLE in prices -> SourceKind.SAMPLE
+                SourceKind.SIMULATED in prices -> SourceKind.SIMULATED
+                else -> null
+            }
+        }
 }
 
 class HomeViewModel(

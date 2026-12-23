@@ -70,7 +70,7 @@ fun HomeScreen(
     onRetry: () -> Unit,
     onToggleBalance: () -> Unit,
 ) {
-    CiberScreen(title = stringResource(R.string.nav_home), tag = "screen-home", isSample = state.isSample) {
+    CiberScreen(title = stringResource(R.string.nav_home), tag = "screen-home", origin = state.origin) {
         DataBlock(state.portfolio, onRetry, loading = { ValueSkeleton() }) { Balance(it, state.hideBalance, onToggleBalance) }
         DataBlock(state.insight, onRetry) { Insight(it, state.insightName, onOpen = { actions.openAnalysis(it.instrument) }) }
         Column {

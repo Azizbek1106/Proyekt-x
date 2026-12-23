@@ -77,7 +77,7 @@ fun AssetScreen(
         title = market?.row?.instrument?.name.orEmpty(),
         tag = "screen-asset",
         onBack = onBack,
-        isSample = market?.state is QuoteState.Sample,
+        origin = market?.row?.quote?.source?.kind,
         actions = {
             if (market != null) {
                 CiberIconButton(

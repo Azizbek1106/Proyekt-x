@@ -6,6 +6,7 @@ import com.ciber.trade.core.common.DataState
 import com.ciber.trade.core.common.valueOrNull
 import com.ciber.trade.core.domain.model.AccountKind
 import com.ciber.trade.core.domain.model.Portfolio
+import com.ciber.trade.core.domain.model.SourceKind
 import com.ciber.trade.core.domain.repository.PortfolioRepository
 import com.ciber.trade.core.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +20,7 @@ data class PortfolioState(
     val portfolio: DataState<Portfolio> = DataState.Loading,
     val hideBalance: Boolean = false,
 ) {
-    val isSample: Boolean get() = portfolio.valueOrNull?.kind == AccountKind.SAMPLE
+    val origin: SourceKind? get() = SourceKind.SAMPLE.takeIf { portfolio.valueOrNull?.kind == AccountKind.SAMPLE }
 }
 
 class PortfolioViewModel(

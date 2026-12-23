@@ -25,7 +25,7 @@ data class IntelligenceState(
     val selected: InstrumentId? = null,
     val report: DataState<AnalysisReport> = DataState.Loading,
 ) {
-    val isSample: Boolean get() = report.valueOrNull?.source?.kind == SourceKind.SAMPLE
+    val origin: SourceKind? get() = report.valueOrNull?.source?.kind
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

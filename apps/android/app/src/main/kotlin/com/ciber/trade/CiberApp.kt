@@ -65,6 +65,8 @@ import com.ciber.trade.feature.settings.AppearanceRoute
 import com.ciber.trade.feature.settings.LanguageScreen
 import com.ciber.trade.feature.settings.ProfileActions
 import com.ciber.trade.feature.settings.ProfileRoute
+import com.ciber.trade.feature.settings.ServerRoute
+import com.ciber.trade.feature.settings.ServerViewModel
 import com.ciber.trade.feature.settings.SettingsViewModel
 
 /** Route names of the Figma handoff table. */
@@ -75,6 +77,7 @@ object Routes {
     const val PORTFOLIO = "portfolio"
     const val PROFILE = "profile"
     const val ASSET = "asset/{symbol}"
+    const val SERVER = "settings/server"
     const val LANGUAGE = "settings/language"
     const val APPEARANCE = "settings/appearance"
     const val ABOUT = "about"
@@ -195,6 +198,7 @@ private fun Screens(
                 openAnalysis = { openAnalysis(id) },
             )
         }
+        composable(Routes.SERVER) { ServerRoute(viewModel { ServerViewModel(services.gateway, services.settings) }, back) }
         composable(Routes.LANGUAGE) { LanguageScreen(choices.language, choices.onLanguage, back) }
         composable(Routes.APPEARANCE) { AppearanceRoute(viewModel { SettingsViewModel(services.settings) }, back) }
         composable(Routes.ABOUT) { AboutScreen(BuildConfig.VERSION_NAME, choices.isVoiceRecorded, back) }
@@ -223,6 +227,7 @@ private fun NavGraphBuilder.mainSections(
             isVoiceRecorded = choices.isVoiceRecorded,
             actions =
                 ProfileActions(
+                    openServer = { navigation.navigate(Routes.SERVER) },
                     openLanguage = { navigation.navigate(Routes.LANGUAGE) },
                     openAppearance = { navigation.navigate(Routes.APPEARANCE) },
                     openAbout = { navigation.navigate(Routes.ABOUT) },
