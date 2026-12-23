@@ -9,7 +9,8 @@ backend kodi bilan solishtirilgan (2026-12-23). JSON namunalari `ServerJsonTest`
 | Ikkinchi qadam | `POST /auth/2fa/verify` | kirgan |
 | Profil | `GET`, `PATCH /auth/me` | kirgan |
 | Bozorlar, narxlar, shamlar | `GET /market/symbols`, `/market/tickers`, `/market/candles` | ochiq |
-| Narx manbasi | `GET /bot/market` | kirgan |
+| Narx manbasi: nomi, simulyatsiyami, ulanganmi, yangimi | `GET /market/source` | ochiq |
+| Narx manbasi, xato matni bilan | `GET /bot/market` | kirgan |
 | Tahlil | `GET /analysis/{symbol}` | kirgan |
 | Strategiyalar, sinov | `GET /bot/strategies`, `POST /backtest`, `GET /backtest/{job_id}` | kirgan |
 | Hisob va pozitsiyalar | `GET /bot/status`, `/trades`, `/journal` | kirgan |
@@ -18,6 +19,9 @@ backend kodi bilan solishtirilgan (2026-12-23). JSON namunalari `ServerJsonTest`
 | Broker ko'rsatmasi | `GET /bot/account-setup` | kirgan |
 | Favqulodda to'xtatish | `POST /bot/kill` | treyder |
 | Audit | `GET /admin/audit` | ega |
+
+**Hozir ishlatiladi:** `GET /market/source`, `/market/symbols`, `/market/candles` (0.2, ADR-017). GitHub'da ilova shu uchtasini
+haqiqiy serverdan o'qib ko'radi (`LiveServerTest`). Qolgan yo'llar kirish bilan birga ulanadi.
 
 **Ataylab yo'q:** `POST /bot/order`, `POST /bot/mode`.
 

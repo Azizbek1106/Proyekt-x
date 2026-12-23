@@ -6,6 +6,7 @@
 | ViewModel, sozlamalar | JUnit va coroutines-test | har qanday kompyuter, GitHub |
 | Butun ilova: bo'limlar, qidiruv, xato, til, mavzu | Compose UI test, Robolectric | GitHub |
 | Ekran suratlari (qorong'i, yorug', kichik telefon va yirik matn) | Robolectric, `screens` arxivi | GitHub |
+| Ilovaning mijozi haqiqiy server bilan (`apps/backend`, simulyator) | `LiveServerTest`, `server-contract` ishi | GitHub |
 | Lint, debug va reliz APK | Gradle | GitHub |
 | Haqiqiy telefon: TalkBack, ovoz, aylantirish | qo'lda | **hali qilinmagan** |
 

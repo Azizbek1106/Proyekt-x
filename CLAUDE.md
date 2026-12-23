@@ -167,8 +167,8 @@ On-device mode ("run on this phone", DEMO + paper only): the backend runs in a w
 mode for plain `sqlite:///` URLs (run tests with `TEST_DB_DRIVER=sqlite` too); runtime assets from
 `npm run device-assets` (pinned Pyodide 314.0.8 + wheels, gitignored). Details: `docs/architecture.md`.
 
-Native Android app (new, 2026-12-23, ADR-012 to ADR-016): `apps/android`, Kotlin + Compose, package `com.ciber.trade`,
-beside the Capacitor app. v0.1: sample data only, no network, no way to trade. Read `apps/android/README.md` and
+Native Android app (new, 2026-12-23, ADR-012 to ADR-017): `apps/android`, Kotlin + Compose, package `com.ciber.trade`,
+beside the Capacitor app. v0.2: labelled sample data, or prices and candles read from the user's own server (ADR-017); no way to trade. Read `apps/android/README.md` and
 `docs/ciber-trade/android/`. Rules: no order path in the app; money and prices in `BigDecimal`; every price goes through
 `QuoteState`; sample data always labelled; every text in `values`, `values-uz`, `values-ru`; colours and sizes only from
 `CiberTheme`; button voice never speaks a verdict, price or trade; a status in `FEATURE_MATRIX.md` needs its evidence.

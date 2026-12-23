@@ -234,3 +234,21 @@ Tugmalar bajarilgan ishni qisqa so'z bilan aytadi ("Bozorlar", "Kuzatuvga qo'shi
 - Profilda o'chiriladi. To'liq yozuvi yo'q tilda sozlama ko'rinmaydi.
 - **Litsenziya.** Bepul rejada yozilgan ovoz faqat notijorat maqsadda va "elevenlabs.io" ko'rsatilgan holda ishlatiladi.
   Ilova pullik yoki ommaviy bo'lsa, pullik rejada qayta yozish kerak.
+
+## ADR-017. Serverga ulanish: faqat o'qish, kutubxonasiz (2026-12-23)
+
+**Qaror.** Foydalanuvchi Profil → Server sahifasida o'z serveri manzilini yozadi. Ilova undan narx, sham va narxlar manbasini
+o'qiydi. Kirish, portfel va AI xulosasi keyingi bosqichda.
+
+- **Kutubxona qo'shilmadi.** Rejada OkHttp turgan edi. Bu bosqichda bir nechta kichik GET bor, xolos, shuning uchun Android'ning
+  o'zidagi `HttpURLConnection` yetadi. Jonli oqim (WebSocket) kerak bo'lganda OkHttp alohida so'raladi.
+- **Faqat https.** Istisno bitta: shu telefonning o'zidagi server (`localhost`). Yo'naltirish (redirect) bajarilmaydi, javob
+  4 MB dan oshsa to'xtatiladi, faqat telefon tizimi ishonadigan sertifikatlar qabul qilinadi.
+- **Manzil tekshirilgandan keyin saqlanadi:** u yerda CIBER TRADE serveri javob bersagina.
+- **Namuna va haqiqiy raqam aralashmaydi.** Server ulansa, namuna portfel va namuna tahlil butunlay yo'qoladi. O'rnida nima
+  uchun bo'shligi yoziladi. Namuna ma'lumot faqat serversiz holatda qoladi (rejada butunlay olib tashlanadi deyilgan edi).
+- **Narx "jonli" deyilishi uchun** server o'zi shuni aytishi kerak. Buning uchun ochiq `GET /market/source` yo'li qo'shildi:
+  manba nomi, simulyatsiyami, ulanganmi, yangimi. Xato matnlari avvalgidek faqat kirganlarga (`GET /bot/market`).
+- Narx har 3 soniyada, sham har 10 soniyada so'raladi, faqat ekran ochiq bo'lsa. Xatodan keyin oraliq 24 soniyagacha uzayadi.
+
+**Tekshiruv.** GitHub'da ilovaning o'z mijozi `apps/backend`dagi haqiqiy serverga ulanadi (`server-contract` ishi).
