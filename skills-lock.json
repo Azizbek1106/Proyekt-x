@@ -22,6 +22,110 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
+    "blender-animation": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "b4abe8673bd91db113ffc9830a0031654ab3969e4eabe32e64416b04da1d0b4c",
+      "installMode": "copy",
+      "skillPath": "skills/blender-animation/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-camera-framing": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "1615583589fd9fe958d6fb63651a32e7b29daf0eb4bcf39f1d2f0e28be7f64ca",
+      "installMode": "copy",
+      "skillPath": "skills/blender-camera-framing/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-character-rigging": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "e17e21d885ab951ce34830969d59ec458d9eb1c30be5aeedd3101b50ad40a1c0",
+      "installMode": "copy",
+      "skillPath": "skills/blender-character-rigging/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-compositing": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "46ab29e51ef4a33af138078ab77f4bf0fc5c4b93dc905146b74bf1948871bc0b",
+      "installMode": "copy",
+      "skillPath": "skills/blender-compositing/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-core": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "969852ea15b4f66da0bea177c5a8690e14729694fb06290c2c8a44f776f1953a",
+      "installMode": "copy",
+      "skillPath": "skills/blender-core/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-geometry-nodes": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "ca3a22a17c6f7fab9ca48e94f07e327a7aab13d8bf003490d1510cb2df49c2dc",
+      "installMode": "copy",
+      "skillPath": "skills/blender-geometry-nodes/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-hardsurface-modeling": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "9d9a6e23e4e3076572187caae574a6db9ce21d4093c766460c9e414c159c5287",
+      "installMode": "copy",
+      "skillPath": "skills/blender-hardsurface-modeling/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-lighting-lookdev": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "6aade2092e972ce6ab69658ddc91e103dbb147c55314a22004cd5b5498c2c481",
+      "installMode": "copy",
+      "skillPath": "skills/blender-lighting-lookdev/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-pbr-materials": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "83e3aa243e7562308823e15dcf3d5a27d9195a1f7b406124f37e3a3c1ec55dde",
+      "installMode": "copy",
+      "skillPath": "skills/blender-pbr-materials/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-rendering": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "b2a57049735b999988022c548549fcbe6a708b3e00dd6f221f39c538d7d0f353",
+      "installMode": "copy",
+      "skillPath": "skills/blender-rendering/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-simulation": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "69f5df6d5ba787f23216969ade8cb09f39d4a38d4a824229fb06c3b187ad6746",
+      "installMode": "copy",
+      "skillPath": "skills/blender-simulation/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-video-editing": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "bab6e814b467a0f3432a87404d895c702ffa43e7a2573cf7cc74e3e02d1f9417",
+      "installMode": "copy",
+      "skillPath": "skills/blender-video-editing/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
+    "blender-weather-fx": {
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b",
+      "computedHash": "30faca906cc95d332e82ceb224284db5642a398fc6ca8c2269aa8154fddb08ac",
+      "installMode": "copy",
+      "skillPath": "skills/blender-weather-fx/SKILL.md",
+      "source": "el4cteo/blender-skills",
+      "sourceType": "github"
+    },
     "brainstorming": {
       "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "computedHash": "4629ff83020929b4b2d17fe119a97f68146dc4b183f1c25294c6ed6282dd5789",
@@ -625,6 +729,78 @@
       "computedHash": "521e792df0e2def3e38141e5336fe642e1f3bda1991a4b8e7b7be131d9e4a113",
       "skillPath": "skills/test-driven-development/SKILL.md",
       "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "threejs-animation": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "4a66c1ac0d29850182cb7df0c5f38e207eefe8efb154a27dd7a23228d747e461",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-animation/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-fundamentals": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "a25970ef2e38e7a4021554cf370298707ca6f1d7e2e3f198ade42101e61361b3",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-fundamentals/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-geometry": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "9696cfca4dde395e55f519606a2b781dad28ae924012b2ee8d08381aa867f93a",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-geometry/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-lighting": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "65ef659950ff6aae04bf30d6551a8b6e96b8056e7b8700aaae47ed3fbf6f3c43",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-lighting/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-loaders": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "f0f620ab71df90e533846b996d9e2f4eb074d692df81435c2eafce9d846c13b9",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-loaders/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-materials": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "c21d2a99cd445c82f427ec8eb2ffae0478bbe79c596039c1a623c7683c92e53b",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-materials/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-performance": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "15a18a4d2751dff8420bfcf6c008ee844da1a9a3a80915ed27dbde17825c01e2",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-performance/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-postprocessing": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "d6560fbdb33b0c8e8053ec03013b3140fdd18f407f84465cc0c159e358819946",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-postprocessing/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
+      "sourceType": "github"
+    },
+    "threejs-shaders": {
+      "commit": "bf10113d5eacc3cbf3332c3e9f0dd55ffe70b146",
+      "computedHash": "586a3213ff8bed0815d84cdd13873793670650d390a7e805de0b9f46e1bb4c6c",
+      "installMode": "copy",
+      "skillPath": "skills/threejs-shaders/SKILL.md",
+      "source": "cloudai-x/threejs-skills",
       "sourceType": "github"
     },
     "using-agent-skills": {
