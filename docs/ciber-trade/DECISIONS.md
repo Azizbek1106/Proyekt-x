@@ -196,3 +196,41 @@ mashinasi, Safe Mode, audit logi, "Flight Deck" interfeysi.
   Binance); kalitlar telefonning xavfsiz omborida (Android Keystore) saqlanadi. Bu yangi kutubxona va
   ".env only" qoidasining telefon uchun o'zgarishi — sizning ruxsatingiz bilan. Amalga oshirish alohida
   qadamlarda: avval testnet, keyin real (2FA + aniq tasdiq bilan).
+
+## ADR-012. Yangi native Android ilova, eskisining yonida (2026-12-23, sizning topshirig'ingiz)
+
+**Qaror.** `apps/android`da Kotlin va Jetpack Compose'dagi yangi ilova boshlandi. Bu ADR-001'ni (Capacitor saqlanadi)
+o'zgartiradi. Eski ilova (`apps/frontend`) va uning APK'si joyida qoladi, bitta fayli ham o'zgarmadi.
+
+- Paket nomi `com.ciber.trade`: ikkala ilova bitta telefonda yonma-yon turadi, eskisining ma'lumoti yo'qolmaydi.
+- **Ogohlantirish.** "Shu telefonda ishga tushirish" (Pyodide, demo robot) faqat eski ilovada. Yangi ilova server bilan
+  ishlaydi. Eskisini qachon to'xtatish alohida qaror.
+- 0.1 versiyada haqiqiy savdo yo'q va buyurtma yo'li kodda ham yo'q.
+
+## ADR-013. Bog'lanishlar qo'lda, tayyor kutubxonasiz (2026-12-23)
+
+Hilt yoki Koin o'rniga bitta `AppContainer`. Sabab: ilova kichik, Hilt'ning AGP 9.5 va Kotlin 2.5 bilan mosligi bu muhitda
+tekshirilmadi, Kiber ilovasida shu usul GitHub'da sinalgan. Ilova kattalashsa qayta ko'riladi.
+
+## ADR-014. Grafik Compose Canvas'da (2026-12-23)
+
+TradingView Lightweight Charts ko'rib chiqildi. Uning Android varianti WebView ustidagi o'ram, ko'rinadigan havola (attribution)
+talab qiladi. 0.1 uchun shamlar o'zimizning kichik chizmada: WebView yo'q, mavzu va kirish imkoniyati bir xil. Indikator va
+chizish vositalari kerak bo'lganda qaytamiz.
+
+## ADR-015. Hali keraksiz narsa qo'shilmaydi (2026-12-23)
+
+Room, WorkManager, Keystore va HTTP mijoz hozir yo'q: saqlanadigan yozuv, fon ishi, sir va tarmoq hali yo'q. Har biri o'z
+bosqichida keladi (`docs/ciber-trade/android/PLAN.md`). Kutubxona versiyalari Kiber ilovasida GitHub'da ishlagan to'plam.
+
+## ADR-016. Tugma ovozi (2026-12-23, sizning so'rovingiz)
+
+Tugmalar bajarilgan ishni qisqa so'z bilan aytadi ("Bozorlar", "Kuzatuvga qo'shildi").
+
+- Ovoz ElevenLabs'da (model `eleven_v4`, ovoz Dilzoda) **bir marta** yoziladi va ilova ichida turadi: internet, kalit va har
+  bosishga pul kerak emas.
+- Tizim tovushi sifatida chalinadi: telefon ovozsiz rejimda bo'lsa jim. TalkBack yoqilgan bo'lsa ham jim, chunki u o'zi o'qiydi.
+- Xulosa, narx va savdo hech qachon ovozda aytilmaydi: maslahatdek eshitiladi.
+- Profilda o'chiriladi. To'liq yozuvi yo'q tilda sozlama ko'rinmaydi.
+- **Litsenziya.** Bepul rejada yozilgan ovoz faqat notijorat maqsadda va "elevenlabs.io" ko'rsatilgan holda ishlatiladi.
+  Ilova pullik yoki ommaviy bo'lsa, pullik rejada qayta yozish kerak.
