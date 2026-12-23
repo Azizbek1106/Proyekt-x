@@ -31,6 +31,5 @@ dependencies {
     api(project(":core:domain"))
     api(libs.androidx.datastore.preferences)
 
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(project(":core:testing"))
 }

@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.ciber.trade.core.domain.model.AppSettings
 import com.ciber.trade.core.domain.model.InstrumentId
+import com.ciber.trade.core.domain.model.ServerAddress
 import com.ciber.trade.core.domain.model.ThemeChoice
 import com.ciber.trade.core.domain.model.Watchlist
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,7 +37,7 @@ class DataStoreSettingsTest {
 
     @Test fun `keeps every choice and the order of the watchlist`() =
         runTest {
-            val chosen = AppSettings(ThemeChoice.LIGHT, reduceMotion = true, hideBalance = true, buttonVoice = false, watchlist = Watchlist(watchlist.instruments.reversed()))
+            val chosen = AppSettings(ThemeChoice.LIGHT, reduceMotion = true, hideBalance = true, buttonVoice = false, watchlist = Watchlist(watchlist.instruments.reversed()), server = ServerAddress.orNull("my.server"))
             settings.update { chosen }
             assertEquals(chosen, DataStoreSettings(store, defaults).settings.first())
         }
@@ -45,6 +46,13 @@ class DataStoreSettingsTest {
         runTest {
             settings.update { it.copy(watchlist = Watchlist(emptyList())) }
             assertEquals(emptyList<InstrumentId>(), settings.settings.first().watchlist.instruments)
+        }
+
+    @Test fun `disconnecting from the server is remembered`() =
+        runTest {
+            settings.update { it.copy(server = ServerAddress.orNull("my.server")) }
+            settings.update { it.copy(server = null) }
+            assertEquals(null, settings.settings.first().server)
         }
 
     @Test fun `an unknown theme name falls back to the default`() =

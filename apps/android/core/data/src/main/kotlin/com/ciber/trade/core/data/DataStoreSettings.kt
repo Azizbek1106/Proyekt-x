@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.ciber.trade.core.domain.model.AppSettings
 import com.ciber.trade.core.domain.model.InstrumentId
+import com.ciber.trade.core.domain.model.ServerAddress
 import com.ciber.trade.core.domain.model.ThemeChoice
 import com.ciber.trade.core.domain.model.Watchlist
 import com.ciber.trade.core.domain.repository.SettingsRepository
@@ -39,6 +40,7 @@ class DataStoreSettings(
             saved[HIDE_BALANCE] = next.hideBalance
             saved[BUTTON_VOICE] = next.buttonVoice
             saved[WATCHLIST] = next.watchlist.instruments.joinToString(",") { it.value }
+            saved[SERVER] = next.server?.origin.orEmpty()
         }
     }
 
@@ -49,6 +51,7 @@ class DataStoreSettings(
             hideBalance = this[HIDE_BALANCE] ?: defaults.hideBalance,
             buttonVoice = this[BUTTON_VOICE] ?: defaults.buttonVoice,
             watchlist = this[WATCHLIST]?.let { text -> Watchlist(text.split(',').filter { it.isNotBlank() }.map(::InstrumentId)) } ?: defaults.watchlist,
+            server = ServerAddress.orNull(this[SERVER]),
         )
 
     private companion object {
@@ -59,5 +62,6 @@ class DataStoreSettings(
 
         /** Instrument ids in the user's order, separated by commas. */
         val WATCHLIST = stringPreferencesKey("watchlist")
+        val SERVER = stringPreferencesKey("server")
     }
 }

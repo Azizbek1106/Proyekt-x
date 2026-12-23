@@ -35,7 +35,9 @@ enum class Endpoint(
     INSTRUMENTS(HttpMethod.GET, "/market/symbols", Access.PUBLIC),
     QUOTES(HttpMethod.GET, "/market/tickers", Access.PUBLIC),
     CANDLES(HttpMethod.GET, "/market/candles", Access.PUBLIC),
-    MARKET_SOURCE(HttpMethod.GET, "/bot/market", Access.SIGNED_IN),
+
+    /** Whether the prices above are real or simulated. Without this answer the app shows no price at all. */
+    MARKET_SOURCE(HttpMethod.GET, "/market/source", Access.PUBLIC),
 
     ANALYSIS(HttpMethod.GET, "/analysis/{symbol}", Access.SIGNED_IN),
     STRATEGIES(HttpMethod.GET, "/bot/strategies", Access.SIGNED_IN),

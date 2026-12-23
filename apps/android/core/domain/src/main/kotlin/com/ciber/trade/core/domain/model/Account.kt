@@ -41,4 +41,6 @@ data class AppSettings(
     /** Buttons say what they did, in a recorded voice. */
     val buttonVoice: Boolean = true,
     val watchlist: Watchlist = Watchlist(emptyList()),
+    /** Null: the app shows its labelled sample data. */
+    val server: ServerAddress? = null,
 )

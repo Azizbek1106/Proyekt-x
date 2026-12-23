@@ -1,4 +1,4 @@
-// The contract with the server (docs/ciber-trade/API_CONTRACT.md). No HTTP client yet: it comes with the first real connection.
+// The connection to the server (docs/ciber-trade/android/API_CONTRACT.md): address in, prices and candles out. Read-only.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -19,4 +19,5 @@ dependencies {
     api(project(":core:domain"))
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
