@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window before Compose draws: the same as CiberPalette.Light.background -->
+    <color name="window_background">#F4F6FA</color>
+    <color name="icon_background">#090B10</color>
+</resources>
